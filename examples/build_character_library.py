@@ -490,8 +490,8 @@ All characters share the same scale (`1 unit = 1 meter`, facing `-Y` front camer
 3. Move `ROOT_<Name>` to position/animate the character.
 4. Toggle `EXPR_<Name>_<expression>` visibility (`hide_viewport` / `hide_render`) to switch facial expressions cleanly.
 
-## Pairing With MyraPGL
-Use `/home/ubuntu/myrapgl` (`ai_village_movie.mj`) to emit shot JSON (`camera`, `actors`, `mood`, `speaker`, `voice_text`) and apply those coordinates straight to `ROOT_<Name>`.
+## Pairing With MiraPGL
+Use `/home/ubuntu/mirapgl` (`ai_village_movie.mj`) to emit shot JSON (`camera`, `actors`, `mood`, `speaker`, `voice_text`) and apply those coordinates straight to `ROOT_<Name>`.
 """
     with open(os.path.join(out_dir, "README.md"), "w", encoding="utf-8") as f:
         f.write(text)

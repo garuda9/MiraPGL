@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "myrapgl"
+name = "mirapgl"
 version = "1.0.0"
 description = "MiraPGL — Safety-Critical Domain Engineering Language, Verifier, VM, AOT Rust Compiler, and IDE Workbench"
 readme = "README.md"
@@ -26,24 +26,24 @@ classifiers = [
 ]
 
 [project.scripts]
-myrapgl = "myrapgl.cli:main"
+mirapgl = "mirapgl.cli:main"
 
 [tool.setuptools]
 include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["myrapgl*", "server*"]
+include = ["mirapgl*", "server*"]
 
 [tool.setuptools.data-files]
-"share/myrapgl/spec" = [
+"share/mirapgl/spec" = [
     "spec/units.json",
     "spec/versions.json",
     "spec/registry.json",
     "spec/ai_spec.json",
     "spec/id_ledger.jsonl",
 ]
-"share/myrapgl/examples" = [
+"share/mirapgl/examples" = [
     "examples/ai_village_anime.mj",
     "examples/ai_village_movie.mj",
     "examples/calculator.mj",

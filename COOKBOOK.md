@@ -150,7 +150,7 @@ print(f"Predicted class={cls}, probs={probs}, roll={rand():.4f}")
 
 ---
 
-## Recipe 9: Built-in Unit Testing (`myrapgl test`)
+## Recipe 9: Built-in Unit Testing (`mirapgl test`)
 
 ```python
 fn clamp_thrust(v: N) -> N:
@@ -168,7 +168,7 @@ test "preserves nominal thrust":
 
 Run tests from the CLI:
 ```powershell
-python myrapgl.py test mission.mj
+python mirapgl.py test mission.mj
 ```
 
 ---
@@ -177,17 +177,17 @@ python myrapgl.py test mission.mj
 
 ```powershell
 # 1. Static safety + lint + auto-fix check
-python myrapgl.py check mission.mj --json
-python myrapgl.py lint mission.mj
+python mirapgl.py check mission.mj --json
+python mirapgl.py lint mission.mj
 
 # 2. Step-bounded sandbox verification
-python myrapgl.py sandbox mission.mj --steps 10000
+python mirapgl.py sandbox mission.mj --steps 10000
 
 # 3. Submit to SHA-256 Transport Gate & promote to Live
-python myrapgl.py transport submit mission.mj --author flight-eng --notes "v1.0 release"
-python myrapgl.py transport promote
-python myrapgl.py live run
+python mirapgl.py transport submit mission.mj --author flight-eng --notes "v1.0 release"
+python mirapgl.py transport promote
+python mirapgl.py live run
 
 # 4. Export zero-GC standalone Rust crate
-python myrapgl.py build mission.mj --target rust --out build/mission_rs
+python mirapgl.py build mission.mj --target rust --out build/mission_rs
 ```

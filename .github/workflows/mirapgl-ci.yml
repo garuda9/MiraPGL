@@ -1,0 +1,30 @@
+name: MiraPGL CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run Python test suites
+        run: |
+          python test_mirapgl.py
+          python test_environment.py
+          python test_v03.py
+      - name: Run DRY & Unique ID checks
+        run: python mirapgl/dry_check.py
+      - name: Build native Rust standalone binary (zero warnings)
+        run: cargo build --release --manifest-path native/mirapgl-rs/Cargo.toml
+      - name: Smoke test native binary
+        run: |
+          ./native/mirapgl-rs/target/release/mirapgl version --json
+          ./native/mirapgl-rs/target/release/mirapgl examples/calculator.mj
+          ./native/mirapgl-rs/target/release/mirapgl examples/mars_edl_flight_computer.mj

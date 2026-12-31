@@ -1,6 +1,6 @@
 # PROMPT_GUIDE.md — Authoritative AI Coding Guide for MiraPGL v1.0.0
 
-> **Single-Document Grounding Spec**: Read this guide (or `spec/ai_spec.json` / `myrapgl ai-spec`) before writing `.mj` code. Following these exact rules yields **zero syntax/static errors and zero runtime errors on the first try**.
+> **Single-Document Grounding Spec**: Read this guide (or `spec/ai_spec.json` / `mirapgl ai-spec`) before writing `.mj` code. Following these exact rules yields **zero syntax/static errors and zero runtime errors on the first try**.
 
 ---
 
@@ -21,7 +21,7 @@
 
 ## 2. Exact Grammar & Control Flow
 
-```myrapgl
+```mirapgl
 # Bindings & Compound Assignment
 let count = 0
 const G_MARS = 3.72 m/s2
@@ -72,7 +72,7 @@ finally:
 
 ## 3. Functions, Lambdas, Structs, F-Strings & Slicing
 
-```myrapgl
+```mirapgl
 # Typed function with contracts
 fn speed(dist: m, dt: s) -> m/s:
     require dt > 0 s, "dt must be positive"
@@ -122,7 +122,7 @@ Dimensions: **`(L, T, M, K, I)`** = Length (`m`), Time (`s`), Mass (`kg`), Tempe
 | **Electrical** | `V`, `mV`, `A`, `mA`, `ohm` | `volt(s)`, `amp(s)`, `ampere(s)`, `milliamp(s)`, `ohms` |
 | **Data & Angle** | `B`, `KB`, `MB`, `GB`, `pct`, `rad`, `deg` | `byte(s)`, `kilobyte(s)`, `percent`, `radian(s)`, `degree(s)` |
 
-```myrapgl
+```mirapgl
 let power = 24 V * 2.5 A        # -> 60 W (exact 5D dimensional match!)
 let resistance = 24 V / 2 A     # -> 12 ohm
 let press = 2.0 atm             # -> .to("kPa") => 202.6 kPa
@@ -135,7 +135,7 @@ print(dist.to("km"))
 
 ## 5. Six Next-Gen Pillars Reference
 
-```myrapgl
+```mirapgl
 # 1. Dimensional Units: .to("unit"), .si, .value, .unit, quantity(val, unit)
 # 2. TMR Radiation Memory:
 let mem = tmr(420 Wh, "bat")
@@ -180,7 +180,7 @@ budget energy=100 Wh, steps=5000:
 
 ## 7. Built-In Test Blocks & Verification Workflow
 
-```myrapgl
+```mirapgl
 test "orbital energy check":
     let ke = 0.5 * 1000 kg * (100 m/s) ** 2
     require ke == 5 MJ, "kinetic energy mismatch"
@@ -188,8 +188,8 @@ test "orbital energy check":
 
 Always validate before delivery:
 ```powershell
-python myrapgl.py check program.mj
-python myrapgl.py lint program.mj
-python myrapgl.py test program.mj
-python myrapgl.py vm program.mj
+python mirapgl.py check program.mj
+python mirapgl.py lint program.mj
+python mirapgl.py test program.mj
+python mirapgl.py vm program.mj
 ```

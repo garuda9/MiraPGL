@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "language": "MyraPGL",
+  "language": "MiraPGL",
   "file_extension": ".mj",
-  "summary": "Authoritative machine-readable specification for writing zero-error MyraPGL programs on the first try.",
+  "summary": "Authoritative machine-readable specification for writing zero-error MiraPGL programs on the first try.",
   "generation_rules": [
     "Declare every new variable with `let name = expr` or `const NAME = expr` (colloquial `create variable` / `create constant` also supported).",
     "Use lowercase booleans and null: `true`, `false`, `none` (never True, False, None, null, undefined).",
@@ -1750,7 +1750,7 @@
     {
       "wrong": "x === y / x !== y / && / ||",
       "correct": "x == y / x != y / and / or",
-      "reason": "Use standard MyraPGL comparison and logical operators."
+      "reason": "Use standard MiraPGL comparison and logical operators."
     },
     {
       "wrong": "if x > 0 { print(x); }",

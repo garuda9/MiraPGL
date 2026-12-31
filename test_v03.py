@@ -6,10 +6,10 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from myrapgl import (
+from mirapgl import (
     BudgetError,
     Interpreter,
-    MyraPGLVM,
+    MiraPGLVM,
     RustCodegen,
     StaticSafetyChecker,
     UnitError,
@@ -19,10 +19,10 @@ from myrapgl import (
 )
 
 
-class TestMyraPGLV03(unittest.TestCase):
+class TestMiraPGLV03(unittest.TestCase):
     def test_bytecode_vm_sum_loop(self):
         out = []
-        MyraPGLVM(output_fn=out.append).run_source("""
+        MiraPGLVM(output_fn=out.append).run_source("""
 let total = 0
 let i = 0
 while i < 2000:
@@ -34,11 +34,11 @@ print(total)
 
     def test_bytecode_vm_unit_mismatch(self):
         with self.assertRaises(UnitError):
-            MyraPGLVM(output_fn=lambda _: None).run_source("let bad = 10 m + 5 s")
+            MiraPGLVM(output_fn=lambda _: None).run_source("let bad = 10 m + 5 s")
 
     def test_bytecode_vm_step_budget(self):
         with self.assertRaises(BudgetError):
-            MyraPGLVM(output_fn=lambda _: None, step_limit=100).run_source("""
+            MiraPGLVM(output_fn=lambda _: None, step_limit=100).run_source("""
 let i = 0
 while i >= 0:
     i = i + 1
@@ -69,7 +69,7 @@ print(f)
         self.assertTrue(rep.zero_gc_compatible)
 
     def test_rust_codegen_emits_valid_crate(self):
-        tmp = tempfile.mkdtemp(prefix="myrapgl_rs_")
+        tmp = tempfile.mkdtemp(prefix="mirapgl_rs_")
         try:
             rs_path = RustCodegen().write_crate(
                 """
@@ -102,15 +102,15 @@ print(len(sha256_hash("mars")))
         self.assertEqual(out, ["32", "100", "64"])
 
     def test_package_manager_manifest_and_lock(self):
-        tmp = tempfile.mkdtemp(prefix="myrapgl_pkg_")
+        tmp = tempfile.mkdtemp(prefix="mirapgl_pkg_")
         try:
             init_project(tmp, name="mars_app")
             add_package(tmp, "astro")
             add_package(tmp, "dtn-bpv7")
             pkgs = list_packages(tmp)
             self.assertEqual([p["name"] for p in pkgs], ["astro", "dtn-bpv7"])
-            self.assertTrue(os.path.exists(os.path.join(tmp, "myrapgl.toml")))
-            self.assertTrue(os.path.exists(os.path.join(tmp, "myrapgl.lock.json")))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "mirapgl.toml")))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "mirapgl.lock.json")))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 MiraPGL Naming & Accidental-Rename Repair Utility
-Audits and repairs mixed MiraPGL / MyraPGL naming and accidental file renames
+Audits and repairs mixed MiraPGL / MiraPGL naming and accidental file renames
 without mutating append-only spec/id_ledger.jsonl or breaking CI.
 
 Usage:
@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SKIP_DIRS = {".git", "target", "node_modules", "__pycache__", ".myrapgl_env", "dist", "build"}
+SKIP_DIRS = {".git", "target", "node_modules", "__pycache__", ".mirapgl_env", "dist", "build"}
 IMMUTABLE_FILES = {
     Path("spec/id_ledger.jsonl"),
     Path("docs/instructions.md"),  # Append-only per mira-one-stop ledger rules (I1/I2)
@@ -38,7 +38,7 @@ def audit_repo(root: Path) -> dict[str, list[str]]:
     report: dict[str, list[str]] = {
         "git_remotes": [],
         "mixed_filenames": [],
-        "stray_myrapgl_ext": [],
+        "stray_mirapgl_ext": [],
         "brand_drift_docs_ci": [],
         "recent_git_renames": [],
     }
@@ -58,11 +58,11 @@ def audit_repo(root: Path) -> dict[str, list[str]]:
             rel = fpath.relative_to(root)
             low = fname.lower()
 
-            if "myrapgl" in low or "mirapgl" in low:
+            if "mirapgl" in low or "mirapgl" in low:
                 report["mixed_filenames"].append(str(rel))
 
-            if fname.endswith(".myrapgl"):
-                report["stray_myrapgl_ext"].append(str(rel))
+            if fname.endswith(".mirapgl"):
+                report["stray_mirapgl_ext"].append(str(rel))
 
             if rel in IMMUTABLE_FILES or fpath.suffix.lower() not in TEXT_EXTS:
                 continue
@@ -74,7 +74,7 @@ def audit_repo(root: Path) -> dict[str, list[str]]:
 
             rel_str = str(rel).replace("\\", "/")
             if rel_str.startswith((".github/", "docs/", "README")) or rel_str == "CHANGELOG.md":
-                if "MyraPGL" in text or "github.com/garuda9/MyraPGL" in text:
+                if "MiraPGL" in text or "github.com/garuda9/MiraPGL" in text:
                     report["brand_drift_docs_ci"].append(rel_str)
 
     return report
@@ -82,7 +82,7 @@ def audit_repo(root: Path) -> dict[str, list[str]]:
 
 def fix_brand_in_docs_and_ci(root: Path, dry_run: bool = True) -> list[str]:
     """Safely standardize brand & repo URLs in docs, README, and CI workflows to MiraPGL
-    while leaving Python module paths (myrapgl/), Rust crate paths, and immutable ledgers intact."""
+    while leaving Python module paths (mirapgl/), Rust crate paths, and immutable ledgers intact."""
     changed: list[str] = []
     targets: list[Path] = []
 
@@ -99,10 +99,10 @@ def fix_brand_in_docs_and_ci(root: Path, dry_run: bool = True) -> list[str]:
                     targets.append(p)
 
     replacements = [
-        ("https://github.com/garuda9/MyraPGL", "https://github.com/garuda9/MiraPGL"),
-        ("github.com/garuda9/MyraPGL", "github.com/garuda9/MiraPGL"),
-        ("MyraPGL CI", "MiraPGL CI"),
-        ("MyraPGL", "MiraPGL"),
+        ("https://github.com/garuda9/MiraPGL", "https://github.com/garuda9/MiraPGL"),
+        ("github.com/garuda9/MiraPGL", "github.com/garuda9/MiraPGL"),
+        ("MiraPGL CI", "MiraPGL CI"),
+        ("MiraPGL", "MiraPGL"),
     ]
 
     for path in targets:
@@ -125,7 +125,7 @@ def fix_brand_in_docs_and_ci(root: Path, dry_run: bool = True) -> list[str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Audit and fix MiraPGL/MyraPGL naming drift.")
+    parser = argparse.ArgumentParser(description="Audit and fix MiraPGL/MiraPGL naming drift.")
     parser.add_argument("--root", default=".", help="Repository root directory")
     parser.add_argument("--audit", action="store_true", help="Print full audit report")
     parser.add_argument("--apply", action="store_true", help="Apply safe brand fixes to docs/README/CI")
@@ -151,7 +151,7 @@ def main() -> int:
         else:
             for item in changed:
                 print(f"  - {item}")
-        print("\nNote: spec/id_ledger.jsonl, docs/instructions.md, and Python module paths (myrapgl/) were intentionally preserved.")
+        print("\nNote: spec/id_ledger.jsonl, docs/instructions.md, and Python module paths (mirapgl/) were intentionally preserved.")
 
     return 0
 

@@ -12,11 +12,11 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-KEY = os.environ.get("MYRAPGL_SSH_KEY", "")
-HOST = os.environ.get("MYRAPGL_SSH_HOST", "")
+KEY = os.environ.get("MIRAPGL_SSH_KEY", "")
+HOST = os.environ.get("MIRAPGL_SSH_HOST", "")
 LOCAL_DIR = Path(
     os.environ.get(
-        "MYRAPGL_CACHE_DIR",
+        "MIRAPGL_CACHE_DIR",
         str(Path(__file__).resolve().parent / "cc0_catalog" / "live_cache"),
     )
 )
@@ -154,7 +154,7 @@ async function poll() {
     document.getElementById('meta').innerHTML =
       'Last check: <b>' + d.updated + '</b> &middot; .blend files: <b>' + d.blend_count +
       '</b> &middot; PNG renders: <b>' + d.png_count +
-      '</b> &middot; Source: <code>configured MYRAPGL_SSH_HOST:~/village_characters_cc0/cast/</code>';
+      '</b> &middot; Source: <code>configured MIRAPGL_SSH_HOST:~/village_characters_cc0/cast/</code>';
     const errEl = document.getElementById('err');
     if (d.error) { errEl.style.display = 'block'; errEl.textContent = d.error; }
     else { errEl.style.display = 'none'; }

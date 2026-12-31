@@ -1,9 +1,9 @@
 """
-MyraPGL v0.3 Stress Test — Top 20 Programs Developers Actually Build
+MiraPGL v0.3 Stress Test — Top 20 Programs Developers Actually Build
 Tests each program against:
   1. StaticSafetyChecker (pre-run unit/ownership/scope analysis)
   2. Interpreter (full runtime)
-  3. MyraPGLVM (bytecode fast path vs fallback)
+  3. MiraPGLVM (bytecode fast path vs fallback)
   4. RustCodegen (emits Rust source without crashing)
 """
 
@@ -12,7 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from myrapgl import Interpreter, MyraPGLVM, RustCodegen, StaticSafetyChecker, VMUnsupported
+from mirapgl import Interpreter, MiraPGLVM, RustCodegen, StaticSafetyChecker, VMUnsupported
 
 
 PROGRAMS = [
@@ -223,7 +223,7 @@ def main():
         # 3. Bytecode VM
         vm_out = []
         try:
-            MyraPGLVM(output_fn=vm_out.append).run_source(code)
+            MiraPGLVM(output_fn=vm_out.append).run_source(code)
             v_ok = "NATIVE"
             vm_native += 1
         except VMUnsupported:

@@ -1,6 +1,6 @@
 """End-to-end MiraPGL -> Neural Voice (edge-tts) -> Anime Frames (Pillow) -> MP4 (ffmpeg).
 
-Creates a playable 1280x720 H.264 + AAC MP4 directly from live `myrapgl.py sandbox`
+Creates a playable 1280x720 H.264 + AAC MP4 directly from live `mirapgl.py sandbox`
 SIM_FRAME output, with distinct neural voices per AI character.
 """
 import asyncio
@@ -15,10 +15,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 import edge_tts
 
-MYRAPGL_ROOT = Path(__file__).resolve().parent.parent
-MYRAPGL_SCRIPT = MYRAPGL_ROOT / "examples" / "ai_village_anime.mj"
-WORK_DIR = MYRAPGL_ROOT / "examples" / "_village_mp4_build"
-OUT_MP4 = MYRAPGL_ROOT / "examples" / "ai_village_mirapgl.mp4"
+MIRAPGL_ROOT = Path(__file__).resolve().parent.parent
+MIRAPGL_SCRIPT = MIRAPGL_ROOT / "examples" / "ai_village_anime.mj"
+WORK_DIR = MIRAPGL_ROOT / "examples" / "_village_mp4_build"
+OUT_MP4 = MIRAPGL_ROOT / "examples" / "ai_village_mirapgl.mp4"
 
 WIDTH, HEIGHT = 1280, 720
 FPS = 12
@@ -106,9 +106,9 @@ def find_ffprobe(ffmpeg_exe):
     return shutil.which("ffprobe") or "ffprobe"
 
 
-def get_myrapgl_frames():
+def get_mirapgl_frames():
     proc = subprocess.run(
-        [sys.executable, str(MYRAPGL_ROOT / "myrapgl.py"), "sandbox", str(MYRAPGL_SCRIPT), "--steps", "10000"],
+        [sys.executable, str(MIRAPGL_ROOT / "mirapgl.py"), "sandbox", str(MIRAPGL_SCRIPT), "--steps", "10000"],
         capture_output=True, text=True, check=True,
     )
     frames = []
@@ -318,8 +318,8 @@ def main():
     ffprobe = find_ffprobe(ffmpeg)
     print(f"[FFMPEG] {ffmpeg}", flush=True)
 
-    frames = get_myrapgl_frames()
-    print(f"[MYRAPGL] Loaded {len(frames)} live SIM_FRAMEs", flush=True)
+    frames = get_mirapgl_frames()
+    print(f"[MIRAPGL] Loaded {len(frames)} live SIM_FRAMEs", flush=True)
 
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     audio_dir = WORK_DIR / "audio"

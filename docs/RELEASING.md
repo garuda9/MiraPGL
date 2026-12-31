@@ -7,19 +7,19 @@ This guide covers building, verifying, and publishing official **MiraPGL** relea
 ## 1. Pre-Release Checklist
 
 1. **Resolve Repository Naming Alignment**
-   - Confirm whether the GitHub repository slug is `garuda9/MiraPGL` (matching `docs/instructions.md` V4 `E04`) or `garuda9/MyraPGL` (shown in CI Run `53001797981`).
+   - Confirm whether the GitHub repository slug is `garuda9/MiraPGL` (matching `docs/instructions.md` V4 `E04`) or `garuda9/MiraPGL` (shown in CI Run `53001797981`).
    - Update `.github/workflows/*.yml` badge/workflow names so CI and docs match.
 2. **Verify All Checks Locally**
    ```bash
-   python3 -m unittest test_myrapgl.py test_environment.py test_v03.py
-   python3 myrapgl/dry_check.py
-   cd native/myrapgl-rs && cargo build --release
-   ./target/release/myrapgl version --json
-   ./target/release/myrapgl run ../../examples/calculator.mj
-   ./target/release/myrapgl run ../../examples/mars_edl_flight_computer.mj
+   python3 -m unittest test_mirapgl.py test_environment.py test_v03.py
+   python3 mirapgl/dry_check.py
+   cd native/mirapgl-rs && cargo build --release
+   ./target/release/mirapgl version --json
+   ./target/release/mirapgl run ../../examples/calculator.mj
+   ./target/release/mirapgl run ../../examples/mars_edl_flight_computer.mj
    ```
 3. **Sync Versions**
-   - Verify `spec/versions.json`, `pyproject.toml`, `native/myrapgl-rs/Cargo.toml`, and `editors/vscode/package.json` reflect the release version (e.g., `0.3.0` or your chosen tag).
+   - Verify `spec/versions.json`, `pyproject.toml`, `native/mirapgl-rs/Cargo.toml`, and `editors/vscode/package.json` reflect the release version (e.g., `0.3.0` or your chosen tag).
    - Update `CHANGELOG.md` with the release date and verified changes.
 
 ---
@@ -34,9 +34,9 @@ git push origin v0.3.0
 ```
 
 The workflow automatically:
-1. Runs Python 3.11 test suites (`test_myrapgl.py`, `test_environment.py`, `test_v03.py`) and `myrapgl/dry_check.py`.
+1. Runs Python 3.11 test suites (`test_mirapgl.py`, `test_environment.py`, `test_v03.py`) and `mirapgl/dry_check.py`.
 2. Builds the Python wheel & sdist (`dist/*.whl`, `dist/*.tar.gz`).
-3. Builds standalone native Rust binaries (`native/myrapgl-rs`) for Linux (`x86_64`), macOS (`aarch64`/`x86_64`), and Windows (`x86_64`).
+3. Builds standalone native Rust binaries (`native/mirapgl-rs`) for Linux (`x86_64`), macOS (`aarch64`/`x86_64`), and Windows (`x86_64`).
 4. Packages the VS Code extension (`editors/vscode/*.vsix`).
 5. Computes `SHA256SUMS.txt` and publishes a GitHub Release with all artifacts attached.
 
@@ -55,7 +55,7 @@ python3 -m twine check dist/*
 
 ### Native Rust Standalone Binary
 ```bash
-cd native/myrapgl-rs
+cd native/mirapgl-rs
 cargo build --release
 ```
 
@@ -71,7 +71,7 @@ npx @vscode/vsce package
 gh release create v0.3.0 \
   dist/* \
   editors/vscode/*.vsix \
-  native/myrapgl-rs/target/release/myrapgl \
+  native/mirapgl-rs/target/release/mirapgl \
   --title "MiraPGL v0.3.0" \
   --notes-file CHANGELOG.md
 ```

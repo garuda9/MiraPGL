@@ -1,0 +1,94 @@
+{
+  "Mission Block": {
+    "prefix": "mission",
+    "body": [
+      "mission \"${1:MISSION-NAME}\":",
+      "    ${0:# mission logic}"
+    ],
+    "description": "Mission telemetry block"
+  },
+  "Energy & Step Budget": {
+    "prefix": "budget",
+    "body": [
+      "budget energy=${1:100 Wh}, steps=${2:5000}:",
+      "    spend(${3:10 Wh})",
+      "    ${0}"
+    ],
+    "description": "Bounded energy and compute step budget block"
+  },
+  "TMR Radiation-Hardened Variable": {
+    "prefix": "tmr",
+    "body": [
+      "let ${1:mem} = tmr(${2:100 Wh}, \"${3:label}\")",
+      "let ${4:val} = read(${1:mem})${0}"
+    ],
+    "description": "Triple Modular Redundancy variable with auto-healing read"
+  },
+  "DTN Delay-Tolerant Send/Receive": {
+    "prefix": "dtn",
+    "body": [
+      "link_delay(\"${1:earth_dsn}\", ${2:14 min})",
+      "send ${3:\"TELEMETRY\"} -> \"${1:earth_dsn}\" priority=${4:10}, ttl=${5:1 sol}",
+      "advance_clock(${2:14 min})",
+      "let ${6:msg} = receive \"${1:earth_dsn}\"${0}"
+    ],
+    "description": "NASA Bundle Protocol DTN channel setup, send, clock advance, and receive"
+  },
+  "Function with Contracts & Units": {
+    "prefix": "fncontract",
+    "body": [
+      "fn ${1:compute_velocity}(${2:dist}: ${3:m}, ${4:dt}: ${5:s}) -> ${6:m/s}:",
+      "    require ${4:dt} > 0 ${5:s}, \"duration must be positive\"",
+      "    let result = ${2:dist} / ${4:dt}",
+      "    ensure result >= 0 ${6:m/s}, \"non-negative speed\"",
+      "    return result${0}"
+    ],
+    "description": "Typed function with dimensional unit annotations and require/ensure contracts"
+  },
+  "Sensor Uncertainty Interval": {
+    "prefix": "uncertain",
+    "body": [
+      "let ${1:sensor} = ${2:18.4 m} +- ${3:0.6 m}",
+      "require ${1:sensor}.within(${4:17.0 m}, ${5:20.0 m}), \"sensor out of tolerance\"${0}"
+    ],
+    "description": "Probabilistic uncertain measurement with interval bounds check"
+  },
+  "Struct Definition": {
+    "prefix": "struct",
+    "body": [
+      "struct ${1:RoverState}:",
+      "    ${2:name}: ${3:str}",
+      "    ${4:battery}: ${5:Wh} = ${6:420 Wh}${0}"
+    ],
+    "description": "Typed struct record definition with optional default values"
+  },
+  "Try Catch Finally": {
+    "prefix": "try",
+    "body": [
+      "try:",
+      "    ${1:# protected operation}",
+      "catch ${2:err}:",
+      "    print(f\"Handled {${2:err}.code}: {${2:err}.message}\")",
+      "finally:",
+      "    ${0:# cleanup}"
+    ],
+    "description": "Structured exception handling (BudgetError always propagates)"
+  },
+  "Test Block": {
+    "prefix": "test",
+    "body": [
+      "test \"${1:test description}\":",
+      "    require ${2:true}, \"${3:assertion message}\"${0}"
+    ],
+    "description": "Built-in test block executed by mirapgl test"
+  },
+  "Match Statement": {
+    "prefix": "match",
+    "body": [
+      "match ${1:phase}:",
+      "    \"${2:CRUISE}\" => ${3:print(\"Cruising\")}",
+      "    _ => ${0:print(\"Nominal\")}"
+    ],
+    "description": "Pattern matching block"
+  }
+}

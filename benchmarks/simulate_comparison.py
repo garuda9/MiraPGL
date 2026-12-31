@@ -1,5 +1,5 @@
 """
-Real, reproducible simulations comparing MyraPGL v0.2 vs Python 3.14 vs Node.js (JS)
+Real, reproducible simulations comparing MiraPGL v0.2 vs Python 3.14 vs Node.js (JS)
 alongside reference scores for Rust and Ada/SPARK.
 
 Live-executed categories:
@@ -21,10 +21,10 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from myrapgl import BudgetError, EnvironmentManager, Interpreter, MyraPGLError, MyraPGLVM, SandboxRunner, UnitError
+from mirapgl import BudgetError, EnvironmentManager, Interpreter, MiraPGLError, MiraPGLVM, SandboxRunner, UnitError
 
 
-def sim_myrapgl():
+def sim_mirapgl():
     results = {}
 
     # 1. Unit safety
@@ -68,7 +68,7 @@ print(dropped_bundles())
     results["dtn_native"] = f"PASS (before={dtn_out[0]}, 1st={dtn_out[1]}, 2nd={dtn_out[2]}, dropped={dtn_out[3]})"
 
     # 5. Sandbox -> Transport SHA-256 tamper gate
-    tmp = tempfile.mkdtemp(prefix="myrapgl_bench_")
+    tmp = tempfile.mkdtemp(prefix="mirapgl_bench_")
     try:
         env = EnvironmentManager(root_dir=tmp)
         b = env.submit_candidate('print("ok")', author="ai-bot")
@@ -81,7 +81,7 @@ print(dropped_bundles())
         try:
             env.promote(b.bundle_id)
             results["transport_gate"] = "FAIL"
-        except MyraPGLError:
+        except MiraPGLError:
             results["transport_gate"] = "PASS (SHA-256 tamper blocked)"
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -104,7 +104,7 @@ print(total)
     # 7. Raw compute loop timing via Bytecode VM (sum 0..1999)
     vm_out = []
     t1 = time.perf_counter()
-    MyraPGLVM(output_fn=vm_out.append).run_source("""
+    MiraPGLVM(output_fn=vm_out.append).run_source("""
 let total = 0
 let i = 0
 while i < 2000:
@@ -179,12 +179,12 @@ console.log(JSON.stringify({ impossible, bat, total, ms }));
 
 
 def main():
-    print("=== LIVE SIMULATIONS: MyraPGL v0.2 vs Python 3.14 vs Node.js ===")
-    p = sim_myrapgl()
+    print("=== LIVE SIMULATIONS: MiraPGL v0.2 vs Python 3.14 vs Node.js ===")
+    p = sim_mirapgl()
     py = sim_python()
     js = sim_node()
 
-    for name, res in [("MyraPGL v0.2", p), ("Python 3.14", py), ("Node.js (JS)", js)]:
+    for name, res in [("MiraPGL v0.2", p), ("Python 3.14", py), ("Node.js (JS)", js)]:
         print(f"\n[{name}]")
         for k, v in res.items():
             print(f"  {k:<16}: {v}")

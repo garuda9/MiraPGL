@@ -1,0 +1,9 @@
+{
+  "bundle_id": "myrapgl-v1-62f8b054",
+  "version": 1,
+  "author": "ai-bot",
+  "notes": "initial rover code",
+  "sha256": "62f8b054223ff70e847cd44a0fd8ed7a582c423c9cb9f02d9e1ed61049567703",
+  "source_name": "mars_rover.myrapgl",
+  "promoted_at": "2026-12-24T11:19:51.518804+00:00"
+}

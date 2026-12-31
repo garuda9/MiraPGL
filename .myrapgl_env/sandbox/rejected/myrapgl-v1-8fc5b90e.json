@@ -1,0 +1,23 @@
+{
+  "bundle_id": "myrapgl-v1-8fc5b90e",
+  "version": 1,
+  "author": "ai-bot",
+  "notes": "",
+  "sha256": "8fc5b90ece864d9207cb521cf739062aa798a749ee6e961fcfd2cd8856cff734",
+  "status": "REJECTED",
+  "created_at": "2026-12-24T11:19:50.776643+00:00",
+  "promoted_at": null,
+  "source_name": "unit_mismatch.myrapgl",
+  "source_code": "# Demonstrates MyraPGL's dimensional safety catching a unit mismatch\n# similar to the 1999 Mars Climate Orbiter failure.\n\nlet altitude = 120 km\nlet burn_duration = 45 s\n\n# This MUST fail with a UnitError instead of silently corrupting math:\nlet impossible = altitude + burn_duration\nprint(impossible)\n",
+  "sandbox_report": {
+    "passed": false,
+    "steps_budget": 10000,
+    "energy_budget_j": null,
+    "elapsed_ms": 0.356,
+    "output": [],
+    "error_type": "UnitError",
+    "error_message": "Dimensional safety violation for '+': cannot combine [m] with [s]",
+    "mission_log": [],
+    "dropped_bundles": 0
+  }
+}

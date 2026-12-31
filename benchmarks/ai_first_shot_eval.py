@@ -1,9 +1,9 @@
 """
-MyraPGL First-Shot AI Evaluation Suite (R2 — 28 Diverse Engineering Tasks)
+MiraPGL First-Shot AI Evaluation Suite (R2 — 28 Diverse Engineering Tasks)
 Evaluates 28 canonical engineering tasks across all 4 execution/verification gates:
   1. StaticSafetyChecker (pre-execution verification)
   2. Interpreter (reference runtime, 0 runtime errors + functional output check)
-  3. MyraPGLVM (native bytecode execution, 0 VMUnsupported, identical output)
+  3. MiraPGLVM (native bytecode execution, 0 VMUnsupported, identical output)
   4. RustCodegen (zero-GC Rust emission + structural/semantic prelude validation)
 """
 
@@ -18,15 +18,15 @@ ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from myrapgl import (
+from mirapgl import (
     EnvironmentManager,
     Interpreter,
-    MyraPGLVM,
+    MiraPGLVM,
     RustCodegen,
     StaticSafetyChecker,
     VMUnsupported,
 )
-from myrapgl.backends.rust_codegen import RUST_RUNTIME_PRELUDE
+from mirapgl.backends.rust_codegen import RUST_RUNTIME_PRELUDE
 
 
 def _strip_rust_strings_and_comments(code: str) -> str:
@@ -651,7 +651,7 @@ def run_eval() -> int:
         # 3. Bytecode VM (must be native, no VMUnsupported fallback)
         vm_out: List[str] = []
         try:
-            MyraPGLVM(output_fn=vm_out.append).run_source(code)
+            MiraPGLVM(output_fn=vm_out.append).run_source(code)
             if vm_out != interp_out:
                 notes.append(f"VM_PARITY: interp={interp_out!r} vs vm={vm_out!r}")
             else:
@@ -672,7 +672,7 @@ def run_eval() -> int:
 
         # Task 28 also exercises EnvironmentManager sandbox -> transport -> live pipeline
         if idx == 28 and s_ok == "PASS" and i_ok == "PASS":
-            tmp = tempfile.mkdtemp(prefix="myrapgl_eval28_")
+            tmp = tempfile.mkdtemp(prefix="mirapgl_eval28_")
             try:
                 env = EnvironmentManager(root_dir=tmp)
                 bundle = env.submit_candidate(code, source_name="sol143.mj", author="ai-eval")

@@ -1,5 +1,5 @@
-# MyraPGL Milestone 1 Test Program (compiled directly to raw x86-64 ELF64!)
-print("=== MyraPGL Selfhost v0.2.0 (Raw x86-64 Machine Code) ===")
+# MiraPGL Milestone 1 Test Program (compiled directly to raw x86-64 ELF64!)
+print("=== MiraPGL Selfhost v0.2.0 (Raw x86-64 Machine Code) ===")
 let a = 12
 let b = 30
 let sum = a + b

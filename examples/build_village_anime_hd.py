@@ -18,12 +18,12 @@ import sys
 import wave
 from pathlib import Path
 
-MYRAPGL_ROOT = Path(__file__).resolve().parent.parent
-MYRAPGL_SCRIPT = MYRAPGL_ROOT / "examples" / "ai_village_anime.mj"
-ART_DIR = MYRAPGL_ROOT / "examples" / "anime_art"
-AUDIO_DIR = MYRAPGL_ROOT / "examples" / "_village_mp4_build" / "audio"
-WORK_DIR = MYRAPGL_ROOT / "examples" / "_village_hd_build"
-OUT_MP4 = MYRAPGL_ROOT / "examples" / "ai_village_anime_hd.mp4"
+MIRAPGL_ROOT = Path(__file__).resolve().parent.parent
+MIRAPGL_SCRIPT = MIRAPGL_ROOT / "examples" / "ai_village_anime.mj"
+ART_DIR = MIRAPGL_ROOT / "examples" / "anime_art"
+AUDIO_DIR = MIRAPGL_ROOT / "examples" / "_village_mp4_build" / "audio"
+WORK_DIR = MIRAPGL_ROOT / "examples" / "_village_hd_build"
+OUT_MP4 = MIRAPGL_ROOT / "examples" / "ai_village_anime_hd.mp4"
 
 WIDTH, HEIGHT = 1920, 1080
 FPS = 24
@@ -79,9 +79,9 @@ def probe_duration(ffprobe, path):
     return float(proc.stdout.strip())
 
 
-def get_myrapgl_frames():
+def get_mirapgl_frames():
     proc = subprocess.run(
-        [sys.executable, str(MYRAPGL_ROOT / "myrapgl.py"), "sandbox", str(MYRAPGL_SCRIPT), "--steps", "10000"],
+        [sys.executable, str(MIRAPGL_ROOT / "mirapgl.py"), "sandbox", str(MIRAPGL_SCRIPT), "--steps", "10000"],
         capture_output=True, text=True, check=True,
     )
     return [json.loads(line[10:]) for line in proc.stdout.splitlines() if line.startswith("SIM_FRAME ")]
@@ -143,7 +143,7 @@ def escape_drawtext(s):
 def main():
     ffmpeg = find_ffmpeg()
     ffprobe = find_ffprobe(ffmpeg)
-    frames = get_myrapgl_frames()
+    frames = get_mirapgl_frames()
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     seg_dir = WORK_DIR / "segments"
     seg_dir.mkdir(parents=True, exist_ok=True)
