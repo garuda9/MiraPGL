@@ -36,7 +36,7 @@ tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{backgro
 - Cross-linking (I19): every Frontend row names the Application Layer ID(s) triggered by each control; every Application Layer row that reads or writes data cites at least one Backend ID.
 - Every row is verified against the actual current build in <code>c:\Users\Girish\MiraPGL</code> before appending.</p>
 </blockquote>
-<p><strong>Version:</strong> <code>6.1.0.0.0.0.0.0.0</code></p>
+<p><strong>Version:</strong> <code>7.1.0.0.0.0.0.0.0</code></p>
 <details>
 <summary><strong>Table of Contents (Branches)</strong></summary>
 
@@ -697,11 +697,41 @@ tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{backgro
 <td>Modified → L05</td>
 <td>Standalone setup handles Python discovery and includes all three editor packages.</td>
 </tr>
+<tr>
+<td>E08</td>
+<td>31122026-201245</td>
+<td>V6</td>
+<td>Backend: examples/library and the MIT request, code and expected output JSONL contain 230 verified programs. The wheel stores the consolidated guide and dataset in mirapgl/knowledge. The site exports eight AI resources including docs/gpt-instructions.txt. Evaluation answers remain in benchmarks/reference.</td>
+<td>Modified → E05</td>
+<td>Requests for binary search, sales tax and other common tasks lacked matching recipes. The published index also needed links independent of main.</td>
+</tr>
+<tr>
+<td>H11</td>
+<td>31122026-201246</td>
+<td>V6</td>
+<td>Application Layer: H08 tool dispatch now ranks E08 recipes by request, topic and source matches with weights 3, 2 and 1. No match yields a tool error for generation and example retrieval. Documentation search reports a missing section. CLI execution retains J04 and H06 limits and diagnostics.</td>
+<td>Modified → H08</td>
+<td>Zero-overlap generation previously returned an unrelated first program.</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>31122026-201247</td>
+<td>V6</td>
+<td>Frontend: the eight A08 stdio tools invoke H11. The AI assistants page links downloadable author instructions, the language guide and dataset generated from E08 by scripts/site.py. The warehouse conversation starter asks for the threshold decision and tests.</td>
+<td>Modified → A08</td>
+<td>Developers need reusable GPT setup materials and explicit feedback on missing examples.</td>
+</tr>
 </tbody>
 </table>
 <hr />
 <h2 id="workflow-diagrams-inline">Workflow Diagrams (Inline)</h2>
 <h3 id="workflow-h08-assisted-development-and-h09-editor-execution">Workflow: H08 assisted development and H09 editor execution</h3>
+<pre><code class="mermaid">flowchart LR
+    Query[&quot;A09 recipe request&quot;] --&gt; Rank[&quot;H11 score E08 recipes&quot;]
+    Rank --&gt; Match{&quot;Positive score?&quot;}
+    Match --&gt;|Yes| Return[&quot;Return ranked source to the assistant&quot;]
+    Match --&gt;|No| Error[&quot;Report missing recipe and suggest a refined query&quot;]
+</code></pre>
 <pre><code class="mermaid">flowchart TD
     Start[&quot;Choose editor or assistant&quot;] --&gt; Mode{&quot;Entry point&quot;}
     Mode --&gt;|Editor| Setup[&quot;H09 detect runtime and create main.mj&quot;]

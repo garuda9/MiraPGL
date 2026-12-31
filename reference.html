@@ -13,8 +13,8 @@ tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{backgro
 </style><header><strong>MiraPGL / 1.1</strong><nav><a href="index.html">Quick start</a> <a href="reference.html">Language reference</a> <a href="cookbook.html">Cookbook</a> <a href="ai.html">AI assistants</a> <a href="architecture.html">Architecture</a> <a href="ledger.html">Specification</a> <a href="https://github.com/garuda9/MiraPGL">GitHub</a></nav></header>
 <main><aside><details open><summary>On this page</summary><input type="search" placeholder="Filter headings" aria-label="Filter headings"><div class="toc">
 <ul>
-<li><a href="#mirapglmd-mirapgl-v100-architecture-language-spec-ai-context">MIRAPGL.md — MiraPGL v1.0.0 Architecture, Language Spec &amp; AI Context</a><ul>
-<li><a href="#1-identity-release-v100">1. Identity &amp; Release (v1.0.0)</a></li>
+<li><a href="#mirapgl-11-developer-preview">MiraPGL 1.1 developer preview</a><ul>
+<li><a href="#1-language-and-runtime">1. Language and runtime</a></li>
 <li><a href="#2-capabilities-tooling">2. Capabilities &amp; Tooling</a></li>
 <li><a href="#3-exact-mirapgl-syntax-grammar-reference">3. Exact MiraPGL Syntax &amp; Grammar Reference</a><ul>
 <li><a href="#core-contextual-keywords">Core &amp; Contextual Keywords</a></li>
@@ -28,13 +28,11 @@ tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{backgro
 </li>
 </ul>
 </div>
-</details></aside><article><h1 id="mirapglmd-mirapgl-v100-architecture-language-spec-ai-context">MIRAPGL.md — MiraPGL v1.0.0 Architecture, Language Spec &amp; AI Context</h1>
-<blockquote>
-<p><strong>Upload this file (or <code>PROMPT_GUIDE.md</code> / <code>spec/ai_spec.json</code>) to any AI or coding agent</strong> so it can write zero-error <code>.mj</code> code on the first try and understand MiraPGL's complete toolchain.</p>
-</blockquote>
+</details></aside><article><h1 id="mirapgl-11-developer-preview">MiraPGL 1.1 developer preview</h1>
+<p>Use this reference to draft <code>.mj</code> programs. Check generated code with the installed runtime and compare the output with independently chosen tests.</p>
 <hr />
-<h2 id="1-identity-release-v100">1. Identity &amp; Release (<code>v1.0.0</code>)</h2>
-<p><strong>MiraPGL</strong> is an open-source, production-grade, safety-critical engineering programming language, verifier, bytecode VM, zero-GC Rust compiler backend, and IDE/Studio suite. It treats <strong>5D physical &amp; electrical dimensional correctness, radiation-hardened TMR memory, interval uncertainty propagation, delay-tolerant networking (DTN), formal contracts, hard energy/step budgets, and SHA-256 Sandbox → Live deployment</strong> as first-class language primitives.</p>
+<h2 id="1-language-and-runtime">1. Language and runtime</h2>
+<p>MiraPGL is an open-source programming language with an interpreter, bytecode VM and Rust code generator. Its language features include physical units, uncertainty intervals, contracts, execution budgets and replicated state. The examples simulate devices and faults. A successful simulation does not establish hardware reliability or certify a controller for real-world use.</p>
 <p>Run <code>python mirapgl.py version</code> to inspect live component versions loaded from <code>spec/versions.json</code>.</p>
 <hr />
 <h2 id="2-capabilities-tooling">2. Capabilities &amp; Tooling</h2>
