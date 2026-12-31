@@ -8,3 +8,9 @@ build/
 examples/_piper_test/
 examples/_village_hd_build/
 examples/ai_village_anime_hd.mp4
+
+examples/_village_mp4_build/
+examples/cc0_catalog/live_cache/
+examples/cc0_catalog/cyberpal_raw/
+examples/blender_eevee_frame1.png
+examples/ai_village_mirapgl_video_only.mp4
