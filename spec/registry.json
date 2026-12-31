@@ -482,7 +482,8 @@
     "PYR-FILE-0041": "mirapgl/spec_loader.py",
     "PYR-FILE-0042": "mirapgl/test_runner.py",
     "PYR-FILE-0043": "migrate_to_mirapgl.py",
-    "PYR-FILE-0044": "scripts/fix_mirapgl_naming.py"
+    "PYR-FILE-0044": "scripts/fix_mirapgl_naming.py",
+    "PYR-FILE-0045": "apply_mirapgl_v1_polish.py"
   },
   "py_classes": {
     "PYR-CLS-0001": "mirapgl/ast_nodes.py::AssignStmt",
@@ -2264,7 +2265,8 @@
     "PYR-DEF-1663": "scripts/fix_mirapgl_naming.py::audit_repo@L37",
     "PYR-DEF-1664": "scripts/fix_mirapgl_naming.py::fix_brand_in_docs_and_ci@L83",
     "PYR-DEF-1665": "scripts/fix_mirapgl_naming.py::main@L127",
-    "PYR-DEF-1666": "scripts/fix_mirapgl_naming.py::run_cmd@L32"
+    "PYR-DEF-1666": "scripts/fix_mirapgl_naming.py::run_cmd@L32",
+    "PYR-DEF-1667": "apply_mirapgl_v1_polish.py::main@L670"
   },
   "rust_items": {
     "PYR-RS-0001": "native/mirapgl-rs/build.rs::fn:extract_json_str@L9",
@@ -2764,7 +2766,8 @@
     "PYR-EX-0016": "examples/mars_rover.mj",
     "PYR-EX-0017": "examples/solar_microgrid.mj",
     "PYR-EX-0018": "examples/unit_mismatch.mj",
-    "PYR-EX-0019": "examples/village_simulation.mj"
+    "PYR-EX-0019": "examples/village_simulation.mj",
+    "PYR-EX-0020": "examples/ai_agent_guard.mj"
   },
   "docs_and_specs": {
     "PYR-DOC-0001": "MIRAPGL.md",
@@ -2782,7 +2785,8 @@
     "PYR-DOC-0013": "docs/ARCHITECTURE.md",
     "PYR-DOC-0014": "docs/DOCUMENTATION.md",
     "PYR-DOC-0015": "docs/RELEASING.md",
-    "PYR-DOC-0016": "docs/instructions.md"
+    "PYR-DOC-0016": "docs/instructions.md",
+    "PYR-DOC-0017": "docs/BENCHMARKS_AND_AUDIT.md"
   },
   "tagline": "A Bot Friend",
   "package_exports": {

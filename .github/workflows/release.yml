@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 jobs:
   verify:
@@ -19,7 +20,10 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run Python test suites
-        run: python3 -m unittest test_mirapgl.py test_environment.py test_v03.py
+        run: |
+          python3 test_mirapgl.py
+          python3 test_environment.py
+          python3 test_v03.py
       - name: Run DRY & Unique ID checks
         run: python3 mirapgl/dry_check.py
 
@@ -68,22 +72,22 @@ jobs:
         run: |
           ./native/mirapgl-rs/target/release/mirapgl version --json
           ./native/mirapgl-rs/target/release/mirapgl examples/calculator.mj
-          ./native/mirapgl-rs/target/release/mirapgl examples/mars_edl_flight_computer.mj
+          ./native/mirapgl-rs/target/release/mirapgl examples/ai_agent_guard.mj
       - name: Package binary (Unix)
         if: runner.os != 'Windows'
         run: |
           mkdir -p release_bin
           cp native/mirapgl-rs/target/release/${{ matrix.bin_name }} release_bin/
-          tar -czf mirapgl-v1.0.0-${{ matrix.target_name }}.tar.gz -C release_bin ${{ matrix.bin_name }}
+          tar -czf mirapgl-${{ github.ref_name }}-${{ matrix.target_name }}.tar.gz -C release_bin ${{ matrix.bin_name }}
       - name: Package binary (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Compress-Archive -Path native/mirapgl-rs/target/release/${{ matrix.bin_name }} -DestinationPath mirapgl-v1.0.0-${{ matrix.target_name }}.zip
+          Compress-Archive -Path native/mirapgl-rs/target/release/${{ matrix.bin_name }} -DestinationPath mirapgl-${{ github.ref_name }}-${{ matrix.target_name }}.zip
       - uses: actions/upload-artifact@v4
         with:
           name: native-${{ matrix.target_name }}
-          path: mirapgl-v1.0.0-${{ matrix.target_name }}.*
+          path: mirapgl-${{ github.ref_name }}-${{ matrix.target_name }}.*
 
   build-vscode-extension:
     name: Package VS Code Extension (.vsix)
@@ -101,6 +105,28 @@ jobs:
         with:
           name: vscode-vsix
           path: editors/vscode/*.vsix
+
+  publish-ghcr-package:
+    name: Publish Container Package to GitHub Packages (GHCR)
+    needs: verify
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push GHCR image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/garuda9/mirapgl:latest
+            ghcr.io/garuda9/mirapgl:${{ github.ref_name }}
 
   publish-release:
     name: Publish GitHub Release

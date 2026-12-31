@@ -1,0 +1,63 @@
+# MiraPGL vs. Python vs. Rust — Comparison & Independent Audit
+
+This document compares **MiraPGL** against **Python 3** and **Rust** on real engineering criteria and provides an honest independent audit of where MiraPGL stands today, including its current limitations.
+
+---
+
+## 1. Head-to-Head Engineering Comparison
+
+| Criterion | MiraPGL (`.mj`) | Python 3 | Rust |
+| :--- | :--- | :--- | :--- |
+| **Primary Strength** | Built-in safety primitives (units, budgets, TMR, sandbox gate) with simple Python-like syntax | Massive library ecosystem (AI/ML, web, data) and rapid prototyping | Maximum native performance, zero-cost abstractions, compile-time memory safety |
+| **Dimensional Units** | Native 5D `(L, T, M, K, I)` checking in language & runtime | External libraries (`pint`, `astropy`); runtime overhead | External crates (`uom`, `dimensioned`); verbose type signatures |
+| **Non-Catchable Compute Budgets** | Native (`budget steps=..., energy=...`); `BudgetError` cannot be caught | No native step budget; requires OS-level sandboxing or containers | Requires custom instrumentation or WASM fuel metering |
+| **Interval Uncertainty (`+-`)** | Built-in syntax and propagation | External libraries (`uncertainties`) | External crates |
+| **Fault-Tolerant State (TMR)** | Built-in (`tmr`, majority voting, auto-heal) | Manual implementation | Manual implementation |
+| **Sandbox → Live Gating** | Built-in (`sandbox`, SHA-256 `transport`, atomic `live` + `rollback`) | External CI/CD tooling | External CI/CD tooling |
+| **Execution Options** | Interpreter, Bytecode VM, Rust AOT codegen, standalone Rust binary | CPython interpreter (plus C extensions / PyPy) | Native LLVM-compiled machine code |
+| **Runtime Dependencies** | Zero external Python or Rust dependencies in core toolchain | Large stdlib; heavy third-party dependency graphs common | Cargo ecosystem (crates.io) |
+| **Raw Compute Speed** | Fast in native Rust binary / AOT Rust; slower in Python-hosted interpreter/VM | Slow in pure Python; very fast via NumPy/C/Rust extensions | Fastest baseline across general workloads |
+| **Ecosystem Maturity** | Early (v1.0, small built-in package set) | Mature, industry standard | Mature, fast-growing systems standard |
+
+---
+
+## 2. Reproducible Benchmark Suite
+
+Instead of publishing unverified marketing numbers, MiraPGL ships a reproducible benchmark script you can run directly on your own machine:
+
+```bash
+python benchmarks/compare_mirapgl_python_rust.py
+```
+
+The script times identical workloads across:
+1. **Python 3** (local `python` runtime)
+2. **MiraPGL Interpreter** (`mirapgl/interpreter.py`)
+3. **MiraPGL Bytecode VM** (`mirapgl/vm.py`)
+4. **MiraPGL Native Rust Binary** (`native/mirapgl-rs/target/release/mirapgl`, when built)
+5. **Native Rust (`rustc -O`)** (when `rustc` is installed locally)
+
+Workloads measured:
+- **Loop arithmetic** (integer/float accumulation)
+- **Recursive Fibonacci** (function call overhead)
+- **Unit & contract safety check** (dimensional math + `require` validation)
+
+---
+
+## 3. Independent Technical Audit (v1.0)
+
+### Verified Strengths
+1. **Cohesive Safety Model:** Putting dimensional units, interval bounds, contracts, and non-catchable execution budgets directly into the language removes an entire class of integration bugs in robotics, IoT, and AI agent guardrails.
+2. **Clean Zero-Dependency Core:** Both the Python toolchain (`pyproject.toml`, `dependencies = []`) and the standalone Rust runtime (`native/mirapgl-rs/Cargo.toml`, zero crates) build and pass CI cleanly across Linux, macOS, and Windows.
+3. **Disciplined Governance:** The 15-check `dry_check.py` audit, append-only `spec/id_ledger.jsonl`, and automated multi-platform release workflow provide strong engineering hygiene for a v1.0 project.
+4. **Multi-Target Execution:** Having a reference interpreter, a bytecode VM, and a Rust backend makes semantics easier to test and verify across engines.
+
+### Honest Limitations & Risks Today
+1. **Small Third-Party Ecosystem:** Unlike Python (PyPI) or Rust (crates.io), MiraPGL currently ships only 5 built-in packages (`web`, `tensor`, `crypto`, `dtn-bpv7`, `astro`) and does not yet host a public package registry.
+2. **Interpreter/VM Overhead:** When running via `python mirapgl.py`, MiraPGL's interpreter and bytecode VM sit on top of Python and will be slower than CPython native loops or compiled Rust. Performance-sensitive workloads should use the native Rust binary or `mirapgl build --target rust`.
+3. **Early Tooling & Community Adoption:** While the VS Code extension and LSP work out of the box, debugger ergonomics, formatter edge cases, and multi-file module resolution need real-world stress testing by external contributors.
+4. **Single-Maintainer Risk:** The repository is currently maintained by a single author, so onboarding external contributors and publishing clear issue templates and RFCs will matter for long-term adoption.
+
+### When to Choose Which
+- **Choose MiraPGL** when you want a compact, human-readable language with built-in execution budgets, unit safety, and sandbox-to-live gating for AI agents, chatbot policies, robotics controllers, or edge automation.
+- **Choose Python** when you need deep ML/LLM libraries (PyTorch, Transformers, FastAPI, pandas) and broad team familiarity.
+- **Choose Rust** when you need maximum low-level performance, fine-grained memory control, and production systems libraries.

@@ -1,0 +1,32 @@
+# MiraPGL Example: AI Agent & Robotics Safety Guard
+# Run with: python mirapgl.py run examples/ai_agent_guard.mj
+
+struct BotConfig:
+    service_name: str
+    max_speed: m/s = 1.5 m/s
+    battery: Wh = 120 Wh
+
+fn check_clearance(distance, min_safe):
+    require distance.min >= min_safe, "Obstacle closer than safe stopping distance"
+    return true
+
+mission "AI Agent & Edge Bot Safety Controller":
+    let cfg = BotConfig(service_name="warehouse-bot-04")
+
+    # 1. Sensor reading with built-in uncertainty interval
+    let lidar_range = 2.4 m +- 0.15 m
+    let safe_stop = 1.0 m
+    check_clearance(lidar_range, safe_stop)
+
+    # 2. Fault-tolerant critical state (auto-heals single corruption)
+    let battery_state = tmr(cfg.battery, "pack_reserve")
+    inject_fault(battery_state, 1, -500 Wh)
+
+    # 3. Hard execution budget that cannot be bypassed by try/catch
+    budget energy=25 Wh, steps=5000:
+        spend(4 Wh)
+        link_delay("control_bus", 2 s)
+        send f"{cfg.service_name} clearance={lidar_range} battery={read(battery_state)}" -> "control_bus" priority=10, ttl=30 s
+        advance_clock(2 s)
+        print("Delivered:", receive "control_bus")
+        print("TMR auto-heals:", battery_state.healed)
