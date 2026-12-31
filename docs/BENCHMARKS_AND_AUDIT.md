@@ -74,3 +74,17 @@ An automated verification and stress-test audit was executed with Qwen4-Max High
 | `sum_loop(20000)` | 1.15 ms | 7.25 ms | 11.46 / 1.41 ms | 228.34 / 127.15 ms | 281.56 / 182.28 ms |
 | `fib(25)` | 1.30 ms | 302.24 ms | 23.11 / 13.18 ms | 2081.06 / 1983.37 ms | 3240.93 / 3121.27 ms |
 | `unit_safety(2000)` | 0.85 ms | 4.59 ms | 11.74 / 0.85 ms | 149.70 / 52.66 ms | 166.38 / 63.93 ms |
+## 5. DeepSeek V4.1 Flash Free (High) Audit (Windows 11 / Python 3.14.4)
+
+An automated verification and benchmark audit was executed with DeepSeek V4.1 Flash Free (`high` variant) on 2027-01-01 on Windows 11 (Intel Core i5-8265U, CPython `3.14.4`, `rustc`/`cargo` absent, local checkout `aa4ab49`). Commissioned by the maintainer; not a third-party certification or security review.
+
+- **Full Audit Report & Findings (`D1`–`D6`):** [`benchmarks/deepseek_audit/DEEPSEEK_V4_1_FLASH_AUDIT_2027-01.md`](../benchmarks/deepseek_audit/DEEPSEEK_V4_1_FLASH_AUDIT_2027-01.md)
+- **Portable Benchmark Harness:** [`benchmarks/deepseek_audit/audit_compare.py`](../benchmarks/deepseek_audit/audit_compare.py)
+- **Recorded 5-Run Median JSON Results:** [`benchmarks/deepseek_audit/benchmark_results_2027-01.json`](../benchmarks/deepseek_audit/benchmark_results_2027-01.json)
+
+| Workload | Python 3 CLI / in-proc | MiraPGL Interp CLI / in-proc | MiraPGL VM CLI / in-proc | Rust / Native |
+| :--- | ---: | ---: | ---: | ---: |
+| `sum_loop(20_000)` | 37.1 / 2.71 ms | 429.6 / 171.32 ms | 429.1 / 191.13 ms | N/A |
+| `sum_loop(200_000)` | 73.0 / 36.33 ms | 2181.5 / 1843.93 ms | 2377.4 / 2173.69 ms | N/A |
+| `fib(22)` | 39.8 / 3.31 ms | 959.0 / 735.75 ms | 880.5 / 659.06 ms | N/A |
+| Empty baseline | 34.3 / ~0.00 ms | 251.1 / 0.43 ms | 262.8 / 0.51 ms | N/A |

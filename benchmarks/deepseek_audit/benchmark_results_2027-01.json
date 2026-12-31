@@ -1,0 +1,172 @@
+{
+  "audit": {
+    "model": "deepseek-v4.1-flash-free",
+    "variant": "high",
+    "date": "2027-01-01",
+    "commit": "aa4ab49"
+  },
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "cpu_count": 8,
+    "runs": 5,
+    "rustc": "not installed",
+    "cargo": "not installed",
+    "native_binary_present": false
+  },
+  "workloads": {
+    "sum_20k": {
+      "python_cli": {
+        "median_ms": 37.11,
+        "min_ms": 34.8,
+        "max_ms": 40.65,
+        "last_line": "199990000"
+      },
+      "mira_interpreter_cli": {
+        "median_ms": 429.6,
+        "min_ms": 405.28,
+        "max_ms": 438.85,
+        "last_line": "199990000"
+      },
+      "mira_vm_cli": {
+        "median_ms": 429.1,
+        "min_ms": 417.85,
+        "max_ms": 454.09,
+        "last_line": "199990000"
+      },
+      "rust_cli": {
+        "unavailable": "rustc not installed or compile failed"
+      },
+      "mira_native_cli": {
+        "unavailable": "native binary not built"
+      },
+      "python_inproc": {
+        "median_ms": 2.71,
+        "last_line": "199990000"
+      },
+      "mira_interpreter_inproc": {
+        "median_ms": 171.32,
+        "last_line": "199990000"
+      },
+      "mira_vm_inproc": {
+        "median_ms": 191.13,
+        "last_line": "199990000"
+      }
+    },
+    "sum_200k": {
+      "python_cli": {
+        "median_ms": 72.95,
+        "min_ms": 64.7,
+        "max_ms": 109.26,
+        "last_line": "19999900000"
+      },
+      "mira_interpreter_cli": {
+        "median_ms": 2181.52,
+        "min_ms": 1951.33,
+        "max_ms": 2249.52,
+        "last_line": "19999900000"
+      },
+      "mira_vm_cli": {
+        "median_ms": 2377.45,
+        "min_ms": 2298.79,
+        "max_ms": 3587.87,
+        "last_line": "19999900000"
+      },
+      "rust_cli": {
+        "unavailable": "rustc not installed or compile failed"
+      },
+      "mira_native_cli": {
+        "unavailable": "native binary not built"
+      },
+      "python_inproc": {
+        "median_ms": 36.33,
+        "last_line": "19999900000"
+      },
+      "mira_interpreter_inproc": {
+        "median_ms": 1843.93,
+        "last_line": "19999900000"
+      },
+      "mira_vm_inproc": {
+        "median_ms": 2173.69,
+        "last_line": "19999900000"
+      }
+    },
+    "fib_22": {
+      "python_cli": {
+        "median_ms": 39.8,
+        "min_ms": 37.96,
+        "max_ms": 49.97,
+        "last_line": "17711"
+      },
+      "mira_interpreter_cli": {
+        "median_ms": 958.98,
+        "min_ms": 930.11,
+        "max_ms": 1028.91,
+        "last_line": "17711"
+      },
+      "mira_vm_cli": {
+        "median_ms": 880.5,
+        "min_ms": 878.64,
+        "max_ms": 897.19,
+        "last_line": "17711"
+      },
+      "rust_cli": {
+        "unavailable": "rustc not installed or compile failed"
+      },
+      "mira_native_cli": {
+        "unavailable": "native binary not built"
+      },
+      "python_inproc": {
+        "median_ms": 3.31,
+        "last_line": "17711"
+      },
+      "mira_interpreter_inproc": {
+        "median_ms": 735.75,
+        "last_line": "17711"
+      },
+      "mira_vm_inproc": {
+        "median_ms": 659.06,
+        "last_line": "17711"
+      }
+    },
+    "empty": {
+      "python_cli": {
+        "median_ms": 34.26,
+        "min_ms": 30.93,
+        "max_ms": 41.3,
+        "last_line": ""
+      },
+      "mira_interpreter_cli": {
+        "median_ms": 251.05,
+        "min_ms": 241.98,
+        "max_ms": 259.62,
+        "last_line": "[MISSION] Bench Empty"
+      },
+      "mira_vm_cli": {
+        "median_ms": 262.79,
+        "min_ms": 239.31,
+        "max_ms": 492.08,
+        "last_line": "[MISSION] Bench Empty"
+      },
+      "rust_cli": {
+        "unavailable": "rustc not installed or compile failed"
+      },
+      "mira_native_cli": {
+        "unavailable": "native binary not built"
+      },
+      "python_inproc": {
+        "median_ms": 0.0,
+        "last_line": ""
+      },
+      "mira_interpreter_inproc": {
+        "median_ms": 0.43,
+        "last_line": "[MISSION] Bench Empty"
+      },
+      "mira_vm_inproc": {
+        "median_ms": 0.51,
+        "last_line": "[MISSION] Bench Empty"
+      }
+    }
+  }
+}
