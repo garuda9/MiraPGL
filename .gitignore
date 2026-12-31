@@ -4,3 +4,7 @@ __pycache__/
 native/myrapgl-rs/target/
 build/
 *.log
+
+examples/_piper_test/
+examples/_village_hd_build/
+examples/ai_village_anime_hd.mp4
