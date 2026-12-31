@@ -155,7 +155,7 @@ fn format_dim(d: Dim) -> String {
     }
 }
 
-""" + _build_unit_table_rs() + """
+""" + _build_unit_table_rs() + r"""
 #[derive(Clone, Debug)]
 struct Quantity {
     si: f64,
