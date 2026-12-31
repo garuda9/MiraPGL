@@ -1,0 +1,7 @@
+# Total three batches of agent tool calls [20, 3, 25].
+# Expected: 48
+let counts = [20, 3, 25]
+let total = 0
+for count in counts:
+    total = total + count
+print(total)

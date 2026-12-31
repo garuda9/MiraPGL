@@ -1,0 +1,6 @@
+# Recover the rent count of 13 after one replica fails.
+# Expected: 13
+let state = tmr(13, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

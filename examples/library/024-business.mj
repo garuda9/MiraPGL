@@ -1,0 +1,7 @@
+# Check if 12 plus 5 exceeds the shipping limit of 19.
+# Expected: ok
+let limit = 19
+if 12 + 5 > limit:
+    print("over")
+else:
+    print("ok")

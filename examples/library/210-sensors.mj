@@ -1,0 +1,4 @@
+# Find the max bound of 13 A with tolerance 2 A.
+# Expected: 15 A
+let sample = 13 A +- 2 A
+print(sample.max)

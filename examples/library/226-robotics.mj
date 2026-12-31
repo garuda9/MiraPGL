@@ -1,0 +1,8 @@
+# Use a robotics motor speed limit to cap the commanded velocity.
+# Expected: 2 m/s
+fn clamp(speed, limit):
+    require speed >= 0 m/s, "Reverse disabled"
+    if speed > limit:
+        return limit
+    return speed
+print(clamp(5 m/s, 2 m/s))

@@ -1,0 +1,7 @@
+# Limit sensor packets to 30 out of 35 requested.
+# Expected: 30
+let used = 0
+budget steps=500:
+    while used < 35 and used < 30:
+        used = used + 1
+print(used)

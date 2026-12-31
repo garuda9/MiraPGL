@@ -1,0 +1,8 @@
+# Find peak books across [18, 6, 23].
+# Expected: 23
+let counts = [18, 6, 23]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

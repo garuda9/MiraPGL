@@ -1,0 +1,10 @@
+# Enforce an agent retry budget and stop at the first successful response.
+# Expected: 3
+budget steps=300:
+    let results = [503, 429, 200, 500]
+    let attempts = 0
+    let done = false
+    while attempts < 3 and done == false:
+        done = results[attempts] == 200
+        attempts = attempts + 1
+    print(attempts)

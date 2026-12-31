@@ -1,0 +1,6 @@
+# Recover the medicine packs count of 17 after one replica fails.
+# Expected: 17
+let state = tmr(17, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

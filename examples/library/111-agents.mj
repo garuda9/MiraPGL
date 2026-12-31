@@ -1,0 +1,7 @@
+# Limit agent tokens to 23 out of 28 requested.
+# Expected: 23
+let used = 0
+budget steps=500:
+    while used < 28 and used < 23:
+        used = used + 1
+print(used)

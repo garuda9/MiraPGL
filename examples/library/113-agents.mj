@@ -1,0 +1,6 @@
+# Calculate cost for 23 units of agent tokens at 6 per unit.
+# Expected: 138
+fn cost(quantity, rate):
+    require quantity >= 0, "Negative quantity"
+    return quantity * rate
+print(cost(23, 6))

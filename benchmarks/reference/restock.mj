@@ -1,0 +1,4 @@
+fn restock(stock, target):
+    if stock < target:
+        return target - stock
+    return 0

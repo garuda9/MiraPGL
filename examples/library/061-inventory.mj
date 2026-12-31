@@ -1,0 +1,8 @@
+# Count batches of medicine packs above 9 in [17, 5, 24].
+# Expected: 2
+let counts = [17, 5, 24]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)

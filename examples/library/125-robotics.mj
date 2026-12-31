@@ -1,0 +1,8 @@
+# Count batches of robot moves above 9 in [25, 3, 30].
+# Expected: 2
+let counts = [25, 3, 30]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)

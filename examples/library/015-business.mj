@@ -1,0 +1,7 @@
+# Limit payroll to 11 out of 17 requested.
+# Expected: 11
+let used = 0
+budget steps=500:
+    while used < 17 and used < 11:
+        used = used + 1
+print(used)

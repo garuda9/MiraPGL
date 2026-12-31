@@ -1,0 +1,7 @@
+# Limit shipping to 12 out of 19 requested.
+# Expected: 12
+let used = 0
+budget steps=500:
+    while used < 19 and used < 12:
+        used = used + 1
+print(used)

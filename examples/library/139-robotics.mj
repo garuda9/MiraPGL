@@ -1,0 +1,11 @@
+# Compute the range of warehouse robot deliveries across [27, 5, 34].
+# Expected: 29
+let counts = [27, 5, 34]
+let low = counts[0]
+let high = low
+for x in counts:
+    if x < low:
+        low = x
+    if x > high:
+        high = x
+print(high - low)

@@ -1,0 +1,7 @@
+# Limit model requests to 24 out of 30 requested.
+# Expected: 24
+let used = 0
+budget steps=500:
+    while used < 30 and used < 24:
+        used = used + 1
+print(used)

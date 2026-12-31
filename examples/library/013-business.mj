@@ -1,0 +1,8 @@
+# Count batches of payroll above 9 in [11, 4, 17].
+# Expected: 2
+let counts = [11, 4, 17]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)

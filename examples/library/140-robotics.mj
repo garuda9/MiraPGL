@@ -1,0 +1,8 @@
+# Find peak warehouse robot deliveries across [27, 5, 34].
+# Expected: 34
+let counts = [27, 5, 34]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

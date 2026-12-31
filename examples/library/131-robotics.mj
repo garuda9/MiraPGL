@@ -1,0 +1,4 @@
+# Double the final batch of gripper cycles in [26, 4, 32] before summing.
+# Expected: 94
+let counts = [26, 4, 32]
+print(counts[0] + counts[1] + 2 * counts[2])

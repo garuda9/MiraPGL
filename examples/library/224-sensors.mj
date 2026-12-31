@@ -1,0 +1,6 @@
+# Apply sensor fusion to two uncertain distance readings and report the lowest plausible average.
+# Expected: 5 m
+let left = 4 m +- 1 m
+let right = 8 m +- 1 m
+let fused = (left + right) / 2
+print(fused.min)

@@ -1,0 +1,8 @@
+# Compute a warehouse inventory reorder quantity in whole cartons of 12 to bring 17 available units up to 55.
+# Expected: 4
+fn cartons(stock, target, size):
+    require size > 0, "Empty carton"
+    if stock >= target:
+        return 0
+    return int((target - stock + size - 1) / size)
+print(cartons(17, 55, 12))

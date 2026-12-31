@@ -2,7 +2,9 @@
   "name": "mirapgl-lang",
   "displayName": "MiraPGL Language Support & LSP",
   "description": "Zero-dependency LSP, syntax highlighting, snippets, safety checks, formatting, linting, and testing for MiraPGL (.mj).",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "repository": {"type":"git","url":"https://github.com/garuda9/MiraPGL.git"},
+  "capabilities": {"untrustedWorkspaces": {"supported": false}},
   "publisher": "mirapgl-lang",
   "engines": {
     "vscode": "^1.75.0"
@@ -17,6 +19,14 @@
   ],
   "main": "./extension.js",
   "contributes": {
+    "menus": {
+      "editor/title": [
+        {"command":"mirapgl.run","when":"resourceExtname == .mj","group":"navigation@1"},
+        {"command":"mirapgl.debug","when":"resourceExtname == .mj","group":"navigation@2"}
+      ]
+    },
+    "breakpoints": [{"language":"mirapgl"}],
+    "keybindings": [{"command":"mirapgl.debug","key":"f5","when":"editorLangId == mirapgl && !inDebugMode"}],
     "languages": [
       {
         "id": "mirapgl",
@@ -44,6 +54,9 @@
       }
     ],
     "commands": [
+      {"command":"mirapgl.new","title":"MiraPGL: New Project"},
+      {"command":"mirapgl.debug","title":"MiraPGL: Debug at Breakpoints","icon":"$(debug-alt)"},
+      {"command":"mirapgl.install","title":"MiraPGL: Install Runtime"},
       {
         "command": "mirapgl.check",
         "title": "MiraPGL: Run Static Safety Check"

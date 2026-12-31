@@ -1,0 +1,7 @@
+# How many more medicine packs are needed to raise 17 to 24?
+# Expected: 7
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(17, 24))

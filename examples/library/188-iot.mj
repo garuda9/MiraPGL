@@ -1,0 +1,8 @@
+# Find peak meter readings across [33, 6, 38].
+# Expected: 38
+let counts = [33, 6, 38]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

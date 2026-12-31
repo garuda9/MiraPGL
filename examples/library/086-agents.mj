@@ -1,0 +1,7 @@
+# How many more agent tool calls are needed to raise 20 to 25?
+# Expected: 5
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(20, 25))

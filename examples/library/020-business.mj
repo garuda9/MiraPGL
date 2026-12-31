@@ -1,0 +1,8 @@
+# Find peak shipping across [12, 5, 19].
+# Expected: 19
+let counts = [12, 5, 19]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

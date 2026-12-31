@@ -1,0 +1,8 @@
+# Count batches of chatbot replies above 9 in [21, 4, 27].
+# Expected: 2
+let counts = [21, 4, 27]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)

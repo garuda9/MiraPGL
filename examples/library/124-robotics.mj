@@ -1,0 +1,8 @@
+# Find peak robot moves across [25, 3, 30].
+# Expected: 30
+let counts = [25, 3, 30]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

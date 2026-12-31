@@ -1,0 +1,8 @@
+# Find peak drone flights across [28, 6, 33].
+# Expected: 33
+let counts = [28, 6, 33]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

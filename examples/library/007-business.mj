@@ -1,0 +1,7 @@
+# Limit invoice to 10 out of 15 requested.
+# Expected: 10
+let used = 0
+budget steps=500:
+    while used < 15 and used < 10:
+        used = used + 1
+print(used)

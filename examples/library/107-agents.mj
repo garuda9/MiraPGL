@@ -1,0 +1,9 @@
+# Find the first batch of agent tokens below 10 in [23, 6, 28].
+# Expected: 6
+let counts = [23, 6, 28]
+fn small(items):
+    for x in items:
+        if x < 10:
+            return x
+    return 0
+print(small(counts))

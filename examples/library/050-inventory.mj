@@ -1,0 +1,6 @@
+# Recover the warehouse pallets count of 15 after one replica fails.
+# Expected: 15
+let state = tmr(15, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

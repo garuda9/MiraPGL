@@ -1,0 +1,7 @@
+# Limit warehouse robot deliveries to 27 out of 34 requested.
+# Expected: 27
+let used = 0
+budget steps=500:
+    while used < 34 and used < 27:
+        used = used + 1
+print(used)

@@ -1,0 +1,4 @@
+# Find the max bound of 11 s with tolerance 2 s.
+# Expected: 13 s
+let sample = 11 s +- 2 s
+print(sample.max)

@@ -1,0 +1,8 @@
+# Count batches of retry attempts above 9 in [22, 5, 29].
+# Expected: 2
+let counts = [22, 5, 29]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)

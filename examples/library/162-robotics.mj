@@ -1,0 +1,6 @@
+# Recover the rover turns count of 29 after one replica fails.
+# Expected: 29
+let state = tmr(29, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

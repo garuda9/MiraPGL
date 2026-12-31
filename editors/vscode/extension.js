@@ -162,6 +162,15 @@ function resolveLaunchArgs(context) {
     return { pythonCmd, baseArgs: [cliPath], cwd };
   }
   const localEntry = path.join(cwd, "mirapgl.py");
+  const installed = path.join(process.env.LOCALAPPDATA || "", "MiraPGL", "runtime", "Scripts", "python.exe");
+  if (pythonCmd === "python") {
+    const candidates = [
+      path.join(cwd, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python"),
+      installed,
+    ];
+    pythonCmd = candidates.find(p => path.isAbsolute(p) && fs.existsSync(p)) ||
+      (process.platform === "win32" ? "python" : "python3");
+  }
   if (fs.existsSync(localEntry)) {
     return { pythonCmd, baseArgs: [localEntry], cwd };
   }
@@ -192,6 +201,7 @@ function activate(context) {
   const output = vscode.window.createOutputChannel("MiraPGL");
   const diagnostics = vscode.languages.createDiagnosticCollection("mirapgl");
   const launch = resolveLaunchArgs(context);
+  require("./workbench")(vscode, context, launch);
 
   const client = new JsonRpcLspClient(
     launch.pythonCmd,
@@ -252,12 +262,13 @@ function activate(context) {
     output.appendLine(`[LSP init warning] ${err.message}`);
   });
 
-  const runCliForActive = (subcmd) => {
+  const runCliForActive = async (subcmd) => {
     const editor = vscode.window.activeTextEditor;
-    if (!editor) {
+    if (!editor || editor.document.languageId !== "mirapgl") {
       vscode.window.showWarningMessage("Open a .mj file first.");
       return;
     }
+    if (editor.document.isDirty && !await editor.document.save()) return;
     const filePath = editor.document.fileName;
     const args = launch.baseArgs.concat(subcmd, [filePath]);
     output.show(true);
@@ -267,6 +278,7 @@ function activate(context) {
       env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1" }),
     });
     proc.stdout.on("data", (d) => output.append(d.toString("utf8")));
+    proc.on("error", e => output.appendLine(e.message));
     proc.stderr.on("data", (d) => output.append(d.toString("utf8")));
   };
 

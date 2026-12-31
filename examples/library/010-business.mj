@@ -1,0 +1,6 @@
+# Recover the invoice count of 10 after one replica fails.
+# Expected: 10
+let state = tmr(10, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

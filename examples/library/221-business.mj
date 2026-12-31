@@ -1,0 +1,5 @@
+# Calculate sales tax and the total invoice in cents for a 1500 cent purchase at 8 percent.
+# Expected: 120 1620
+let subtotal = 1500
+let tax = int((subtotal * 8 + 50) / 100)
+print(tax, subtotal + tax)

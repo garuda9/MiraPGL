@@ -1,0 +1,4 @@
+# Find the min bound of 12 V with tolerance 2 V.
+# Expected: 10 V
+let sample = 12 V +- 2 V
+print(sample.min)

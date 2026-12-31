@@ -1,0 +1,7 @@
+# Check if 31 plus 4 exceeds the gateway messages limit of 37.
+# Expected: ok
+let limit = 37
+if 31 + 4 > limit:
+    print("over")
+else:
+    print("ok")

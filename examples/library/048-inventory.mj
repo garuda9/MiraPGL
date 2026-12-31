@@ -1,0 +1,7 @@
+# Check if 15 plus 3 exceeds the warehouse pallets limit of 20.
+# Expected: ok
+let limit = 20
+if 15 + 3 > limit:
+    print("over")
+else:
+    print("ok")

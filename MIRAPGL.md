@@ -1,12 +1,12 @@
-# MIRAPGL.md — MiraPGL v1.0.0 Architecture, Language Spec & AI Context
+# MiraPGL 1.1 developer preview
 
-> **Upload this file (or `PROMPT_GUIDE.md` / `spec/ai_spec.json`) to any AI or coding agent** so it can write zero-error `.mj` code on the first try and understand MiraPGL's complete toolchain.
+Use this reference to draft `.mj` programs. Check generated code with the installed runtime and compare the output with independently chosen tests.
 
 ---
 
-## 1. Identity & Release (`v1.0.0`)
+## 1. Language and runtime
 
-**MiraPGL** is an open-source, production-grade, safety-critical engineering programming language, verifier, bytecode VM, zero-GC Rust compiler backend, and IDE/Studio suite. It treats **5D physical & electrical dimensional correctness, radiation-hardened TMR memory, interval uncertainty propagation, delay-tolerant networking (DTN), formal contracts, hard energy/step budgets, and SHA-256 Sandbox → Live deployment** as first-class language primitives.
+MiraPGL is an open-source programming language with an interpreter, bytecode VM and Rust code generator. Its language features include physical units, uncertainty intervals, contracts, execution budgets and replicated state. The examples simulate devices and faults. A successful simulation does not establish hardware reliability or certify a controller for real-world use.
 
 Run `python mirapgl.py version` to inspect live component versions loaded from `spec/versions.json`.
 

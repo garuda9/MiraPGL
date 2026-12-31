@@ -1,0 +1,8 @@
+# Find peak warehouse pallets across [15, 3, 20].
+# Expected: 20
+let counts = [15, 3, 20]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

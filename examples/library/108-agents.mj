@@ -1,0 +1,8 @@
+# Find peak agent tokens across [23, 6, 28].
+# Expected: 28
+let counts = [23, 6, 28]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

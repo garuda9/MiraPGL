@@ -1,0 +1,7 @@
+# How many more meter readings are needed to raise 33 to 38?
+# Expected: 5
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(33, 38))

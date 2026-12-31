@@ -1,0 +1,7 @@
+# How many more invoice are needed to raise 10 to 15?
+# Expected: 5
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(10, 15))

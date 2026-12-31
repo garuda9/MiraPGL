@@ -1,0 +1,6 @@
+# Recover the retry attempts count of 22 after one replica fails.
+# Expected: 22
+let state = tmr(22, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

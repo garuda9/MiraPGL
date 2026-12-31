@@ -1,0 +1,7 @@
+# Limit warehouse pallets to 15 out of 20 requested.
+# Expected: 15
+let used = 0
+budget steps=500:
+    while used < 20 and used < 15:
+        used = used + 1
+print(used)

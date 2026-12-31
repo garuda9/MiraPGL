@@ -1,0 +1,4 @@
+# Double the final batch of chatbot replies in [21, 4, 27] before summing.
+# Expected: 79
+let counts = [21, 4, 27]
+print(counts[0] + counts[1] + 2 * counts[2])

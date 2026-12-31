@@ -1,0 +1,10 @@
+# Remove adjacent duplicate events from a sorted stream and count unique events.
+# Expected: 4
+let events = [1, 1, 2, 5, 5, 8]
+let count = 0
+let previous = 0
+for event in events:
+    if count == 0 or previous != event:
+        count = count + 1
+    previous = event
+print(count)

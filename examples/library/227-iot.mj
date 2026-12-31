@@ -1,0 +1,5 @@
+# Calculate energy from voltage, current and time for an IoT node.
+# Expected: 72 Wh
+let watts = 12 V * 2 A
+let consumption = watts * 3 hr
+print(consumption.to("Wh"))

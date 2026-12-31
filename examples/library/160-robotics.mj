@@ -1,0 +1,7 @@
+# Check if 29 plus 7 exceeds the rover turns limit of 35.
+# Expected: over
+let limit = 35
+if 29 + 7 > limit:
+    print("over")
+else:
+    print("ok")

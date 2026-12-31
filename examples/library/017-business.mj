@@ -1,0 +1,6 @@
+# Calculate cost for 11 units of payroll at 4 per unit.
+# Expected: 44
+fn cost(quantity, rate):
+    require quantity >= 0, "Negative quantity"
+    return quantity * rate
+print(cost(11, 4))

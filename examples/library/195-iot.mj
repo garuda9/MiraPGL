@@ -1,0 +1,8 @@
+# Calculate cumulative camera captures from [34, 7, 40] recursively.
+# Expected: 81
+let counts = [34, 7, 40]
+fn accumulate(items, n):
+    if n == 0:
+        return 0
+    return items[n - 1] + accumulate(items, n - 1)
+print(accumulate(counts, len(counts)))

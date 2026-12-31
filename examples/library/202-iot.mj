@@ -1,0 +1,6 @@
+# Recover the camera captures count of 34 after one replica fails.
+# Expected: 34
+let state = tmr(34, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

@@ -1,0 +1,7 @@
+# How many more rent are needed to raise 13 to 18?
+# Expected: 5
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(13, 18))

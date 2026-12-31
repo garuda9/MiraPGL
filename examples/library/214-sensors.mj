@@ -1,0 +1,4 @@
+# Find the max bound of 15 Wh with tolerance 2 Wh.
+# Expected: 17 Wh
+let sample = 15 Wh +- 2 Wh
+print(sample.max)

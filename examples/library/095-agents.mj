@@ -1,0 +1,7 @@
+# Limit chatbot replies to 21 out of 27 requested.
+# Expected: 21
+let used = 0
+budget steps=500:
+    while used < 27 and used < 21:
+        used = used + 1
+print(used)

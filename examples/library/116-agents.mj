@@ -1,0 +1,8 @@
+# Find peak model requests across [24, 7, 30].
+# Expected: 30
+let counts = [24, 7, 30]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

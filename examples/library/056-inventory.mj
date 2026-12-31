@@ -1,0 +1,7 @@
+# Check if 16 plus 4 exceeds the spare parts limit of 22.
+# Expected: ok
+let limit = 22
+if 16 + 4 > limit:
+    print("over")
+else:
+    print("ok")

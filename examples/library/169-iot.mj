@@ -1,0 +1,6 @@
+# Calculate cost for 30 units of sensor packets at 3 per unit.
+# Expected: 90
+fn cost(quantity, rate):
+    require quantity >= 0, "Negative quantity"
+    return quantity * rate
+print(cost(30, 3))

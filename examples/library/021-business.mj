@@ -1,0 +1,8 @@
+# Count batches of shipping above 9 in [12, 5, 19].
+# Expected: 2
+let counts = [12, 5, 19]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)

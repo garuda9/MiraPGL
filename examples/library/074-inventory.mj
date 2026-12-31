@@ -1,0 +1,6 @@
+# Recover the books count of 18 after one replica fails.
+# Expected: 18
+let state = tmr(18, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

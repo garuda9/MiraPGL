@@ -1,0 +1,7 @@
+# Check if 22 plus 5 exceeds the retry attempts limit of 29.
+# Expected: ok
+let limit = 29
+if 22 + 5 > limit:
+    print("over")
+else:
+    print("ok")

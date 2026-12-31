@@ -1,0 +1,7 @@
+# Limit camera captures to 34 out of 40 requested.
+# Expected: 34
+let used = 0
+budget steps=500:
+    while used < 40 and used < 34:
+        used = used + 1
+print(used)

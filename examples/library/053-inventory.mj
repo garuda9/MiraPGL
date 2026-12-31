@@ -1,0 +1,8 @@
+# Count batches of spare parts above 9 in [16, 4, 22].
+# Expected: 2
+let counts = [16, 4, 22]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)

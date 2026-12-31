@@ -1,0 +1,8 @@
+# Find peak chatbot replies across [21, 4, 27].
+# Expected: 27
+let counts = [21, 4, 27]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

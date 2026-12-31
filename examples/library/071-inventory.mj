@@ -1,0 +1,7 @@
+# Limit books to 18 out of 23 requested.
+# Expected: 18
+let used = 0
+budget steps=500:
+    while used < 23 and used < 18:
+        used = used + 1
+print(used)

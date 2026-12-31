@@ -1,0 +1,7 @@
+# Limit drone flights to 28 out of 33 requested.
+# Expected: 28
+let used = 0
+budget steps=500:
+    while used < 33 and used < 28:
+        used = used + 1
+print(used)

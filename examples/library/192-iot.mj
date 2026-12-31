@@ -1,0 +1,7 @@
+# Check if 33 plus 6 exceeds the meter readings limit of 38.
+# Expected: over
+let limit = 38
+if 33 + 6 > limit:
+    print("over")
+else:
+    print("ok")

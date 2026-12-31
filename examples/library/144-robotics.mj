@@ -1,0 +1,7 @@
+# Check if 27 plus 5 exceeds the warehouse robot deliveries limit of 34.
+# Expected: ok
+let limit = 34
+if 27 + 5 > limit:
+    print("over")
+else:
+    print("ok")

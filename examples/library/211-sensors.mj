@@ -1,0 +1,4 @@
+# Find the min bound of 14 W with tolerance 2 W.
+# Expected: 12 W
+let sample = 14 W +- 2 W
+print(sample.min)

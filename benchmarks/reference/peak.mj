@@ -1,0 +1,6 @@
+fn peak(samples):
+    let highest = samples[0]
+    for item in samples:
+        if item > highest:
+            highest = item
+    return highest

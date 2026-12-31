@@ -1,0 +1,7 @@
+# Limit spare parts to 16 out of 22 requested.
+# Expected: 16
+let used = 0
+budget steps=500:
+    while used < 22 and used < 16:
+        used = used + 1
+print(used)

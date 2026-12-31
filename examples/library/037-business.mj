@@ -1,0 +1,8 @@
+# Count batches of advertising above 9 in [14, 7, 20].
+# Expected: 2
+let counts = [14, 7, 20]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)

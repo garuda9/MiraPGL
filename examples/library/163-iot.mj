@@ -1,0 +1,7 @@
+# Total three batches of sensor packets [30, 3, 35].
+# Expected: 68
+let counts = [30, 3, 35]
+let total = 0
+for count in counts:
+    total = total + count
+print(total)

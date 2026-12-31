@@ -1,0 +1,7 @@
+# How many more retry attempts are needed to raise 22 to 29?
+# Expected: 7
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(22, 29))

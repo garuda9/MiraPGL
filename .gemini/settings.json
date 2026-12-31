@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mirapgl": {
+      "command": "mirapgl-mcp",
+      "args": []
+    }
+  }
+}

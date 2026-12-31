@@ -1,0 +1,8 @@
+# Calculate cumulative batteries from [19, 7, 25] recursively.
+# Expected: 51
+let counts = [19, 7, 25]
+fn accumulate(items, n):
+    if n == 0:
+        return 0
+    return items[n - 1] + accumulate(items, n - 1)
+print(accumulate(counts, len(counts)))

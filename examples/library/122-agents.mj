@@ -1,0 +1,6 @@
+# Recover the model requests count of 24 after one replica fails.
+# Expected: 24
+let state = tmr(24, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

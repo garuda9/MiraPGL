@@ -1,0 +1,7 @@
+# Check if 19 plus 7 exceeds the batteries limit of 25.
+# Expected: over
+let limit = 25
+if 19 + 7 > limit:
+    print("over")
+else:
+    print("ok")

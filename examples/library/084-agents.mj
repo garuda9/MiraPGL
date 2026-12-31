@@ -1,0 +1,8 @@
+# Find peak agent tool calls across [20, 3, 25].
+# Expected: 25
+let counts = [20, 3, 25]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

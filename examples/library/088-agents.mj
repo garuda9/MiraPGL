@@ -1,0 +1,7 @@
+# Check if 20 plus 3 exceeds the agent tool calls limit of 25.
+# Expected: ok
+let limit = 25
+if 20 + 3 > limit:
+    print("over")
+else:
+    print("ok")

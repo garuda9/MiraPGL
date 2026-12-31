@@ -1,0 +1,9 @@
+# Find the first batch of rent below 10 in [13, 6, 18].
+# Expected: 6
+let counts = [13, 6, 18]
+fn small(items):
+    for x in items:
+        if x < 10:
+            return x
+    return 0
+print(small(counts))

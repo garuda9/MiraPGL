@@ -1,0 +1,7 @@
+# Limit retry attempts to 22 out of 29 requested.
+# Expected: 22
+let used = 0
+budget steps=500:
+    while used < 29 and used < 22:
+        used = used + 1
+print(used)

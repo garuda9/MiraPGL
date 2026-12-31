@@ -1,0 +1,8 @@
+# Count batches of meter readings above 9 in [33, 6, 38].
+# Expected: 2
+let counts = [33, 6, 38]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)
