@@ -1,0 +1,123 @@
+name: MiraPGL Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Verify Python Tests & DRY/ID Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run Python test suites
+        run: python3 -m unittest test_myrapgl.py test_environment.py test_v03.py
+      - name: Run DRY & Unique ID checks
+        run: python3 myrapgl/dry_check.py
+
+  build-python-package:
+    name: Build Python Wheel & Sdist
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build distributions
+        run: |
+          python3 -m pip install --upgrade build
+          python3 -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: dist/*
+
+  build-native-rust:
+    name: Build Native Rust Binary (${{ matrix.target_name }})
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target_name: linux-x86_64
+            bin_name: myrapgl
+          - os: macos-latest
+            target_name: macos-arm64
+            bin_name: myrapgl
+          - os: windows-latest
+            target_name: windows-x86_64
+            bin_name: myrapgl.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build release binary
+        working-directory: native/myrapgl-rs
+        run: cargo build --release
+      - name: Smoke test native binary (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          ./native/myrapgl-rs/target/release/myrapgl version --json
+          ./native/myrapgl-rs/target/release/myrapgl run examples/calculator.mj
+          ./native/myrapgl-rs/target/release/myrapgl run examples/mars_edl_flight_computer.mj
+      - name: Package binary (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p release_bin
+          cp native/myrapgl-rs/target/release/${{ matrix.bin_name }} release_bin/
+          tar -czf mirapgl-v1.0.0-${{ matrix.target_name }}.tar.gz -C release_bin ${{ matrix.bin_name }}
+      - name: Package binary (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path native/myrapgl-rs/target/release/${{ matrix.bin_name }} -DestinationPath mirapgl-v1.0.0-${{ matrix.target_name }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.target_name }}
+          path: mirapgl-v1.0.0-${{ matrix.target_name }}.*
+
+  build-vscode-extension:
+    name: Package VS Code Extension (.vsix)
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Package .vsix
+        working-directory: editors/vscode
+        run: npx --yes @vscode/vsce package --allow-missing-repository
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode-vsix
+          path: editors/vscode/*.vsix
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-python-package, build-native-rust, build-vscode-extension]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-artifacts
+        run: sha256sum * > SHA256SUMS.txt
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-artifacts/*
