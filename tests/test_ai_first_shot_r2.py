@@ -1,5 +1,5 @@
 """
-MyraPGL First-Shot Zero-Error AI & Zero-Traceback Acceptance Suite (R2)
+MiraPGL First-Shot Zero-Error AI & Zero-Traceback Acceptance Suite (R2)
 Verifies:
   1. 28/28 AI first-shot engineering tasks (benchmarks/ai_first_shot_eval.py)
   2. LLM-Idiom Compatibility Suite across Safety, Interpreter, VM, and RustCodegen
@@ -25,23 +25,23 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from benchmarks.ai_first_shot_eval import run_eval, validate_emitted_rust
-from myrapgl import (
+from mirapgl import (
     EnvironmentManager,
     Interpreter,
-    MyraPGLError,
-    MyraPGLVM,
+    MiraPGLError,
+    MiraPGLVM,
     RustCodegen,
     StaticSafetyChecker,
     VMUnsupported,
 )
-import server.myrapgl_server as srv
+import server.mirapgl_server as srv
 
 
 def _run_cli(*args: str, cwd: str = ROOT_DIR) -> subprocess.CompletedProcess:
     env = dict(os.environ)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     return subprocess.run(
-        [sys.executable, os.path.join(ROOT_DIR, "myrapgl.py"), *args],
+        [sys.executable, os.path.join(ROOT_DIR, "mirapgl.py"), *args],
         cwd=cwd,
         env=env,
         capture_output=True,
@@ -170,7 +170,7 @@ print(state.total, tensor.dot([1, 2], [3, 4]), err_msg)
 
                 v_out = []
                 try:
-                    MyraPGLVM(output_fn=v_out.append).run_source(code)
+                    MiraPGLVM(output_fn=v_out.append).run_source(code)
                 except VMUnsupported as exc:
                     self.fail(f"{name} VM fallback: {exc}")
                 self.assertEqual(v_out, expected)
@@ -181,7 +181,7 @@ print(state.total, tensor.dot([1, 2], [3, 4]), err_msg)
 
 class TestZeroTracebackMatrix(unittest.TestCase):
     def test_cli_invalid_inputs_never_emit_traceback(self):
-        tmp = tempfile.mkdtemp(prefix="myrapgl_cli_bad_")
+        tmp = tempfile.mkdtemp(prefix="mirapgl_cli_bad_")
         try:
             bad_syntax = os.path.join(tmp, "bad_syntax.mj")
             with open(bad_syntax, "w", encoding="utf-8") as f:
@@ -211,7 +211,7 @@ class TestZeroTracebackMatrix(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_http_server_invalid_inputs_no_500_no_tracebacks(self):
-        httpd = ThreadingHTTPServer(("127.0.0.1", 0), srv.MyraPGLServerHandler)
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), srv.MiraPGLServerHandler)
         port = httpd.server_address[1]
         t = threading.Thread(target=httpd.serve_forever, daemon=True)
         t.start()
@@ -245,9 +245,9 @@ class TestZeroTracebackMatrix(unittest.TestCase):
                 ("/api/check", json.dumps({"code": "let x = @@@"}).encode(), (200,)),
                 ("/api/vm", json.dumps({"code": "let x = @@@"}).encode(), (200,)),
                 ("/api/simulate", json.dumps({"code": 'ffi_call("os", "getcwd")'}).encode(), (200,)),
-                ("/api/simulate", json.dumps({"code": 'read_file("myrapgl.py")'}).encode(), (200,)),
+                ("/api/simulate", json.dumps({"code": 'read_file("mirapgl.py")'}).encode(), (200,)),
                 ("/api/simulate", json.dumps({"code": 'import "../secret.mj" as s'}).encode(), (200,)),
-                ("/api/vm", json.dumps({"code": 'read_file("myrapgl.py")'}).encode(), (200,)),
+                ("/api/vm", json.dumps({"code": 'read_file("mirapgl.py")'}).encode(), (200,)),
             ]
             for path, raw_body, allowed_statuses in post_cases:
                 with self.subTest(path=path, body=raw_body[:40]):
@@ -275,7 +275,7 @@ class TestZeroTracebackMatrix(unittest.TestCase):
             httpd.shutdown()
             httpd.server_close()
 
-    def test_runtime_invalid_inputs_raise_structured_myrapgl_error_only(self):
+    def test_runtime_invalid_inputs_raise_structured_mirapgl_error_only(self):
         bad_programs = [
             ("div_zero", "print(10 / 0)"),
             ("mod_zero", "print(10 % 0)"),
@@ -290,13 +290,13 @@ class TestZeroTracebackMatrix(unittest.TestCase):
             ("const_reassign", "const X = 1\nX = 2"),
         ]
         for label, code in bad_programs:
-            for engine_cls in (Interpreter, MyraPGLVM):
+            for engine_cls in (Interpreter, MiraPGLVM):
                 with self.subTest(label=label, engine=engine_cls.__name__):
-                    with self.assertRaises(MyraPGLError):
+                    with self.assertRaises(MiraPGLError):
                         engine_cls(output_fn=lambda _: None).run_source(code)
 
     def test_environment_inbox_rejects_bad_utf8_and_syntax_cleanly(self):
-        tmp = tempfile.mkdtemp(prefix="myrapgl_env_bad_")
+        tmp = tempfile.mkdtemp(prefix="mirapgl_env_bad_")
         try:
             env = EnvironmentManager(root_dir=tmp)
             bad_utf8 = os.path.join(env.sandbox_inbox, "01_bad_utf8.mj")

@@ -3,8 +3,8 @@ const py = process.platform === "win32" ? "python" : "python3";
 module.exports = {
   apps: [
     {
-      name: "myrapgl-server",
-      script: "server/myrapgl_server.py",
+      name: "mirapgl-server",
+      script: "server/mirapgl_server.py",
       interpreter: py,
       args: "--host 127.0.0.1 --port 8765",
       cwd: __dirname + "/..",
@@ -16,8 +16,8 @@ module.exports = {
       },
     },
     {
-      name: "myrapgl-bot-watch",
-      script: "myrapgl.py",
+      name: "mirapgl-bot-watch",
+      script: "mirapgl.py",
       interpreter: py,
       args: "bot-watch --interval 2 --no-auto-promote",
       cwd: __dirname + "/..",

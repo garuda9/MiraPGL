@@ -1,5 +1,5 @@
 """
-MyraPGL Commercial v1.0 Acceptance & Regression Test Suite (R1)
+MiraPGL Commercial v1.0 Acceptance & Regression Test Suite (R1)
 Tests 5D physics/electrical/pressure units, uncertainty, language/stdlib,
 VM parity & safety/linter/formatter/fixer, CLI/debugger/test-runner/LSP,
 EnvironmentManager concurrency & ledger isolation, hardened HTTP Studio server,
@@ -28,15 +28,15 @@ if ROOT_DIR not in sys.path:
 
 from benchmarks.ai_first_shot_eval import validate_emitted_rust
 from benchmarks.top20_programs import PROGRAMS as TOP20_PROGRAMS
-from myrapgl import (
+from mirapgl import (
     BudgetError,
     DebugSession,
     EnvironmentManager,
     Interpreter,
     LSPServer,
     Lexer,
-    MyraIOError,
-    MyraPGLVM,
+    MiraIOError,
+    MiraPGLVM,
     RustCodegen,
     StaticSafetyChecker,
     UncertainValue,
@@ -47,20 +47,20 @@ from myrapgl import (
     lint_source,
     run_tests,
 )
-from myrapgl.dry_check import run_dry_check
-from myrapgl.id_mint import load_ledger
-from myrapgl.spec_loader import clear_spec_cache, load_spec, spec_path
-from myrapgl.step1_id_loader import load_step1_ids
-from myrapgl.tokens import SYMBOL_TO_ID
-import server.myrapgl_server as srv
+from mirapgl.dry_check import run_dry_check
+from mirapgl.id_mint import load_ledger
+from mirapgl.spec_loader import clear_spec_cache, load_spec, spec_path
+from mirapgl.step1_id_loader import load_step1_ids
+from mirapgl.tokens import SYMBOL_TO_ID
+import server.mirapgl_server as srv
 
 
 def _run_both(code: str, *, sandbox_mode: bool = False, base_dir: str = "."):
-    """Execute on both Interpreter and MyraPGLVM and assert identical output."""
+    """Execute on both Interpreter and MiraPGLVM and assert identical output."""
     i_out = []
     Interpreter(output_fn=i_out.append, sandbox_mode=sandbox_mode, base_dir=base_dir).run_source(code)
     v_out = []
-    MyraPGLVM(output_fn=v_out.append, sandbox_mode=sandbox_mode, base_dir=base_dir).run_source(code)
+    MiraPGLVM(output_fn=v_out.append, sandbox_mode=sandbox_mode, base_dir=base_dir).run_source(code)
     assert i_out == v_out, f"Parity mismatch:\n  Interp: {i_out}\n  VM:     {v_out}"
     return i_out
 
@@ -69,7 +69,7 @@ def _run_cli(*args: str, cwd: str = ROOT_DIR) -> subprocess.CompletedProcess:
     env = dict(os.environ)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     return subprocess.run(
-        [sys.executable, os.path.join(ROOT_DIR, "myrapgl.py"), *args],
+        [sys.executable, os.path.join(ROOT_DIR, "mirapgl.py"), *args],
         cwd=cwd,
         env=env,
         capture_output=True,
@@ -215,7 +215,7 @@ catch err:
         with self.assertRaises(BudgetError):
             Interpreter(output_fn=lambda _: None).run_source(budget_code)
         with self.assertRaises(BudgetError):
-            MyraPGLVM(output_fn=lambda _: None).run_source(budget_code)
+            MiraPGLVM(output_fn=lambda _: None).run_source(budget_code)
 
     def test_builtin_packages_and_deterministic_rng(self):
         out = _run_both("""
@@ -237,7 +237,7 @@ print(crypto.verify_envelope(env, "k"))
         self.assertEqual(out, ["3.72 m/s2", "true", "200 11", "true"])
 
     def test_file_io_allowed_normally_and_blocked_in_sandbox(self):
-        tmp = tempfile.mkdtemp(prefix="myrapgl_io_")
+        tmp = tempfile.mkdtemp(prefix="mirapgl_io_")
         try:
             code = """
 write_file("hello.txt", "mars-142")
@@ -247,10 +247,10 @@ print(read_file("hello.txt"))
             out = _run_both(code, sandbox_mode=False, base_dir=tmp)
             self.assertEqual(out, ["true", "mars-142"])
 
-            with self.assertRaises(MyraIOError):
+            with self.assertRaises(MiraIOError):
                 Interpreter(output_fn=lambda _: None, sandbox_mode=True, base_dir=tmp).run_source(code)
-            with self.assertRaises(MyraIOError):
-                MyraPGLVM(output_fn=lambda _: None, sandbox_mode=True, base_dir=tmp).run_source(code)
+            with self.assertRaises(MiraIOError):
+                MiraPGLVM(output_fn=lambda _: None, sandbox_mode=True, base_dir=tmp).run_source(code)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -266,7 +266,7 @@ class TestCommercialVMVerifierFormatterFixer(unittest.TestCase):
                 Interpreter(output_fn=i_out.append).run_source(code)
                 v_out = []
                 try:
-                    MyraPGLVM(output_fn=v_out.append).run_source(code)
+                    MiraPGLVM(output_fn=v_out.append).run_source(code)
                 except VMUnsupported as exc:
                     self.fail(f"{name} fell back to VMUnsupported: {exc}")
                 self.assertEqual(i_out, v_out, f"{name} VM vs Interp mismatch")
@@ -287,7 +287,7 @@ print(find_first_gt([1, 5, 9, 12], 6) + find_first_gt([1, 2], 9))
 const LIMIT = 10
 let LIMIT = 20
 """
-        for engine_cls in (Interpreter, MyraPGLVM):
+        for engine_cls in (Interpreter, MiraPGLVM):
             with self.assertRaises(Exception):
                 engine_cls(output_fn=lambda _: None).run_source(const_code)
 
@@ -349,12 +349,12 @@ fn f():
 
 class TestCommercialToolingPlatformAndIDs(unittest.TestCase):
     def test_cli_help_json_lint_fix_test_debug_aispec(self):
-        tmp = tempfile.mkdtemp(prefix="myrapgl_cli_")
+        tmp = tempfile.mkdtemp(prefix="mirapgl_cli_")
         try:
             self.assertEqual(_run_cli("--help").returncode, 0)
             p_ver = _run_cli("version", "--json")
             self.assertEqual(p_ver.returncode, 0)
-            self.assertIn("myrapgl-lang", json.loads(p_ver.stdout))
+            self.assertIn("mirapgl-lang", json.loads(p_ver.stdout))
 
             p_spec = _run_cli("ai-spec", "--json")
             self.assertEqual(p_spec.returncode, 0)
@@ -397,7 +397,7 @@ class TestCommercialToolingPlatformAndIDs(unittest.TestCase):
             self.assertEqual(rep.output, ["5"])
             self.assertTrue(any(h.line == 2 for h in rep.breakpoint_hits))
 
-        tmp = tempfile.mkdtemp(prefix="myrapgl_tr_")
+        tmp = tempfile.mkdtemp(prefix="mirapgl_tr_")
         try:
             tf = os.path.join(tmp, "unit_test.mj")
             with open(tf, "w", encoding="utf-8") as f:
@@ -418,7 +418,7 @@ class TestCommercialToolingPlatformAndIDs(unittest.TestCase):
             _lsp_frame({
                 "jsonrpc": "2.0",
                 "method": "textDocument/didOpen",
-                "params": {"textDocument": {"uri": uri, "languageId": "myrapgl", "version": 1, "text": bad_doc}},
+                "params": {"textDocument": {"uri": uri, "languageId": "mirapgl", "version": 1, "text": bad_doc}},
             }),
             _lsp_frame({
                 "jsonrpc": "2.0",
@@ -460,7 +460,7 @@ class TestCommercialToolingPlatformAndIDs(unittest.TestCase):
         with open(ledger_path, "rb") as f:
             before_sha = hashlib.sha256(f.read()).hexdigest()
 
-        tmp = tempfile.mkdtemp(prefix="myrapgl_env_r1_")
+        tmp = tempfile.mkdtemp(prefix="mirapgl_env_r1_")
         try:
             env = EnvironmentManager(root_dir=tmp)
             bad = env.submit_candidate("let x = (", source_name="bad.mj")
@@ -490,7 +490,7 @@ class TestCommercialToolingPlatformAndIDs(unittest.TestCase):
         self.assertEqual(before_sha, after_sha, "Temp EnvironmentManager mutated repo spec/id_ledger.jsonl!")
 
     def test_http_studio_server_endpoints_and_ui_ids(self):
-        httpd = ThreadingHTTPServer(("127.0.0.1", 0), srv.MyraPGLServerHandler)
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), srv.MiraPGLServerHandler)
         port = httpd.server_address[1]
         t = threading.Thread(target=httpd.serve_forever, daemon=True)
         t.start()
@@ -538,7 +538,7 @@ class TestCommercialToolingPlatformAndIDs(unittest.TestCase):
 
         with open(os.path.join(ROOT_DIR, "pyproject.toml"), "r", encoding="utf-8") as f:
             pyproj = f.read()
-        self.assertIn('myrapgl = "myrapgl.cli:main"', pyproj)
+        self.assertIn('mirapgl = "mirapgl.cli:main"', pyproj)
 
     def test_offline_rust_verification_gate(self):
         for name, code in TOP20_PROGRAMS:
@@ -546,10 +546,10 @@ class TestCommercialToolingPlatformAndIDs(unittest.TestCase):
                 rs = RustCodegen().emit_program(code)
                 validate_emitted_rust(rs, name)
 
-        # Simulate native/myrapgl-rs/build.rs parsing against 5D spec/units.json & spec/versions.json
+        # Simulate native/mirapgl-rs/build.rs parsing against 5D spec/units.json & spec/versions.json
         units_data = load_spec("units.json")
         versions_data = load_spec("versions.json")
-        self.assertIn("myrapgl-lang", versions_data)
+        self.assertIn("mirapgl-lang", versions_data)
         self.assertIn("native-bin", versions_data)
         for uname, uval in units_data["units"].items():
             self.assertEqual(len(uval), 3, f"Unit {uname} invalid format")
@@ -557,7 +557,7 @@ class TestCommercialToolingPlatformAndIDs(unittest.TestCase):
         for alias, target in units_data["aliases"].items():
             self.assertIn(target, units_data["units"], f"Alias {alias} -> unknown {target}")
 
-        main_rs_path = os.path.join(ROOT_DIR, "native", "myrapgl-rs", "src", "main.rs")
+        main_rs_path = os.path.join(ROOT_DIR, "native", "mirapgl-rs", "src", "main.rs")
         with open(main_rs_path, "r", encoding="utf-8") as f:
             main_rs = f.read()
         self.assertIn("generated_spec.rs", main_rs)

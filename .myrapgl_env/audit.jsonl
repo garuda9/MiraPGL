@@ -1,0 +1,3 @@
+{"ts": "2026-12-24T11:19:50.777137+00:00", "event": "SANDBOX_REJECT", "bundle_id": "myrapgl-v1-8fc5b90e", "author": "ai-bot", "source_name": "unit_mismatch.myrapgl", "sha256": "8fc5b90ece864d9207cb521cf739062aa798a749ee6e961fcfd2cd8856cff734", "error": "Dimensional safety violation for '+': cannot combine [m] with [s]"}
+{"ts": "2026-12-24T11:19:51.024998+00:00", "event": "SANDBOX_PASS", "bundle_id": "myrapgl-v1-62f8b054", "author": "ai-bot", "source_name": "mars_rover.myrapgl", "sha256": "62f8b054223ff70e847cd44a0fd8ed7a582c423c9cb9f02d9e1ed61049567703", "error": null}
+{"ts": "2026-12-24T11:19:51.519951+00:00", "event": "LIVE_PROMOTED", "bundle_id": "myrapgl-v1-62f8b054", "version": 1, "author": "ai-bot"}

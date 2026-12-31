@@ -48,7 +48,7 @@ class JsonRpcLspClient {
     this.proc.on("exit", (code) => {
       this.proc = null;
       for (const entry of this.pending.values()) {
-        entry.reject(new Error(`MyraPGL LSP exited with code ${code}`));
+        entry.reject(new Error(`MiraPGL LSP exited with code ${code}`));
       }
       this.pending.clear();
     });
@@ -149,7 +149,7 @@ function resolveLaunchArgs(context) {
   let pythonCmd = "python";
   let cliPath = "";
   if (vscode) {
-    const cfg = vscode.workspace.getConfiguration("myrapgl");
+    const cfg = vscode.workspace.getConfiguration("mirapgl");
     pythonCmd = cfg.get("pythonPath", "python") || "python";
     cliPath = cfg.get("cliPath", "") || "";
   }
@@ -161,11 +161,11 @@ function resolveLaunchArgs(context) {
   if (cliPath && fs.existsSync(cliPath)) {
     return { pythonCmd, baseArgs: [cliPath], cwd };
   }
-  const localEntry = path.join(cwd, "myrapgl.py");
+  const localEntry = path.join(cwd, "mirapgl.py");
   if (fs.existsSync(localEntry)) {
     return { pythonCmd, baseArgs: [localEntry], cwd };
   }
-  return { pythonCmd, baseArgs: ["-m", "myrapgl"], cwd };
+  return { pythonCmd, baseArgs: ["-m", "mirapgl"], cwd };
 }
 
 function mapSeverity(lspSeverity) {
@@ -189,8 +189,8 @@ function activate(context) {
     return { status: "stub-outside-vscode", lspSupported: true };
   }
 
-  const output = vscode.window.createOutputChannel("MyraPGL");
-  const diagnostics = vscode.languages.createDiagnosticCollection("myrapgl");
+  const output = vscode.window.createOutputChannel("MiraPGL");
+  const diagnostics = vscode.languages.createDiagnosticCollection("mirapgl");
   const launch = resolveLaunchArgs(context);
 
   const client = new JsonRpcLspClient(
@@ -209,7 +209,7 @@ function activate(context) {
             r.end.character || 1
           );
           const diag = new vscode.Diagnostic(range, d.message || "", mapSeverity(d.severity));
-          diag.source = d.source || "myrapgl";
+          diag.source = d.source || "mirapgl";
           if (d.code) {
             diag.code = d.code;
           }
@@ -237,11 +237,11 @@ function activate(context) {
   }).then(() => {
     client.sendNotification("initialized", {});
     for (const doc of vscode.workspace.textDocuments) {
-      if (doc.languageId === "myrapgl") {
+      if (doc.languageId === "mirapgl") {
         client.sendNotification("textDocument/didOpen", {
           textDocument: {
             uri: doc.uri.toString(),
-            languageId: "myrapgl",
+            languageId: "mirapgl",
             version: doc.version,
             text: doc.getText(),
           },
@@ -274,11 +274,11 @@ function activate(context) {
     output,
     diagnostics,
     vscode.workspace.onDidOpenTextDocument((doc) => {
-      if (doc.languageId === "myrapgl") {
+      if (doc.languageId === "mirapgl") {
         client.sendNotification("textDocument/didOpen", {
           textDocument: {
             uri: doc.uri.toString(),
-            languageId: "myrapgl",
+            languageId: "mirapgl",
             version: doc.version,
             text: doc.getText(),
           },
@@ -286,7 +286,7 @@ function activate(context) {
       }
     }),
     vscode.workspace.onDidChangeTextDocument((e) => {
-      if (e.document.languageId === "myrapgl") {
+      if (e.document.languageId === "mirapgl") {
         client.sendNotification("textDocument/didChange", {
           textDocument: { uri: e.document.uri.toString(), version: e.document.version },
           contentChanges: [{ text: e.document.getText() }],
@@ -294,7 +294,7 @@ function activate(context) {
       }
     }),
     vscode.workspace.onDidSaveTextDocument((doc) => {
-      if (doc.languageId === "myrapgl") {
+      if (doc.languageId === "mirapgl") {
         client.sendNotification("textDocument/didSave", {
           textDocument: { uri: doc.uri.toString() },
           text: doc.getText(),
@@ -302,7 +302,7 @@ function activate(context) {
       }
     }),
     vscode.languages.registerCompletionItemProvider(
-      "myrapgl",
+      "mirapgl",
       {
         async provideCompletionItems(doc, position) {
           try {
@@ -324,7 +324,7 @@ function activate(context) {
       },
       "."
     ),
-    vscode.languages.registerHoverProvider("myrapgl", {
+    vscode.languages.registerHoverProvider("mirapgl", {
       async provideHover(doc, position) {
         try {
           const res = await client.sendRequest("textDocument/hover", {
@@ -341,7 +341,7 @@ function activate(context) {
         }
       },
     }),
-    vscode.languages.registerDocumentFormattingEditProvider("myrapgl", {
+    vscode.languages.registerDocumentFormattingEditProvider("mirapgl", {
       async provideDocumentFormattingEdits(doc) {
         try {
           const edits = await client.sendRequest("textDocument/formatting", {
@@ -360,13 +360,13 @@ function activate(context) {
         }
       },
     }),
-    vscode.commands.registerCommand("myrapgl.check", () => runCliForActive(["check"])),
-    vscode.commands.registerCommand("myrapgl.run", () => runCliForActive([])),
-    vscode.commands.registerCommand("myrapgl.vm", () => runCliForActive(["vm"])),
-    vscode.commands.registerCommand("myrapgl.fmt", () => runCliForActive(["fmt"])),
-    vscode.commands.registerCommand("myrapgl.lint", () => runCliForActive(["lint"])),
-    vscode.commands.registerCommand("myrapgl.test", () => runCliForActive(["test"])),
-    vscode.commands.registerCommand("myrapgl.aiSpec", () => {
+    vscode.commands.registerCommand("mirapgl.check", () => runCliForActive(["check"])),
+    vscode.commands.registerCommand("mirapgl.run", () => runCliForActive([])),
+    vscode.commands.registerCommand("mirapgl.vm", () => runCliForActive(["vm"])),
+    vscode.commands.registerCommand("mirapgl.fmt", () => runCliForActive(["fmt"])),
+    vscode.commands.registerCommand("mirapgl.lint", () => runCliForActive(["lint"])),
+    vscode.commands.registerCommand("mirapgl.test", () => runCliForActive(["test"])),
+    vscode.commands.registerCommand("mirapgl.aiSpec", () => {
       const guide = path.join(launch.cwd, "PROMPT_GUIDE.md");
       if (fs.existsSync(guide)) {
         vscode.workspace.openTextDocument(guide).then((d) => vscode.window.showTextDocument(d));

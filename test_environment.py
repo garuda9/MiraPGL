@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from myrapgl import EnvironmentManager, MyraPGLError, SandboxRunner
+from mirapgl import EnvironmentManager, MiraPGLError, SandboxRunner
 
 
 GOOD_V1 = """
@@ -32,9 +32,9 @@ while i >= 0:
 """
 
 
-class TestMyraPGLEnvironment(unittest.TestCase):
+class TestMiraPGLEnvironment(unittest.TestCase):
     def setUp(self):
-        self.tmpdir = tempfile.mkdtemp(prefix="myrapgl_env_test_")
+        self.tmpdir = tempfile.mkdtemp(prefix="mirapgl_env_test_")
         self.env = EnvironmentManager(root_dir=self.tmpdir)
 
     def tearDown(self):
@@ -49,7 +49,7 @@ class TestMyraPGLEnvironment(unittest.TestCase):
         bundle = self.env.submit_candidate(BAD_UNITS, source_name="bad.mj", author="ai-bot")
         self.assertEqual(bundle.status, "REJECTED")
         self.assertEqual(self.env.list_bundles(include_archive=False), [])
-        with self.assertRaises(MyraPGLError):
+        with self.assertRaises(MiraPGLError):
             self.env.promote(bundle.bundle_id)
 
     def test_promote_run_and_rollback_live(self):
@@ -84,7 +84,7 @@ class TestMyraPGLEnvironment(unittest.TestCase):
         with open(qpath, "w", encoding="utf-8") as f:
             json.dump(data, f)
 
-        with self.assertRaises(MyraPGLError) as ctx:
+        with self.assertRaises(MiraPGLError) as ctx:
             self.env.promote(bundle.bundle_id)
         self.assertIn("SHA-256 mismatch", str(ctx.exception))
 

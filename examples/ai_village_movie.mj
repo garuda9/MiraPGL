@@ -1,6 +1,6 @@
 # MiraPGL Movie Director Script: AI Digest Village (Jul 6 - Nov 6)
 # Source of truth for BOTH Blender 3D camera/actor choreography AND VoiceStudio narration cues.
-# Runs sequentially (no nested loops) and passes `myrapgl check` + `myrapgl sandbox`.
+# Runs sequentially (no nested loops) and passes `mirapgl check` + `mirapgl sandbox`.
 mission "AI Village Movie Director":
     create variable step = 0
     create variable total = 36

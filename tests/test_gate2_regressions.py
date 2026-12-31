@@ -1,7 +1,7 @@
 """
 Gate 2 Regression Tests for Reproducible Edge-Case Bugs
 Covers:
-  1. MyraPGLVM RecursionError on return/break inside try/finally
+  1. MiraPGLVM RecursionError on return/break inside try/finally
   2. Parser RecursionError on deeply nested parentheses
   3. Unhandled ValueError / MemoryError on huge int pow / range / str mul
   4. Lexer silent truncation on NUL byte (\x00)
@@ -24,15 +24,15 @@ ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from myrapgl import (
+from mirapgl import (
     ContractError,
     Interpreter,
     Lexer,
     LexerError,
     MathError,
     MissionFault,
-    MyraPGLError,
-    MyraPGLVM,
+    MiraPGLError,
+    MiraPGLVM,
     ParseError,
     Parser,
     RustCodegen,
@@ -40,8 +40,8 @@ from myrapgl import (
     UnitError,
     fix_source,
 )
-from myrapgl.step1_id_loader import load_step1_ids
-from myrapgl.tokens import TokenType
+from mirapgl.step1_id_loader import load_step1_ids
+from mirapgl.tokens import TokenType
 
 
 class TestGate2Regressions(unittest.TestCase):
@@ -56,7 +56,7 @@ class TestGate2Regressions(unittest.TestCase):
         )
         i_out, v_out = [], []
         Interpreter(output_fn=i_out.append).run_source(src_ret)
-        MyraPGLVM(output_fn=v_out.append).run_source(src_ret)
+        MiraPGLVM(output_fn=v_out.append).run_source(src_ret)
         self.assertEqual(i_out, ["2"])
         self.assertEqual(v_out, ["2"])
 
@@ -70,13 +70,13 @@ class TestGate2Regressions(unittest.TestCase):
         )
         i_out2, v_out2 = [], []
         Interpreter(output_fn=i_out2.append).run_source(src_brk)
-        MyraPGLVM(output_fn=v_out2.append).run_source(src_brk)
+        MiraPGLVM(output_fn=v_out2.append).run_source(src_brk)
         self.assertEqual(i_out2, ["99"])
         self.assertEqual(v_out2, ["99"])
 
     def test_parser_deep_parens_raises_parse_error_not_recursion_error(self):
         src = "(" * 150 + "1" + ")" * 150
-        with self.assertRaises(MyraPGLError):
+        with self.assertRaises(MiraPGLError):
             Parser(Lexer(src).tokenize(), source=src).parse()
 
     def test_zero_traceback_on_huge_pow_range_and_str_mul(self):
@@ -86,10 +86,10 @@ class TestGate2Regressions(unittest.TestCase):
             'print("a" * 1000000000)',
         ):
             with self.subTest(src=bad_src):
-                with self.assertRaises(MyraPGLError):
+                with self.assertRaises(MiraPGLError):
                     Interpreter().run_source(bad_src)
-                with self.assertRaises(MyraPGLError):
-                    MyraPGLVM().run_source(bad_src)
+                with self.assertRaises(MiraPGLError):
+                    MiraPGLVM().run_source(bad_src)
 
     def test_lexer_rejects_nul_byte_without_silent_truncation(self):
         with self.assertRaises(LexerError):
@@ -118,21 +118,21 @@ class TestGate2Regressions(unittest.TestCase):
         with self.assertRaises(ContractError):
             Interpreter().run_source(src)
         with self.assertRaises(ContractError):
-            MyraPGLVM().run_source(src)
+            MiraPGLVM().run_source(src)
 
     def test_prompt_guide_fenced_blocks_pass_safety_and_parity(self):
         guide_path = os.path.join(ROOT_DIR, "PROMPT_GUIDE.md")
         with open(guide_path, "r", encoding="utf-8") as f:
             guide_text = f.read()
-        blocks = re.findall(r"```myrapgl\r?\n(.*?)```", guide_text, re.DOTALL)
-        self.assertEqual(len(blocks), 5, "Expected 5 fenced myrapgl code blocks in PROMPT_GUIDE.md")
+        blocks = re.findall(r"```mirapgl\r?\n(.*?)```", guide_text, re.DOTALL)
+        self.assertEqual(len(blocks), 5, "Expected 5 fenced mirapgl code blocks in PROMPT_GUIDE.md")
         for idx, block in enumerate(blocks, start=1):
             with self.subTest(block=idx):
                 rep = StaticSafetyChecker(check_ram=False).check_source(block)
                 self.assertTrue(rep.passed, f"PROMPT_GUIDE.md block {idx} safety failed: {rep.issues}")
                 i_out, v_out = [], []
                 Interpreter(output_fn=i_out.append).run_source(block)
-                MyraPGLVM(output_fn=v_out.append).run_source(block)
+                MiraPGLVM(output_fn=v_out.append).run_source(block)
                 self.assertEqual(i_out, v_out)
 
     def test_static_checker_gate2_findings(self):
@@ -170,7 +170,7 @@ class TestGate2Regressions(unittest.TestCase):
         )
         i_out, v_out = [], []
         Interpreter(output_fn=i_out.append).run_source(src)
-        MyraPGLVM(output_fn=v_out.append).run_source(src)
+        MiraPGLVM(output_fn=v_out.append).run_source(src)
         self.assertEqual(i_out, ["FIN", "OK2"])
         self.assertEqual(v_out, ["FIN", "OK2"])
 
@@ -238,7 +238,7 @@ class TestGate2Regressions(unittest.TestCase):
                 "m1_test",
                 m1_src,
                 [
-                    "=== MyraPGL Selfhost v0.2.0 (Raw x86-64 Machine Code) ===",
+                    "=== MiraPGL Selfhost v0.2.0 (Raw x86-64 Machine Code) ===",
                     "12 + 30 =",
                     "42",
                     "42 - 7 =",
@@ -258,7 +258,7 @@ class TestGate2Regressions(unittest.TestCase):
                 self.assertTrue(rep.passed, f"{label} safety failed: {rep.issues}")
                 i_out, v_out = [], []
                 Interpreter(output_fn=i_out.append).run_source(src)
-                MyraPGLVM(output_fn=v_out.append).run_source(src)
+                MiraPGLVM(output_fn=v_out.append).run_source(src)
                 self.assertEqual(i_out, expected_out)
                 self.assertEqual(v_out, expected_out)
                 rs = RustCodegen().emit_program(src)
@@ -268,28 +268,28 @@ class TestGate2Regressions(unittest.TestCase):
             ("bare_assign_sum", "sum = 10\n"),
             ("redeclare_const", "const x = 1\nlet x = 2\n"),
         ]:
-            for eng_name, engine_cls in (("Interpreter", Interpreter), ("MyraPGLVM", MyraPGLVM)):
+            for eng_name, engine_cls in (("Interpreter", Interpreter), ("MiraPGLVM", MiraPGLVM)):
                 with self.subTest(case=label, engine=eng_name):
                     with self.assertRaises(ContractError) as ctx:
                         engine_cls().run_source(bad_src)
                     self.assertEqual(ctx.exception.code, "PYR-ERR-0003")
 
     def test_server_wheel_safe_loaders_with_empty_root_dir(self):
-        from server import myrapgl_server
+        from server import mirapgl_server
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            with mock.patch.object(myrapgl_server, "ROOT_DIR", tmpdir):
+            with mock.patch.object(mirapgl_server, "ROOT_DIR", tmpdir):
                 for sample_name in ("dog_playing.mj", "calculator.mj", "mars_descent_visual.mj"):
-                    text = myrapgl_server._load_example(sample_name)
+                    text = mirapgl_server._load_example(sample_name)
                     self.assertIsInstance(text, str)
                     self.assertGreater(len(text.strip()), 0, f"Empty fallback for {sample_name}")
-                self.assertEqual(myrapgl_server._load_example("nonexistent_example.mj"), "")
+                self.assertEqual(mirapgl_server._load_example("nonexistent_example.mj"), "")
 
-                reg_count = myrapgl_server._registry_id_count()
+                reg_count = mirapgl_server._registry_id_count()
                 self.assertIsInstance(reg_count, int)
                 self.assertGreater(reg_count, 0)
 
-                ai_spec = myrapgl_server._load_ai_spec()
+                ai_spec = mirapgl_server._load_ai_spec()
                 self.assertIsInstance(ai_spec, dict)
 
     def test_rust_codegen_custom_unit_display_and_scale_offset(self):
@@ -310,7 +310,7 @@ class TestGate2Regressions(unittest.TestCase):
 
     def test_cli_unknown_flag_json_error_code_pyr_err_0023(self):
         proc = subprocess.run(
-            [sys.executable, os.path.join(ROOT_DIR, "myrapgl.py"), "check", "--unknown-flag", "--json"],
+            [sys.executable, os.path.join(ROOT_DIR, "mirapgl.py"), "check", "--unknown-flag", "--json"],
             capture_output=True,
             text=True,
             check=False,
@@ -325,15 +325,15 @@ class TestGate2Regressions(unittest.TestCase):
 
     def test_native_rust_runtime_builtins_coverage_and_delimiters(self):
         from benchmarks.ai_first_shot_eval import _strip_rust_strings_and_comments
-        from myrapgl.stdlib import BUILTIN_NAMES
+        from mirapgl.stdlib import BUILTIN_NAMES
 
-        main_rs_path = os.path.join(ROOT_DIR, "native", "myrapgl-rs", "src", "main.rs")
+        main_rs_path = os.path.join(ROOT_DIR, "native", "mirapgl-rs", "src", "main.rs")
         with open(main_rs_path, "r", encoding="utf-8") as f:
             main_rs = f.read()
 
         self.assertEqual(len(BUILTIN_NAMES), 94)
         missing = [name for name in sorted(BUILTIN_NAMES) if f'"{name}"' not in main_rs]
-        self.assertEqual(missing, [], f"Missing builtins in native/myrapgl-rs/src/main.rs: {missing}")
+        self.assertEqual(missing, [], f"Missing builtins in native/mirapgl-rs/src/main.rs: {missing}")
 
         stripped = _strip_rust_strings_and_comments(main_rs)
         pairs = {"(": ")", "[": "]", "{": "}"}
@@ -355,7 +355,7 @@ class TestGate2Regressions(unittest.TestCase):
             ("unit_mismatch", 'mission "M":\n    let x = 1 m + 1 s\n', UnitError),
         ]
         for label, src, exc_cls in cases:
-            for eng_name, engine_cls in (("Interpreter", Interpreter), ("MyraPGLVM", MyraPGLVM)):
+            for eng_name, engine_cls in (("Interpreter", Interpreter), ("MiraPGLVM", MiraPGLVM)):
                 with self.subTest(case=label, engine=eng_name):
                     eng = engine_cls(output_fn=[].append)
                     with self.assertRaises(exc_cls):
@@ -371,7 +371,7 @@ class TestGate2Regressions(unittest.TestCase):
         )
         i_out, v_out = [], []
         i_eng = Interpreter(output_fn=i_out.append)
-        v_eng = MyraPGLVM(output_fn=v_out.append)
+        v_eng = MiraPGLVM(output_fn=v_out.append)
         i_eng.run_source(catch_src)
         v_eng.run_source(catch_src)
         self.assertEqual(i_out, ["[MISSION] M", "MISSION"])
@@ -403,7 +403,7 @@ class TestGate2Regressions(unittest.TestCase):
                 self.assertTrue(rep.passed, f"{label} safety failed: {rep.issues}")
                 i_out, v_out = [], []
                 Interpreter(output_fn=i_out.append).run_source(good_src)
-                MyraPGLVM(output_fn=v_out.append).run_source(good_src)
+                MiraPGLVM(output_fn=v_out.append).run_source(good_src)
                 self.assertEqual(i_out, expected)
                 self.assertEqual(v_out, expected)
 

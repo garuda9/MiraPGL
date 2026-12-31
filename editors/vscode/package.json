@@ -1,9 +1,9 @@
 {
-  "name": "myrapgl-lang",
+  "name": "mirapgl-lang",
   "displayName": "MiraPGL Language Support & LSP",
   "description": "Zero-dependency LSP, syntax highlighting, snippets, safety checks, formatting, linting, and testing for MiraPGL (.mj).",
   "version": "1.0.0",
-  "publisher": "myrapgl-lang",
+  "publisher": "mirapgl-lang",
   "engines": {
     "vscode": "^1.75.0"
   },
@@ -13,16 +13,16 @@
     "Formatters"
   ],
   "activationEvents": [
-    "onLanguage:myrapgl"
+    "onLanguage:mirapgl"
   ],
   "main": "./extension.js",
   "contributes": {
     "languages": [
       {
-        "id": "myrapgl",
+        "id": "mirapgl",
         "aliases": [
           "MiraPGL",
-          "myrapgl"
+          "mirapgl"
         ],
         "extensions": [
           ".mj"
@@ -32,59 +32,59 @@
     ],
     "grammars": [
       {
-        "language": "myrapgl",
-        "scopeName": "source.myrapgl",
-        "path": "./syntaxes/myrapgl.tmLanguage.json"
+        "language": "mirapgl",
+        "scopeName": "source.mirapgl",
+        "path": "./syntaxes/mirapgl.tmLanguage.json"
       }
     ],
     "snippets": [
       {
-        "language": "myrapgl",
-        "path": "./snippets/myrapgl.json"
+        "language": "mirapgl",
+        "path": "./snippets/mirapgl.json"
       }
     ],
     "commands": [
       {
-        "command": "myrapgl.check",
+        "command": "mirapgl.check",
         "title": "MiraPGL: Run Static Safety Check"
       },
       {
-        "command": "myrapgl.run",
+        "command": "mirapgl.run",
         "title": "MiraPGL: Run Active File"
       },
       {
-        "command": "myrapgl.vm",
+        "command": "mirapgl.vm",
         "title": "MiraPGL: Run in Bytecode VM"
       },
       {
-        "command": "myrapgl.fmt",
+        "command": "mirapgl.fmt",
         "title": "MiraPGL: Format Document"
       },
       {
-        "command": "myrapgl.lint",
+        "command": "mirapgl.lint",
         "title": "MiraPGL: Lint Active File"
       },
       {
-        "command": "myrapgl.test",
+        "command": "mirapgl.test",
         "title": "MiraPGL: Run Test Blocks"
       },
       {
-        "command": "myrapgl.aiSpec",
+        "command": "mirapgl.aiSpec",
         "title": "MiraPGL: Open AI Spec Prompt Guide"
       }
     ],
     "configuration": {
       "title": "MiraPGL",
       "properties": {
-        "myrapgl.pythonPath": {
+        "mirapgl.pythonPath": {
           "type": "string",
           "default": "python",
           "description": "Python executable used to launch the MiraPGL LSP server and CLI commands."
         },
-        "myrapgl.cliPath": {
+        "mirapgl.cliPath": {
           "type": "string",
           "default": "",
-          "description": "Optional path to myrapgl.py if not installed as a Python package."
+          "description": "Optional path to mirapgl.py if not installed as a Python package."
         }
       }
     }

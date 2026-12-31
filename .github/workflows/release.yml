@@ -19,9 +19,9 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run Python test suites
-        run: python3 -m unittest test_myrapgl.py test_environment.py test_v03.py
+        run: python3 -m unittest test_mirapgl.py test_environment.py test_v03.py
       - name: Run DRY & Unique ID checks
-        run: python3 myrapgl/dry_check.py
+        run: python3 mirapgl/dry_check.py
 
   build-python-package:
     name: Build Python Wheel & Sdist
@@ -50,36 +50,36 @@ jobs:
         include:
           - os: ubuntu-latest
             target_name: linux-x86_64
-            bin_name: myrapgl
+            bin_name: mirapgl
           - os: macos-latest
             target_name: macos-arm64
-            bin_name: myrapgl
+            bin_name: mirapgl
           - os: windows-latest
             target_name: windows-x86_64
-            bin_name: myrapgl.exe
+            bin_name: mirapgl.exe
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Build release binary
-        working-directory: native/myrapgl-rs
+        working-directory: native/mirapgl-rs
         run: cargo build --release
       - name: Smoke test native binary (Unix)
         if: runner.os != 'Windows'
         run: |
-          ./native/myrapgl-rs/target/release/myrapgl version --json
-          ./native/myrapgl-rs/target/release/myrapgl examples/calculator.mj
-          ./native/myrapgl-rs/target/release/myrapgl examples/mars_edl_flight_computer.mj
+          ./native/mirapgl-rs/target/release/mirapgl version --json
+          ./native/mirapgl-rs/target/release/mirapgl examples/calculator.mj
+          ./native/mirapgl-rs/target/release/mirapgl examples/mars_edl_flight_computer.mj
       - name: Package binary (Unix)
         if: runner.os != 'Windows'
         run: |
           mkdir -p release_bin
-          cp native/myrapgl-rs/target/release/${{ matrix.bin_name }} release_bin/
+          cp native/mirapgl-rs/target/release/${{ matrix.bin_name }} release_bin/
           tar -czf mirapgl-v1.0.0-${{ matrix.target_name }}.tar.gz -C release_bin ${{ matrix.bin_name }}
       - name: Package binary (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Compress-Archive -Path native/myrapgl-rs/target/release/${{ matrix.bin_name }} -DestinationPath mirapgl-v1.0.0-${{ matrix.target_name }}.zip
+          Compress-Archive -Path native/mirapgl-rs/target/release/${{ matrix.bin_name }} -DestinationPath mirapgl-v1.0.0-${{ matrix.target_name }}.zip
       - uses: actions/upload-artifact@v4
         with:
           name: native-${{ matrix.target_name }}
