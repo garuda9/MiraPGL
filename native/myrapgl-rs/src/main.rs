@@ -383,7 +383,8 @@ fn lex(source: &str) -> Result<Vec<Tok>, String> {
             continue;
         }
         if (ch == 'f' || ch == 'F') && pos + 1 < len && (chars[pos + 1] == '"' || chars[pos + 1] == '\'') {
-            let kind = read_fstring(&chars, &mut pos, &mut line, chars[pos + 1])?;
+            let quote = chars[pos + 1];
+            let kind = read_fstring(&chars, &mut pos, &mut line, quote)?;
             tokens.push(Tok { kind, line });
             continue;
         }
