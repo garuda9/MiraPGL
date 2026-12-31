@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>MiraPGL · AI assistants</title>
+<style>
+body{margin:0;color:#172439;background:#fcfdff;font:17px/1.65 system-ui}
+header{padding:1em 4vw;background:#102139;color:white}header a{color:#afecdf;margin-right:1.3em;font-size:.9rem}
+main{max-width:1250px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:4vw;padding:3vw}
+aside{position:sticky;top:1em;max-height:93vh;overflow:auto;font-size:14px}a{color:#006963;text-underline-offset:3px}
+input{padding:.7em;width:94%}ul{padding-left:1.2em}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}
+pre{padding:1em;border-radius:7px;color:#cff8eb;background:#102139;overflow:auto}code{font-size:.92em}
+table{display:block;overflow:auto;border-collapse:collapse;font-size:.9em}td,th{border:1px solid #cad6dd;text-align:left;padding:.6em;vertical-align:top}
+tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{background:white}
+@media(max-width:760px){main{display:block}aside{position:static;max-height:32vh}header a{display:inline-block}}
+</style><header><strong>MiraPGL / 1.1</strong><nav><a href="index.html">Quick start</a> <a href="reference.html">Language reference</a> <a href="cookbook.html">Cookbook</a> <a href="ai.html">AI assistants</a> <a href="architecture.html">Architecture</a> <a href="ledger.html">Specification</a> <a href="https://github.com/garuda9/MiraPGL">GitHub</a></nav></header>
+<main><aside><details open><summary>On this page</summary><input type="search" placeholder="Filter headings" aria-label="Filter headings"><div class="toc">
+<ul>
+<li><a href="#writing-a-warehouse-controller">Writing a warehouse controller</a><ul>
+<li><a href="#limiting-generated-work">Limiting generated work</a></li>
+<li><a href="#connecting-an-assistant">Connecting an assistant</a></li>
+<li><a href="#dataset">Dataset</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</details></aside><article><h1 id="writing-a-warehouse-controller">Writing a warehouse controller</h1>
+<p>A robot needs a metre of clearance. A reading of 1.1 metres sounds sufficient until you account for 15 centimetres of uncertainty. Decide using the lower bound.</p>
+<pre><code class="language-text">fn clearance(distance):
+    return distance.min &gt;= 1 m
+
+let reading = 1.1 m +- 0.15 m
+if clearance(reading):
+    print(&quot;CLEAR&quot;)
+else:
+    print(&quot;STOP&quot;)
+
+test &quot;uncertainty changes the decision&quot;:
+    require clearance(1.1 m +- 0.15 m) == false, &quot;Too close&quot;
+    require clearance(1.2 m +- 0.15 m), &quot;Should pass&quot;
+</code></pre>
+<p>Expected output is STOP. Run the tests separately. Change the threshold to 1 s and ask the assistant to diagnose the incompatible dimensions. Restore metres and rerun.</p>
+<h2 id="limiting-generated-work">Limiting generated work</h2>
+<pre><code class="language-text">budget steps=500, energy=20 Wh:
+    let count = 0
+    while count &lt; 3:
+        spend(5 Wh)
+        count = count + 1
+    print(count)
+</code></pre>
+<p>Expected output is 3. Try five iterations to exceed the declared energy allowance. Spending is modeled explicitly and does not meter electricity, API charges or wall time.</p>
+<h2 id="connecting-an-assistant">Connecting an assistant</h2>
+<p>Install the package with pip install . in an activated virtual environment. Restart the editor with that environment on PATH. The repository supplies stdio settings for Claude Code, Gemini CLI, Cursor and VS Code. Review the server before enabling it. For Codex use <code>codex mcp add mirapgl -- mirapgl-mcp</code>. For a local model, retrieve the closest three requests with mirapgl_examples and include those examples in the model context.</p>
+<p>In a custom GPT, use AGENTS.md as instructions, llms-full.txt and mirapgl/knowledge/examples.jsonl as knowledge, and the warehouse request as a conversation starter. A hosted client needs a separately authenticated remote bridge for local execution. Never expose the local process directly to the internet.</p>
+<p>The server accepts source strings, never file paths. Use mirapgl_generate, mirapgl_docs and mirapgl_examples with query, mirapgl_explain_error with diagnostic, and mirapgl_check, mirapgl_format, mirapgl_run and mirapgl_test with source. Run uses a 10,000-step language sandbox. Tests use the test runner. Both have a six-second process timeout. Run on an isolated host for untrusted submissions because these limits do not isolate operating system resources.</p>
+<h2 id="dataset">Dataset</h2>
+<p>The MIT-licensed examples/library files and mirapgl/knowledge/examples.jsonl pair requests and expected stdout. Run python scripts/recipes.py to regenerate them. Parameterized exercises share patterns. Evaluate generalization with held-out tasks rather than randomly splitting related variants.</p></article></main>
+<script>document.querySelector('input').oninput=e=>document.querySelectorAll('aside li').forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(e.target.value.toLowerCase()))</script></html>

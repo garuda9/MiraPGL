@@ -1,0 +1,715 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>MiraPGL · Specification</title>
+<style>
+body{margin:0;color:#172439;background:#fcfdff;font:17px/1.65 system-ui}
+header{padding:1em 4vw;background:#102139;color:white}header a{color:#afecdf;margin-right:1.3em;font-size:.9rem}
+main{max-width:1250px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:4vw;padding:3vw}
+aside{position:sticky;top:1em;max-height:93vh;overflow:auto;font-size:14px}a{color:#006963;text-underline-offset:3px}
+input{padding:.7em;width:94%}ul{padding-left:1.2em}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}
+pre{padding:1em;border-radius:7px;color:#cff8eb;background:#102139;overflow:auto}code{font-size:.92em}
+table{display:block;overflow:auto;border-collapse:collapse;font-size:.9em}td,th{border:1px solid #cad6dd;text-align:left;padding:.6em;vertical-align:top}
+tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{background:white}
+@media(max-width:760px){main{display:block}aside{position:static;max-height:32vh}header a{display:inline-block}}
+</style><header><strong>MiraPGL / 1.1</strong><nav><a href="index.html">Quick start</a> <a href="reference.html">Language reference</a> <a href="cookbook.html">Cookbook</a> <a href="ai.html">AI assistants</a> <a href="architecture.html">Architecture</a> <a href="ledger.html">Specification</a> <a href="https://github.com/garuda9/MiraPGL">GitHub</a></nav></header>
+<main><aside><details open><summary>On this page</summary><input type="search" placeholder="Filter headings" aria-label="Filter headings"><div class="toc">
+<ul>
+<li><a href="#myrapgl-functional-ui-specification-ledger-docsinstructionsmd">MyraPGL — Functional &amp; UI Specification Ledger (docs/instructions.md)</a><ul>
+<li><a href="#ledger-log">Ledger Log</a></li>
+<li><a href="#workflow-diagrams-inline">Workflow Diagrams (Inline)</a><ul>
+<li><a href="#workflow-h08-assisted-development-and-h09-editor-execution">Workflow: H08 assisted development and H09 editor execution</a></li>
+<li><a href="#workflow-j01-sandbox-transport-gate-live">Workflow: J01 Sandbox → Transport Gate → Live</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</details></aside><article><h1 id="myrapgl-functional-ui-specification-ledger-docsinstructionsmd">MyraPGL — Functional &amp; UI Specification Ledger (<code>docs/instructions.md</code>)</h1>
+<blockquote>
+<p><strong>Ledger Rules (append-only, immutable):</strong>
+- One file, forever. Never forked, renamed, or replaced. All updates append new rows.
+- No row is ever edited, reordered, or removed. Deletions are appended as <code>Deleted</code>.
+- Entry text is plain prose and never struck through. Strikethrough applies only to superseded parent ID segments inside <code>Re-used</code> references.
+- IDs are unique and never reused. Modifications take the next sequential slot in the same branch/parent prefix at the same depth.
+- Variants (<code>V1</code>, <code>V2</code>, ...) are assigned once per completed response; migrations (<code>Y</code> branch) are triggered only on explicit user instruction and never bump version digits.
+- <code>Z</code> entries are evergreen and never modified or retired by migrations.
+- Cross-linking (I19): every Frontend row names the Application Layer ID(s) triggered by each control; every Application Layer row that reads or writes data cites at least one Backend ID.
+- Every row is verified against the actual current build in <code>c:\Users\Girish\MiraPGL</code> before appending.</p>
+</blockquote>
+<p><strong>Version:</strong> <code>6.1.0.0.0.0.0.0.0</code></p>
+<details>
+<summary><strong>Table of Contents (Branches)</strong></summary>
+
+- **Backend (Storage & Persistence)**
+  - `B` — Specification & Permanent ID Ledger Storage (`spec/`)
+  - `C` — Dual-Environment Pipeline Storage (`.myrapgl_env/`)
+  - `D` — Project Manifest & Package Lock Storage (`myrapgl.toml`, `myrapgl.lock.json`)
+  - `E` — Source Files & Emitted Build Artifacts (`.myrapgl`, `native/myrapgl-rs/`)
+- **Application Layer (Logic, Workflows & Tooling)**
+  - `F` — Language Front-End & Static Verification (`lexer`, `parser`, `safety`, `fmt`, `diagnostics`)
+  - `G` — Execution Engines & Runtime Guarantees (`runtime`, `stdlib`, `ffi`, `interpreter`, `vm`, `rust_codegen`)
+  - `H` — Package Manager, Test Runner, Debugger & LSP (`pkg`, `scaffold`, `test_runner`, `debugger`, `lsp`)
+  - `J` — Dual-Environment Pipeline, Versioning & ID Governance (`environment`, `spec_loader`, `versions`, `id_mint`, `build_registry`, `dry_check`)
+- **Frontend (User Interfaces & Controls)**
+  - `A` — Command-Line Interface (`myrapgl/cli.py`, `myrapgl.py`, `myrapgl.cmd`)
+  - `K` — Hardened Web Studio IDE (`server/myrapgl_server.py`)
+  - `L` — VS Code Extension (`editors/vscode/package.json`, `editors/vscode/extension.js`)
+- **Inline Process Flowchart**
+  - [J01 Sandbox → Transport Gate → Live Flow](#workflow-j01-sandbox--transport-gate--live)
+
+</details>
+
+<hr />
+<h2 id="ledger-log">Ledger Log</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Timestamp (UTC)</th>
+<th>Variant</th>
+<th>Entry</th>
+<th>Disposition</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B00</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Branch B changelog (Backend — Specification &amp; Permanent ID Ledger Storage under <code>spec/</code>): initial creation of rows B01–B05 verified against <code>c:\Users\Girish\MiraPGL\spec\</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>B01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: <code>spec/id_ledger.jsonl</code> (783,520 bytes; 2,643 JSONL lines). Append-only permanent 256-bit ID ledger storing <code>{id, key, category, name, bits, minted_at}</code> with <code>PYR-ID-&lt;sha256&gt;</code> identifiers. Integrity rule: append-only, never mutated or truncated in place.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>B02</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: <code>spec/registry.json</code> (154,105 bytes). Generated JSON registry mapping MyraPGL symbols, components, and internal Python definitions (<code>py_defs</code>) to IDs. Read by audit tools and rebuilt by <code>build_registry.py</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: <code>spec/ai_spec.json</code> (36,113 bytes). Machine-readable authoritative AI coding specification served by <code>ai-spec</code> CLI and <code>/api/ai-spec</code> endpoint.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>B04</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: <code>spec/units.json</code> (4,267 bytes). Single-source-of-truth JSON definitions for 5D <code>(L, T, M, K, I)</code> dimensional physics and electrical units, prefixes, and aliases.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>B05</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: <code>spec/versions.json</code> (387 bytes). Single-source-of-truth JSON registry of per-mode semantic versions (<code>myrapgl-lang</code>, <code>native-bin</code>, etc.) loaded by <code>myrapgl/versions.py</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>C00</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Branch C changelog (Backend — Dual-Environment Pipeline Storage under <code>.myrapgl_env/</code>): initial creation of rows C01–C04 verified against <code>myrapgl/environment.py</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>C01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: <code>.myrapgl_env/sandbox/inbox/</code> and <code>.myrapgl_env/sandbox/rejected/</code>. File-system directories holding incoming candidate <code>.myrapgl</code> submissions and rejected sandbox bundles.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>C02</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: <code>.myrapgl_env/transport/queue/&lt;bundle_id&gt;.json</code> and <code>.myrapgl_env/transport/archive/&lt;bundle_id&gt;.json</code>. JSON <code>TransportBundle</code> records containing <code>bundle_id</code>, <code>version</code>, <code>author</code>, <code>notes</code>, <code>sha256</code>, <code>status</code> (<code>PENDING</code>/<code>PROMOTED</code>/<code>REJECTED</code>), <code>created_at</code>, <code>promoted_at</code>, <code>source_name</code>, <code>source_code</code>, <code>sandbox_report</code>, and <code>permanent_id</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>C03</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: <code>.myrapgl_env/live/current.myrapgl</code>, <code>.myrapgl_env/live/meta.json</code>, <code>.myrapgl_env/live/history/v&lt;N&gt;.myrapgl</code>, and <code>.myrapgl_env/live/history/v&lt;N&gt;.meta.json</code>. Updated via atomic temp-file write + <code>flush()</code> + <code>os.replace</code> (<code>_atomic_write_text</code> / <code>_atomic_write_json</code>) with temp cleanup on error.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>C04</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: <code>.myrapgl_env/audit.jsonl</code> (append-only JSONL audit log of sandbox, submit, promote, and rollback events). When <code>EnvironmentManager</code> is constructed with a custom <code>root_dir</code> outside default <code>.myrapgl_env</code>, it uses <code>&lt;root_dir&gt;/id_ledger.jsonl</code> for scoped 256-bit ID minting instead of mutating <code>spec/id_ledger.jsonl</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>D00</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Branch D changelog (Backend — Project Manifest &amp; Package Lock Storage): initial creation of rows D01–D02 verified against <code>myrapgl/pkg.py</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>D01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: <code>&lt;project_dir&gt;/myrapgl.toml</code>. TOML manifest created by <code>init_project</code> with <code>[package]</code> (<code>name</code>, <code>version = "0.1.0"</code>, <code>edition = "2026"</code>) and <code>[dependencies]</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>D02</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: <code>&lt;project_dir&gt;/myrapgl.lock.json</code>. SHA-256 package lockfile initialized as <code>{"lockfile_version": 1, "packages": {}}</code>. Write failures raise <code>MyraIOError</code> (<code>PYR-ERR-0018</code>, category <code>IO</code>).</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E00</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Branch E changelog (Backend — Source Files &amp; Emitted Build Artifacts): initial creation of rows E01–E02 verified against repository layout.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: UTF-8 <code>.myrapgl</code> source files across user workspaces, <code>examples/</code>, and <code>selfhost/</code>. Non-existent paths, directories, or non-UTF-8 files raise structured <code>PYR-ERR-0018</code> (<code>IO</code>) diagnostics in CLI <code>_read_source</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E02</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Backend: Emitted Rust 2021 crate files produced by <code>RustCodegen</code> and standalone pure-Rust runtime at <code>native/myrapgl-rs/</code> (<code>Cargo.toml</code>, <code>build.rs</code>, <code>build_ubuntu.sh</code>, <code>src/main.rs</code>).</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>F00</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Branch F changelog (Application Layer — Language Front-End &amp; Static Verification): initial creation of rows F01–F04 verified against <code>myrapgl/</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>F01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Lexer and token table (<code>myrapgl/lexer.py</code>, <code>myrapgl/tokens.py</code>). Tokenizes MyraPGL keywords, operators, literals, units, <code>f"..."</code> strings, and indentation blocks; emits structured <code>LexerError</code> on invalid input. Reads E01.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>F02</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Recursive-descent parser and AST definitions (<code>myrapgl/parser.py</code>, <code>myrapgl/ast_nodes.py</code>). Parses statements, expressions, <code>struct</code>, <code>match</code>, <code>try/catch/finally</code>, <code>budget</code>, <code>mission</code>, <code>send/receive</code>, <code>require/ensure</code>, <code>test</code>, <code>use</code>, <code>import</code>; emits structured <code>ParseError</code> on syntax errors.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>F03</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Static safety checker and linter (<code>myrapgl/safety.py</code>). Performs 5D dimensional unit validation, ownership/const checks, loop nesting (<code>--no-nested-loops</code> / <code>PYR-ERR-0006</code>), parallel-loop gating, sandbox file-I/O/FFI flagging, RAM pre-flight estimation, and lint checks (unused vars, float <code>==</code>, unreachable code). Reads B04, E01.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>F04</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Formatter, autofixer, and structured diagnostics (<code>myrapgl/fmt.py</code>, <code>myrapgl/diagnostics.py</code>). Formats <code>.myrapgl</code> source deterministically (<code>fmt --check</code>), auto-fixes common dialect/syntax slips (<code>fix</code>), and renders <code>rustc</code>-style line/col/caret/hint diagnostics in text or JSON. Reads/writes E01.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>G00</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Branch G changelog (Application Layer — Execution Engines &amp; Runtime Guarantees): initial creation of rows G01–G05 verified against <code>myrapgl/</code> and <code>myrapgl/backends/</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>G01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Core runtime pillars (<code>myrapgl/runtime.py</code>): 5D physics/electrical units (<code>UNIT_DEFS</code>, <code>UNIT_ALIASES</code>, <code>canonical_unit</code>, <code>format_dim</code>), TMR triple-replica majority voting with auto-heal and <code>RadiationError</code>, interval uncertainty propagation (<code>+-</code>, <code>.min</code>, <code>.max</code>, <code>.within</code>), DTN priority/TTL queues, formal contracts (<code>require</code>/<code>ensure</code>), and non-catchable <code>BudgetContext</code> / <code>BudgetError</code>. Reads B04.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>G02</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Standard library (<code>myrapgl/stdlib.py</code>) and FFI bridge (<code>myrapgl/ffi.py</code>), providing <code>BUILTIN_SIGNATURES</code>, value formatting (<code>format_myra_value</code>), and sandbox-controlled external calls.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>G03</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Reference tree-walk interpreter (<code>myrapgl/interpreter.py</code>). Executes validated ASTs with full MyraPGL semantics, <code>budget_stack</code> enforcement, DTN simulation clock, and mission telemetry log. Reads B04, E01.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>G04</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Bytecode stack VM (<code>myrapgl/vm.py</code>, <code>MyraPGLVM</code>). Compiles and executes MyraPGL constructs (<code>struct</code>, <code>match</code>, <code>try/catch/finally</code>, closures, <code>budget</code>, <code>mission</code>, <code>send/receive</code>, <code>f"..."</code>, slicing) with runtime <code>const</code> immutability; raises <code>VMUnsupported</code> if an unsupported node is encountered. Reads B04, E01.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>G05</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Zero-GC Rust codegen backend (<code>myrapgl/backends/rust_codegen.py</code>, <code>RustCodegen</code>) with offline structural/semantic validation (<code>validate_emitted_rust</code>). Reads B04, E01; writes E02.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>H00</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Branch H changelog (Application Layer — Package Manager, Testing, Debugger &amp; LSP): initial creation of rows H01–H04 verified against <code>myrapgl/</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>H01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Package manager and app scaffolder (<code>myrapgl/pkg.py</code>, <code>myrapgl/scaffold.py</code>). Curated built-in commercial registry (<code>BUILTIN_REGISTRY</code>): <code>astro</code>, <code>dtn-bpv7</code>, <code>tensor</code>, <code>web</code>, <code>crypto</code>. Reads B05; reads/writes D01, D02.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>H02</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Embedded test runner (<code>myrapgl/test_runner.py</code>, <code>run_tests</code>). Discovers and executes <code>test "..."</code> blocks inside <code>.myrapgl</code> files and returns pass/fail summaries. Reads E01.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>H03</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Step and breakpoint debugger (<code>myrapgl/debugger.py</code>, <code>DebugSession</code>). Produces step-by-step execution traces and stops at line breakpoints across <code>interpreter</code> and <code>vm</code> engines. Reads E01.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>H04</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Zero-dependency JSON-RPC 2.0 Language Server (<code>myrapgl/lsp.py</code>). Content-Length framed stdio supporting <code>initialize</code>, <code>initialized</code>, <code>textDocument/didOpen</code>, <code>didChange</code>, <code>didSave</code>, <code>didClose</code>, <code>publishDiagnostics</code>, <code>hover</code>, <code>completion</code>, <code>formatting</code>, <code>shutdown</code>, and <code>exit</code>. Reads B04, B05.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J00</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Branch J changelog (Application Layer — Dual-Environment Pipeline, Versioning &amp; ID Governance): initial creation of rows J01, J01J01, J02, J03 verified against <code>myrapgl/</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: <code>SandboxRunner</code> and <code>EnvironmentManager</code> (<code>myrapgl/environment.py</code>). Runs untrusted/AI code under hard step/energy <code>BudgetContext</code> in sandbox mode, gates promotion via SHA-256 <code>TransportBundle</code>, promotes atomically to Live with history snapshots, and supports instant rollback (see inline Mermaid flowchart below). Reads/writes C01, C02, C03, C04, B01.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J01J01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Sub-rule of J01 — Sandbox outcomes catch <code>(MyraPGLError, LexerError, ParseError, BudgetError)</code> and return <code>SandboxReport(passed=False, error_type, error_message, elapsed_ms, dropped_bundles)</code> without uncaught tracebacks. Custom <code>root_dir</code> isolates ID minting to <code>&lt;root_dir&gt;/id_ledger.jsonl</code> (C04) so production <code>spec/id_ledger.jsonl</code> (B01) is untouched.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J02</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Spec loader and version registry (<code>myrapgl/spec_loader.py</code>, <code>myrapgl/versions.py</code>). Loads JSON specs and formats per-mode versions (<code>MODE_VERSIONS</code>, <code>format_versions</code>). Reads B03, B04, B05.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>J03</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Application Layer: Permanent 256-bit ID minter (<code>myrapgl/id_mint.py</code>), registry builder (<code>myrapgl/build_registry.py</code>), and 15-check DRY/ID audit (<code>myrapgl/dry_check.py</code>). Enforces unique IDs and 100% keyword/operator/builtin/unit/error/cli/api/ui/ledger coverage. Reads/writes B01, B02; reads B03, B04, B05, E01.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A00</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Branch A changelog (Frontend — Command-Line Interface): initial creation of rows A01, A01A01, A02, A03 verified against <code>myrapgl/cli.py</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Frontend: Core Execution &amp; Verification CLI (<code>myrapgl/cli.py</code>, invoked via <code>myrapgl.py</code> or <code>myrapgl.cmd</code>). Commands: <code>run &lt;file&gt; [--json] [--sandbox]</code> triggers F01–F03, G03; <code>repl</code> (default with no args) triggers F01–F02, G03; <code>--demo</code> runs built-in Mars rover demo via G03; <code>check &lt;file&gt; [--allow-parallel-processing] [--no-nested-loops\|--flight-mode] [--skip-ram-check] [--sandbox] [--json]</code> triggers F03; <code>lint &lt;file&gt; [--json]</code> triggers F03; <code>fmt &lt;file&gt;... [--check]</code> triggers F04; <code>fix &lt;file&gt; [--write] [--json]</code> triggers F04; <code>test [path] [--json]</code> triggers H02; <code>debug &lt;file&gt; [--trace] [--break LINE] [--engine interpreter\|vm] [--json]</code> triggers H03. Valid flows exit <code>0</code>; errors return structured text on stderr or JSON (<code>{passed: false, diagnostics, error}</code>) with exit <code>1</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A01A01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Frontend: Interactive REPL block-opener state (child of A01). Recognizes multi-line block openers (<code>if</code>, <code>elif</code>, <code>elseif</code>, <code>else</code>, <code>while</code>, <code>for</code>, <code>fn</code>, <code>match</code>, <code>try</code>, <code>catch</code>, <code>finally</code>, <code>budget</code>, <code>mission</code>, <code>struct</code>, <code>test</code>), executes buffered blocks on blank line, exits on <code>exit</code> or <code>Ctrl+C</code>. Triggers F01, F02, G03.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Frontend: Compilation, IDE, AI Tooling &amp; Health CLI (<code>myrapgl/cli.py</code>). Commands: <code>vm &lt;file&gt; [--json]</code> triggers G04; <code>build &lt;file&gt; [--target rust] [--out DIR]</code> triggers G05; <code>compile &lt;file&gt; [-o OUTPUT]</code> triggers G05 + host <code>rustc</code> if present; <code>lsp</code> triggers H04; <code>ai-spec [--json\|--markdown]</code> triggers J02; <code>doctor</code> checks local executables (<code>python3</code>, <code>python</code>, <code>myrapgl</code>, <code>node</code>, <code>rustc</code>, <code>cargo</code>, <code>g++</code>, <code>pm2</code>) and available RAM via F03; <code>dry-check</code> triggers J03; <code>version\|--version</code> triggers J02; <code>help\|--help\|-h</code> displays <code>HELP_TEXT</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Frontend: Packages, Scaffolding &amp; Pipeline CLI (<code>myrapgl/cli.py</code>). Commands: <code>new &lt;app_name&gt; [--web]</code> triggers H01; <code>pkg &lt;init\|add\|list\|catalog&gt; [name]</code> triggers H01; <code>sandbox &lt;file&gt; [--steps N] [--json]</code> triggers J01; <code>transport &lt;submit\|list\|promote&gt; ...</code> triggers J01; <code>live &lt;status\|run\|rollback&gt;</code> triggers J01; <code>bot-watch [--interval S] [--no-auto-promote] [--author NAME]</code> triggers J01; <code>server [--host H] [--port P]</code> starts K01/K02 Web Studio HTTP server.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>K00</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Branch K changelog (Frontend — Hardened Web Studio IDE): initial creation of rows K01–K02 verified against <code>server/myrapgl_server.py</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>K01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Frontend: Web Studio HTTP GET routes (<code>server/myrapgl_server.py</code>). <code>/</code> and <code>/index.html</code> serve the built-in HTML5 Canvas Visual Simulator &amp; IDE UI; <code>/api/version</code> triggers J02; <code>/api/ram</code> triggers F03 RAM probe; <code>/api/ai-spec</code> triggers J02; <code>/download/myrapgl</code> serves package download; <code>/api/live/status</code> and <code>/api/transport/list</code> trigger J01.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>K02</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Frontend: Web Studio HTTP POST routes (<code>server/myrapgl_server.py</code>). Enforces <code>Content-Length</code>, 2 MB body cap (<code>MAX_BODY_BYTES = 2_097_152</code>, HTTP 413), valid UTF-8/JSON object (HTTP 400), and integer <code>steps</code> in <code>[1, 1_000_000]</code> (HTTP 400). <code>/api/fmt</code> triggers F04; <code>/api/aot</code> triggers G05; <code>/api/native</code> triggers F03 + native binary run if available; <code>/api/check</code> triggers F03; <code>/api/lint</code> triggers F03; <code>/api/test</code> triggers H02; <code>/api/trace</code> triggers H03 (capped at <code>MAX_TRACE_EVENTS = 2_000</code>); <code>/api/simulate</code> triggers G03 + <code>SIM_FRAME</code> extraction; <code>/api/vm</code> triggers G04; <code>/api/transport/submit</code>, <code>/api/transport/promote</code>, and <code>/api/live/run</code> trigger J01. All errors return structured diagnostic JSON (no raw Python tracebacks).</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L00</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Branch L changelog (Frontend — VS Code Extension): initial creation of row L01 verified against <code>editors/vscode/package.json</code>.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L01</td>
+<td>31122026-153814</td>
+<td>V1</td>
+<td>Frontend: Zero-dependency VS Code extension (<code>editors/vscode/package.json</code> v1.0.0, <code>extension.js</code>). Activates <code>onLanguage:myrapgl</code> for <code>.myrapgl</code> files with TextMate grammar and snippets. Commands: <code>myrapgl.check</code> triggers A01 (<code>check</code>) → F03; <code>myrapgl.run</code> triggers A01 (<code>run</code>) → G03; <code>myrapgl.vm</code> triggers A02 (<code>vm</code>) → G04; <code>myrapgl.fmt</code> triggers A01 (<code>fmt</code>) → F04; <code>myrapgl.lint</code> triggers A01 (<code>lint</code>) → F03; <code>myrapgl.test</code> triggers A01 (<code>test</code>) → H02; <code>myrapgl.aiSpec</code> triggers A02 (<code>ai-spec</code>) → J02. Settings: <code>myrapgl.pythonPath</code> (default <code>"python"</code>), <code>myrapgl.cliPath</code> (default <code>""</code>). Live LSP diagnostics/hover/completion/formatting connect to H04.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>31122026-154704</td>
+<td>V2</td>
+<td>Frontend: Packages, Scaffolding &amp; Pipeline CLI (<code>myrapgl/cli.py</code>). Commands: <code>new &lt;app_name&gt; [--web]</code> triggers H01; <code>pkg &lt;init\|add\|list\|catalog&gt; [name]</code> triggers H01; <code>sandbox &lt;file&gt; [--steps N] [--json]</code> triggers J01; <code>transport &lt;submit\|list\|promote&gt; ...</code> triggers J01; <code>live &lt;status\|run\|rollback&gt;</code> triggers J01; <code>bot-watch [--interval S] [--no-auto-promote] [--author NAME]</code> triggers J01; <code>server [--host H] [--port P]</code> starts the Web Studio HTTP server serving routes defined in K01/K02 (now present earlier in the log).</td>
+<td>Modified → A03</td>
+<td>A03 had forward references to K01 and K02 before those rows existed in the log, violating I19 ordering.</td>
+</tr>
+<tr>
+<td>K03</td>
+<td>31122026-154704</td>
+<td>V2</td>
+<td>Frontend: Web Studio HTTP GET routes and all 27 registered UI controls (<code>server/myrapgl_server.py</code>, <code>data-id="PYR-UI-0001"</code>..<code>PYR-UI-0027</code>). GET routes: <code>/</code> and <code>/index.html</code> serve the IDE &amp; HTML5 Canvas Visual Simulator; <code>/api/version</code> triggers J02; <code>/api/ram</code> triggers F03 RAM probe; <code>/api/ai-spec</code> triggers J02; <code>/download/myrapgl</code> serves package download; <code>/api/live/status</code> and <code>/api/transport/list</code> trigger J01. UI controls: <code>PYR-UI-0001</code> (<code>btn: Load Dog Playing</code>), <code>PYR-UI-0002</code> (<code>btn: Load Mars Landing</code>), and <code>PYR-UI-0003</code> (<code>btn: Load Calculator</code>) populate editor <code>PYR-UI-0018</code> (<code>textarea: code editor</code>) from <code>examples/*.myrapgl</code> (via J02/E01); <code>PYR-UI-0004</code> (<code>btn: Format Code</code>) triggers <code>/api/fmt</code> → F04; <code>PYR-UI-0005</code> (<code>btn: Clear</code>) clears editor/output views; <code>PYR-UI-0006</code> (<code>chk: Strict flight-mode (block nested loops)</code>), <code>PYR-UI-0007</code> (<code>chk: Allow parallel processing</code>), and <code>PYR-UI-0008</code> (<code>chk: Check RAM before running</code>) set safety flags passed to <code>/api/check</code>, <code>/api/simulate</code>, <code>/api/vm</code>, <code>/api/aot</code>, and <code>/api/native</code> → F03; <code>PYR-UI-0009</code> (<code>btn: Run AOT Compiled</code>) triggers <code>/api/aot</code> → G05; <code>PYR-UI-0010</code> (<code>btn: Run Native Interp</code>) triggers <code>/api/native</code> → F03/G03; <code>PYR-UI-0011</code> (<code>btn: Run Sandbox</code>) triggers <code>/api/simulate</code> → G03; <code>PYR-UI-0012</code> (<code>btn: Check Safety (myrapgl_check)</code>) triggers <code>/api/check</code> → F03; <code>PYR-UI-0013</code> (<code>btn: Run Bytecode VM</code>) triggers <code>/api/vm</code> → G04; <code>PYR-UI-0014</code> (<code>btn: Submit to Transport</code>) triggers <code>/api/transport/submit</code> → J01; <code>PYR-UI-0015</code> (<code>btn: Versions</code>) triggers <code>/api/version</code> → J02; <code>PYR-UI-0016</code> (<code>btn: View Error Log</code>) displays <code>PYR-UI-0022</code> (<code>pre: safety/ram/error log</code>); <code>PYR-UI-0017</code> (<code>span: ramBadge</code>) shows <code>/api/ram</code> → F03; <code>PYR-UI-0019</code> (<code>span: gateBadge</code>) shows <code>/api/transport/list</code> and <code>/api/live/status</code> → J01; <code>PYR-UI-0020</code> (<code>canvas: simCanvas</code>) renders <code>SIM_FRAME</code> frames from G03; <code>PYR-UI-0021</code> (<code>pre: program output</code>) displays stdout from G03/G04/G05; <code>PYR-UI-0023</code> (<code>btn: Lint</code>) triggers <code>/api/lint</code> → F03; <code>PYR-UI-0024</code> (<code>btn: Run Tests</code>) triggers <code>/api/test</code> → H02; <code>PYR-UI-0025</code> (<code>btn: Trace</code>) triggers <code>/api/trace</code> → H03; <code>PYR-UI-0026</code> (<code>btn: AI Spec</code>) triggers <code>/api/ai-spec</code> → J02; <code>PYR-UI-0027</code> (<code>lnk: Download Linux binary</code>) triggers <code>/download/myrapgl</code> → J02.</td>
+<td>Modified → K01</td>
+<td>K01 omitted enumeration of the 27 interactive <code>PYR-UI-0001</code>..<code>PYR-UI-0027</code> controls and their triggered Application Layer IDs required by §10 and I19.</td>
+</tr>
+<tr>
+<td>B06</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Backend: <code>spec/ai_spec.json</code> updated to specify <code>file_extension: ".mj"</code> and <code>import "path.mj"</code>.</td>
+<td>Modified → B03</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>C05</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Backend: <code>.myrapgl_env/live/current.mj</code> (renamed on disk from <code>current.myrapgl</code>), <code>.myrapgl_env/live/meta.json</code>, <code>.myrapgl_env/live/history/v&lt;N&gt;.mj</code>, and <code>.myrapgl_env/live/history/v&lt;N&gt;.meta.json</code>. Updated via atomic temp-file write + <code>flush()</code> + <code>os.replace</code>.</td>
+<td>Modified → C03</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>E03</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Backend: UTF-8 <code>.mj</code> source files ONLY across user workspaces, <code>examples/</code> (10 files including <code>solar_microgrid.mj</code>), and <code>selfhost/</code> (4 files). All 14 prior <code>.myrapgl</code> files were renamed to <code>.mj</code>.</td>
+<td>Modified → E01</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>F05</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Application Layer: Formatter, autofixer, and structured diagnostics (<code>myrapgl/fmt.py</code>, <code>myrapgl/diagnostics.py</code>) operating on <code>.mj</code> files (<code>fmt --check</code>, <code>fix</code>). Reads/writes E03.</td>
+<td>Modified → F04</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>H05</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Application Layer: Package manager and app scaffolder (<code>myrapgl/pkg.py</code>, <code>myrapgl/scaffold.py</code>). Scaffolder emits <code>app/models/item.mj</code>, <code>app/controllers/home.mj</code>, and <code>tests/test_app.mj</code>. Reads B05; reads/writes D01, D02, E03.</td>
+<td>Modified → H01</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>H06</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Application Layer: Embedded test runner (<code>myrapgl/test_runner.py</code>, <code>run_tests</code>). Discovers <code>*.mj</code> and <code>*_test.mj</code> files exclusively and runs <code>test "..."</code> blocks. Reads E03.</td>
+<td>Modified → H02</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>H07</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Application Layer: Zero-dependency JSON-RPC 2.0 Language Server (<code>myrapgl/lsp.py</code>). Updated hover/docs to reference <code>.mj</code> module imports (<code>import "mod.mj" as m</code>). Reads B04, B05.</td>
+<td>Modified → H04</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>J04</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Application Layer: <code>SandboxRunner</code> and <code>EnvironmentManager</code> (<code>myrapgl/environment.py</code>) using <code>.mj</code> exclusively (<code>candidate.mj</code>, <code>current.mj</code>, <code>v&lt;N&gt;.mj</code>, inbox <code>*.mj</code>). Reads/writes C01, C02, C05, C04, B01.</td>
+<td>Modified → J01</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>J04r</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Re-use home for live direct child of J01: J04rJ̶0̶1̶J01. Entry text remains active under J04r with unchanged suffix.</td>
+<td>Re-used → J01</td>
+<td>Carries live child J01J01 forward when J01 was superseded by J04 under V3 (I6).</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Frontend: Core Execution &amp; Verification CLI (<code>myrapgl/cli.py</code>). Commands accept <code>&lt;file.mj&gt;</code> only (<code>run</code>, <code>repl</code>, <code>--demo</code> running <code>examples/mars_rover.mj</code>, <code>check</code>, <code>lint</code>, <code>fmt</code>, <code>fix</code>, <code>test</code>, <code>debug</code>), triggering F01–F03, F05, G03, H06, H03.</td>
+<td>Modified → A01</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>A05r</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Re-use home for live direct child of A01: A05rA̶0̶1̶A01. Entry text remains active under A05r with unchanged suffix.</td>
+<td>Re-used → A01</td>
+<td>Carries live child A01A01 forward when A01 was superseded by A05 under V3 (I6).</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Frontend: Compilation, IDE, AI Tooling &amp; Health CLI (<code>myrapgl/cli.py</code>). Commands <code>vm</code>, <code>build</code>, <code>compile</code> accept <code>&lt;file.mj&gt;</code> only; <code>lsp</code> triggers H07; <code>ai-spec</code> triggers J02; <code>doctor</code> triggers F03; <code>dry-check</code> triggers J03; <code>version</code> triggers J02.</td>
+<td>Modified → A02</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Frontend: Packages, Scaffolding &amp; Pipeline CLI (<code>myrapgl/cli.py</code>). Commands <code>new</code> and <code>pkg</code> trigger H05; <code>sandbox</code>, <code>transport</code>, <code>live</code>, <code>bot-watch</code> accept <code>&lt;file.mj&gt;</code> only and trigger J04; <code>server</code> serves routes K04/K02.</td>
+<td>Modified → A04</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>K04</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Frontend: Web Studio HTTP GET routes and all 27 registered UI controls (<code>server/myrapgl_server.py</code>, <code>PYR-UI-0001</code>..<code>PYR-UI-0027</code>) updated to <code>.mj</code> (<code>dog_playing.mj</code>, <code>calculator.mj</code>, <code>mars_descent_visual.mj</code>, <code>api_candidate.mj</code>, temp suffix <code>.mj</code>). Controls map to F03, F05, G03, G04, G05, H06, H03, J02, J04, and E03 as defined in K03.</td>
+<td>Modified → K03</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>L02</td>
+<td>31122026-155608</td>
+<td>V3</td>
+<td>Frontend: Zero-dependency VS Code extension (<code>editors/vscode/package.json</code>, <code>extension.js</code>). Registers file extension <code>".mj"</code> ONLY (removed <code>".myrapgl"</code>; TextMate <code>scopeName: "source.myrapgl"</code> preserved). Commands trigger A05 (<code>check</code>, <code>run</code>, <code>fmt</code>, <code>lint</code>, <code>test</code>), A06 (<code>vm</code>, <code>ai-spec</code>), and LSP H07.</td>
+<td>Modified → L01</td>
+<td>User mandated <code>.mj</code> as the sole source file extension (breaking change removing <code>.myrapgl</code>).</td>
+</tr>
+<tr>
+<td>E04</td>
+<td>31122026-164553</td>
+<td>V4</td>
+<td>Backend: UTF-8 <code>.mj</code> source files ONLY across <code>examples/</code> (10 files) and <code>selfhost/</code> (4 files), plus media assets renamed to <code>examples/ai_village_mirapgl.mp4</code> and <code>examples/ai_village_mirapgl_video_only.mp4</code>. GitHub remote standardized to <code>https://github.com/garuda9/MiraPGL</code>.</td>
+<td>Modified → E03</td>
+<td>User chose <code>MiraPGL</code> as the single brand/repo/asset spelling with <code>.mj</code> as the sole source extension.</td>
+</tr>
+<tr>
+<td>L03</td>
+<td>31122026-164553</td>
+<td>V4</td>
+<td>Frontend: Zero-dependency VS Code extension (<code>editors/vscode/package.json</code>, <code>extension.js</code>). Display name, description, command titles, and setting descriptions standardized to <code>MiraPGL</code> with file extension <code>".mj"</code> ONLY. Commands trigger A05 (<code>check</code>, <code>run</code>, <code>fmt</code>, <code>lint</code>, <code>test</code>), A06 (<code>vm</code>, <code>ai-spec</code>), and LSP H07.</td>
+<td>Modified → L02</td>
+<td>User chose <code>MiraPGL</code> as the single brand spelling across docs, repo, and extension metadata.</td>
+</tr>
+<tr>
+<td>B07</td>
+<td>31122026-195700</td>
+<td>V5</td>
+<td>Backend: spec/versions.json registers mirapgl-lang and vscode-ext 1.1.0, with independent component versions retained.</td>
+<td>Modified → B05</td>
+<td>The developer tools and language distribution now ship together at 1.1.0.</td>
+</tr>
+<tr>
+<td>E05</td>
+<td>31122026-195701</td>
+<td>V5</td>
+<td>Backend: UTF-8 .mj sources (E04 conventions) include 220 examples/library exercises and benchmarks/reference answers. mirapgl/knowledge stores the MIT JSONL dataset with topic, request, code and expected output and the consolidated language guide.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E06</td>
+<td>31122026-195702</td>
+<td>V5</td>
+<td>Backend: the Windows bundle includes the wheel, VSIX and Eclipse JAR. Default installation stores runtime/Scripts and hello.mj under the per-user LocalAppData MiraPGL folder. IntelliJ uses a separate JAR.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>H08</td>
+<td>31122026-195703</td>
+<td>V5</td>
+<td>Application Layer: mirapgl.mcp ranks E05 records by token overlap for generation and retrieval. It validates named text arguments, checks, formats, runs under J04 with 10000 steps or executes H06 tests in a temporary directory. File imports are disabled. A six-second process timeout or CLI error returns isError. Diagnostic hints match error categories. scripts/evaluate.py checks completions against three input cases per task.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>H09</td>
+<td>31122026-195704</td>
+<td>V5</td>
+<td>Application Layer: Install.ps1 locates Python 3.10+, requests WinGet Python if absent, creates the E06 private environment and smoke-tests hello.mj before registering user PATH and detected editors. Wizard handlers create a new folder and main.mj (E05). Run and check invoke G03 and F03 via A05, debug invokes H03 with selected executable line or breakpoints.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>31122026-195705</td>
+<td>V5</td>
+<td>Frontend: mirapgl-mcp on stdio exposes mirapgl_generate, mirapgl_examples, mirapgl_docs, mirapgl_check, mirapgl_run, mirapgl_test, mirapgl_format and mirapgl_explain_error through H08. Agent guides and the AI cookbook describe correction and rerun.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L04</td>
+<td>31122026-195706</td>
+<td>V5</td>
+<td>Frontend: VS Code retains L03 check, run, lint, format, test, VM, AI guide and LSP commands via A05, A06 and H07. Command palette New Project, Install Runtime, editor Run and Debug and F5 invoke H09. A debug terminal accepts step, inspect and continue via H03. Untrusted workspaces disable the extension.</td>
+<td>Modified → L03</td>
+<td>Adds runtime discovery, project creation and breakpoint debugging.</td>
+</tr>
+<tr>
+<td>L05</td>
+<td>31122026-195707</td>
+<td>V5</td>
+<td>Frontend: Install.cmd invokes H09. Eclipse File → New → Other → MiraPGL Project and IntelliJ Tools → MiraPGL → New Project invoke H09. Both menus expose run, check and debug via H09 and H03. Missing files show an editor message. Eclipse uses an IOConsole and IntelliJ a separate input and output window.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="workflow-diagrams-inline">Workflow Diagrams (Inline)</h2>
+<h3 id="workflow-h08-assisted-development-and-h09-editor-execution">Workflow: H08 assisted development and H09 editor execution</h3>
+<pre><code class="mermaid">flowchart TD
+    Start[&quot;Choose editor or assistant&quot;] --&gt; Mode{&quot;Entry point&quot;}
+    Mode --&gt;|Editor| Setup[&quot;H09 detect runtime and create main.mj&quot;]
+    Mode --&gt;|Assistant| Query[&quot;H08 retrieve E05 recipe&quot;]
+    Setup --&gt; Check[&quot;A05 check source&quot;]
+    Query --&gt; Check
+    Check --&gt; Pass{&quot;Checks pass?&quot;}
+    Pass --&gt;|No| Fix[&quot;Inspect diagnostic and correct source&quot;]
+    Fix --&gt; Check
+    Pass --&gt;|Yes| Run{&quot;Execution mode&quot;}
+    Run --&gt;|Assistant| Budget[&quot;J04 bounded sandbox&quot;]
+    Run --&gt;|Debug| Debug[&quot;H03 breakpoint and inspection&quot;]
+    Run --&gt;|Run| Interpreter[&quot;G03 interpreter&quot;]
+    Budget --&gt; Result{&quot;Expected output?&quot;}
+    Debug --&gt; Result
+    Interpreter --&gt; Result
+    Result --&gt;|No| Fix
+    Result --&gt;|Yes| Tests[&quot;H06 run boundary tests&quot;]
+</code></pre>
+<h3 id="workflow-j01-sandbox-transport-gate-live">Workflow: J01 Sandbox → Transport Gate → Live</h3>
+<pre><code class="mermaid">flowchart TD
+    S[User / Bot submits .mj] --&gt; SR[&quot;SandboxRunner.run() with BudgetContext (J04)&quot;]
+    SR --&gt; CHK{&quot;Errors or budget exceeded?&quot;}
+    CHK -- Yes --&gt; REJ[&quot;Store rejected bundle (C01) &amp; log audit.jsonl (C04)&quot;]
+    REJ --&gt; RET_FAIL[&quot;Return SandboxReport(passed=False)&quot;]
+    CHK -- No --&gt; Q[&quot;Mint PYR-ID (B01/C04), SHA-256 hash &amp; queue TransportBundle (C02)&quot;]
+    Q --&gt; PROM{&quot;transport promote?&quot;}
+    PROM -- No --&gt; WAIT[&quot;Status: PENDING in queue (C02)&quot;]
+    PROM -- Yes --&gt; ARCH[&quot;Archive bundle (C02), snapshot history/vN (C05), atomic os.replace live/current.mj (C05)&quot;]
+    ARCH --&gt; AUD[&quot;Append event to audit.jsonl (C04)&quot;]
+    AUD --&gt; RB{&quot;live rollback requested?&quot;}
+    RB -- Yes --&gt; REST[&quot;Restore prior history/vN snapshot atomically (C05) &amp; log audit (C04)&quot;]
+    RB -- No --&gt; LIVE[&quot;Live ready (C05)&quot;]
+</code></pre></article></main>
+<script>document.querySelector('input').oninput=e=>document.querySelectorAll('aside li').forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(e.target.value.toLowerCase()))</script><script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";mermaid.initialize({startOnLoad:true,securityLevel:"strict"})</script></html>

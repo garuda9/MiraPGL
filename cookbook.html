@@ -1,0 +1,179 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>MiraPGL · Cookbook</title>
+<style>
+body{margin:0;color:#172439;background:#fcfdff;font:17px/1.65 system-ui}
+header{padding:1em 4vw;background:#102139;color:white}header a{color:#afecdf;margin-right:1.3em;font-size:.9rem}
+main{max-width:1250px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:4vw;padding:3vw}
+aside{position:sticky;top:1em;max-height:93vh;overflow:auto;font-size:14px}a{color:#006963;text-underline-offset:3px}
+input{padding:.7em;width:94%}ul{padding-left:1.2em}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}
+pre{padding:1em;border-radius:7px;color:#cff8eb;background:#102139;overflow:auto}code{font-size:.92em}
+table{display:block;overflow:auto;border-collapse:collapse;font-size:.9em}td,th{border:1px solid #cad6dd;text-align:left;padding:.6em;vertical-align:top}
+tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{background:white}
+@media(max-width:760px){main{display:block}aside{position:static;max-height:32vh}header a{display:inline-block}}
+</style><header><strong>MiraPGL / 1.1</strong><nav><a href="index.html">Quick start</a> <a href="reference.html">Language reference</a> <a href="cookbook.html">Cookbook</a> <a href="ai.html">AI assistants</a> <a href="architecture.html">Architecture</a> <a href="ledger.html">Specification</a> <a href="https://github.com/garuda9/MiraPGL">GitHub</a></nav></header>
+<main><aside><details open><summary>On this page</summary><input type="search" placeholder="Filter headings" aria-label="Filter headings"><div class="toc">
+<ul>
+<li><a href="#cookbookmd-mirapgl-v100-production-engineering-recipes">COOKBOOK.md — MiraPGL v1.0.0 Production Engineering Recipes</a><ul>
+<li><a href="#recipe-1-5d-physics-electrical-power-grid-verification">Recipe 1: 5D Physics &amp; Electrical Power Grid Verification</a></li>
+<li><a href="#recipe-2-radiation-hardened-tmr-memory-fault-recovery">Recipe 2: Radiation-Hardened TMR Memory &amp; Fault Recovery</a></li>
+<li><a href="#recipe-3-sensor-fusion-with-interval-uncertainty-propagation">Recipe 3: Sensor Fusion with Interval Uncertainty Propagation</a></li>
+<li><a href="#recipe-4-nasa-style-delay-tolerant-networking-dtn">Recipe 4: NASA-Style Delay-Tolerant Networking (DTN)</a></li>
+<li><a href="#recipe-5-hard-energy-compute-budgets-safe-recovery">Recipe 5: Hard Energy &amp; Compute Budgets + Safe Recovery</a></li>
+<li><a href="#recipe-6-typed-structs-pattern-matching-data-pipelines">Recipe 6: Typed Structs, Pattern Matching &amp; Data Pipelines</a></li>
+<li><a href="#recipe-7-hohmann-orbital-transfer-use-astro">Recipe 7: Hohmann Orbital Transfer (use astro)</a></li>
+<li><a href="#recipe-8-edge-ai-vector-inference-use-tensor-deterministic-replay">Recipe 8: Edge AI Vector Inference (use tensor) &amp; Deterministic Replay</a></li>
+<li><a href="#recipe-9-built-in-unit-testing-mirapgl-test">Recipe 9: Built-in Unit Testing (mirapgl test)</a></li>
+<li><a href="#recipe-10-sandbox-sha-256-transport-gate-live-zero-gc-rust-export">Recipe 10: Sandbox -&gt; SHA-256 Transport Gate -&gt; Live + Zero-GC Rust Export</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</details></aside><article><h1 id="cookbookmd-mirapgl-v100-production-engineering-recipes">COOKBOOK.md — MiraPGL v1.0.0 Production Engineering Recipes</h1>
+<p>Practical, copy-ready recipes for aerospace, robotics, embedded control, edge AI, and autonomous safety pipelines.</p>
+<hr />
+<h2 id="recipe-1-5d-physics-electrical-power-grid-verification">Recipe 1: 5D Physics &amp; Electrical Power Grid Verification</h2>
+<p>MiraPGL tracks 5 SI dimensions <code>(L, T, M, K, I)</code> so mechanical, thermal, pressure, and electrical calculations stay dimensionally sound:</p>
+<pre><code class="language-python">fn compute_bus_telemetry(voltage: V, current: A, duration: hr) -&gt; Wh:
+    require voltage &gt; 0 V, &quot;bus voltage must be positive&quot;
+    require current &gt;= 0 A, &quot;current cannot be negative&quot;
+    let power = voltage * current
+    let energy = power * duration
+    ensure energy &gt;= 0 Wh, &quot;non-negative energy&quot;
+    return energy.to(&quot;Wh&quot;)
+
+let bus_v = 28.0 V
+let draw_a = 4.5 A
+let used = compute_bus_telemetry(bus_v, draw_a, 2 hr)
+print(f&quot;Bus draw: {used:.2f} (resistance={(bus_v / draw_a).to('ohm'):.2f})&quot;)
+</code></pre>
+<hr />
+<h2 id="recipe-2-radiation-hardened-tmr-memory-fault-recovery">Recipe 2: Radiation-Hardened TMR Memory &amp; Fault Recovery</h2>
+<pre><code class="language-python">let nav_heading = tmr(142.5 deg, &quot;imu_heading&quot;)
+inject_fault(nav_heading, 2, -999.0 deg)   # simulate single-event upset in slot 2
+let corrected = read(nav_heading)
+require nav_heading.healed == 1, &quot;TMR should auto-heal single-bit upset&quot;
+print(f&quot;Corrected heading: {corrected}, healed={nav_heading.healed}&quot;)
+
+# Catch unrecoverable double-faults safely
+let fragile = tmr(100, &quot;fragile&quot;)
+inject_fault(fragile, 0, 111)
+inject_fault(fragile, 1, 222)
+try:
+    let _v = read(fragile)
+catch err:
+    print(f&quot;Fault isolated [{err.code}]: {err.message}&quot;)
+</code></pre>
+<hr />
+<h2 id="recipe-3-sensor-fusion-with-interval-uncertainty-propagation">Recipe 3: Sensor Fusion with Interval Uncertainty Propagation</h2>
+<pre><code class="language-python">let lidar_a = 24.5 m +- 0.4 m
+let lidar_b = 25.1 m +- 0.3 m
+let delta = lidar_b - lidar_a
+let avg = (lidar_a + lidar_b) / 2.0
+
+print(f&quot;Fused range: {avg} (bounds {avg.min} .. {avg.max})&quot;)
+require avg.within(24.0 m, 26.0 m), &quot;fused range out of safety corridor&quot;
+</code></pre>
+<hr />
+<h2 id="recipe-4-nasa-style-delay-tolerant-networking-dtn">Recipe 4: NASA-Style Delay-Tolerant Networking (DTN)</h2>
+<pre><code class="language-python">use dtn-bpv7 as dtn
+
+link_delay(&quot;earth_dsn&quot;, 14 min)
+let envelope = dtn.create_bundle(&quot;WATER_ICE_CONFIRMED&quot;, &quot;earth_dsn&quot;, priority=10, ttl_s=1 sol)
+require dtn.validate_bundle(envelope), &quot;invalid BPv7 bundle&quot;
+
+send &quot;LOW_PRIORITY_HEARTBEAT&quot; -&gt; &quot;earth_dsn&quot; priority=1, ttl=1 hr
+send json_encode(envelope) -&gt; &quot;earth_dsn&quot; priority=10, ttl=1 sol
+
+advance_clock(14 min)
+let first = receive &quot;earth_dsn&quot;
+print(f&quot;Delivered first (prio 10): {first}&quot;)
+</code></pre>
+<hr />
+<h2 id="recipe-5-hard-energy-compute-budgets-safe-recovery">Recipe 5: Hard Energy &amp; Compute Budgets + Safe Recovery</h2>
+<pre><code class="language-python">fn thruster_pulse(impulse: Wh):
+    spend(impulse)
+    print(f&quot;Fired pulse consuming {impulse}&quot;)
+
+budget energy=50 Wh, steps=500:
+    thruster_pulse(15 Wh)
+    thruster_pulse(20 Wh)
+    print(&quot;Nominal burn complete&quot;)
+</code></pre>
+<p>Note: <code>try/catch</code> catches <code>ContractError</code>, <code>UnitError</code>, <code>MathError</code>, <code>BoundsError</code>, and <code>RadiationError</code>, but <strong>never suppresses <code>BudgetError</code></strong> so resource limits cannot be bypassed.</p>
+<hr />
+<h2 id="recipe-6-typed-structs-pattern-matching-data-pipelines">Recipe 6: Typed Structs, Pattern Matching &amp; Data Pipelines</h2>
+<pre><code class="language-python">use crypto
+
+struct TelemetryFrame:
+    rover_id: str
+    pressure: kPa = 0.61 kPa
+    temp: degC = -63 degC
+
+let raw_csv = &quot;sol,temp_c,press_kpa\n142,-61.5,0.62\n143,-58.0,0.64&quot;
+let rows = csv_parse(raw_csv)
+let frame = TelemetryFrame(rover_id=&quot;ARES-7&quot;, temp=-61.5 degC, pressure=0.62 kPa)
+
+let signed = crypto.sign_envelope(
+    {&quot;rover&quot;: frame.rover_id, &quot;rows&quot;: len(rows) - 1, &quot;temp&quot;: str(frame.temp)},
+    &quot;mission-key-2026&quot;
+)
+require crypto.verify_envelope(signed, &quot;mission-key-2026&quot;), &quot;HMAC verification failed&quot;
+print(json_encode(signed))
+</code></pre>
+<hr />
+<h2 id="recipe-7-hohmann-orbital-transfer-use-astro">Recipe 7: Hohmann Orbital Transfer (<code>use astro</code>)</h2>
+<pre><code class="language-python">use astro
+
+let r_leo = 6778 km
+let r_geo = 42164 km
+let dv = astro.hohmann_delta_v(r_leo, r_geo, astro.MU_EARTH)
+print(f&quot;LEO-&gt;GEO Hohmann delta-v: {dv.to('kmh'):.1f} ({dv:.1f})&quot;)
+</code></pre>
+<hr />
+<h2 id="recipe-8-edge-ai-vector-inference-use-tensor-deterministic-replay">Recipe 8: Edge AI Vector Inference (<code>use tensor</code>) &amp; Deterministic Replay</h2>
+<pre><code class="language-python">use tensor
+
+set_seed(42)
+let weights = [[0.8, -0.2, 0.4], [-0.3, 0.9, 0.1]]
+let sensor_vec = [[0.92], [0.15], [0.60]]
+let logits = tensor.matmul(weights, sensor_vec)
+let flat = [logits[0][0], logits[1][0]]
+let probs = tensor.softmax(flat)
+let cls = tensor.argmax(probs)
+print(f&quot;Predicted class={cls}, probs={probs}, roll={rand():.4f}&quot;)
+</code></pre>
+<hr />
+<h2 id="recipe-9-built-in-unit-testing-mirapgl-test">Recipe 9: Built-in Unit Testing (<code>mirapgl test</code>)</h2>
+<pre><code class="language-python">fn clamp_thrust(v: N) -&gt; N:
+    require v &gt;= 0 N, &quot;thrust cannot be negative&quot;
+    if v &gt; 5000 N:
+        return 5000 N
+    return v
+
+test &quot;clamps over-limit thrust&quot;:
+    require clamp_thrust(7200 N) == 5000 N, &quot;expected 5000 N ceiling&quot;
+
+test &quot;preserves nominal thrust&quot;:
+    require clamp_thrust(1200 N) == 1200 N, &quot;expected 1200 N&quot;
+</code></pre>
+<p>Run tests from the CLI:</p>
+<pre><code class="language-powershell">python mirapgl.py test mission.mj
+</code></pre>
+<hr />
+<h2 id="recipe-10-sandbox-sha-256-transport-gate-live-zero-gc-rust-export">Recipe 10: Sandbox -&gt; SHA-256 Transport Gate -&gt; Live + Zero-GC Rust Export</h2>
+<pre><code class="language-powershell"># 1. Static safety + lint + auto-fix check
+python mirapgl.py check mission.mj --json
+python mirapgl.py lint mission.mj
+
+# 2. Step-bounded sandbox verification
+python mirapgl.py sandbox mission.mj --steps 10000
+
+# 3. Submit to SHA-256 Transport Gate &amp; promote to Live
+python mirapgl.py transport submit mission.mj --author flight-eng --notes &quot;v1.0 release&quot;
+python mirapgl.py transport promote
+python mirapgl.py live run
+
+# 4. Export zero-GC standalone Rust crate
+python mirapgl.py build mission.mj --target rust --out build/mission_rs
+</code></pre></article></main>
+<script>document.querySelector('input').oninput=e=>document.querySelectorAll('aside li').forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(e.target.value.toLowerCase()))</script></html>

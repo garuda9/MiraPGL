@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>MiraPGL · Quick start</title>
+<style>
+body{margin:0;color:#172439;background:#fcfdff;font:17px/1.65 system-ui}
+header{padding:1em 4vw;background:#102139;color:white}header a{color:#afecdf;margin-right:1.3em;font-size:.9rem}
+main{max-width:1250px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:4vw;padding:3vw}
+aside{position:sticky;top:1em;max-height:93vh;overflow:auto;font-size:14px}a{color:#006963;text-underline-offset:3px}
+input{padding:.7em;width:94%}ul{padding-left:1.2em}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}
+pre{padding:1em;border-radius:7px;color:#cff8eb;background:#102139;overflow:auto}code{font-size:.92em}
+table{display:block;overflow:auto;border-collapse:collapse;font-size:.9em}td,th{border:1px solid #cad6dd;text-align:left;padding:.6em;vertical-align:top}
+tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{background:white}
+@media(max-width:760px){main{display:block}aside{position:static;max-height:32vh}header a{display:inline-block}}
+</style><header><strong>MiraPGL / 1.1</strong><nav><a href="index.html">Quick start</a> <a href="reference.html">Language reference</a> <a href="cookbook.html">Cookbook</a> <a href="ai.html">AI assistants</a> <a href="architecture.html">Architecture</a> <a href="ledger.html">Specification</a> <a href="https://github.com/garuda9/MiraPGL">GitHub</a></nav></header>
+<main><aside><details open><summary>On this page</summary><input type="search" placeholder="Filter headings" aria-label="Filter headings"><div class="toc">
+<ul>
+<li><a href="#your-first-mirapgl-project">Your first MiraPGL project</a><ul>
+<li><a href="#hello-world">Hello World</a></li>
+<li><a href="#choose-an-editor">Choose an editor</a></li>
+<li><a href="#inspect-an-incorrect-result">Inspect an incorrect result</a></li>
+<li><a href="#evaluate-ai-generated-programs">Evaluate AI-generated programs</a></li>
+<li><a href="#why-bounds-matter">Why bounds matter</a></li>
+<li><a href="#build-from-source">Build from source</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</details></aside><article><h1 id="your-first-mirapgl-project">Your first MiraPGL project</h1>
+<p>Install Python 3.10 or newer and run <code>python -m pip install .</code> from a trusted source checkout. On Windows, extract the Windows distribution and double-click Install.cmd. It uses an existing Python installation or requests Python through WinGet. It installs a private environment and adds its Scripts folder to the user PATH. Restart your IDE.</p>
+<h2 id="hello-world">Hello World</h2>
+<p>Save this file as main.mj.</p>
+<pre><code class="language-text">let message = &quot;Hello, World!&quot;
+print(message)
+</code></pre>
+<p>Run <code>mirapgl run main.mj</code> in a new terminal. You should see Hello, World! Web Studio is optional.</p>
+<h2 id="choose-an-editor">Choose an editor</h2>
+<ul>
+<li>Eclipse users can place org.mirapgl_1.1.0.jar in dropins and restart. Choose File → New → Other → MiraPGL Project. Use the MiraPGL menu to check, run or debug at the selected line. The Windows installer checks the standard user Eclipse folders.</li>
+<li>VS Code users can install mirapgl.vsix with Extensions → Install from VSIX. Run MiraPGL: New Project. Set a breakpoint and press F5.</li>
+<li>IntelliJ users can install MiraPGL-IntelliJ.jar via Settings → Plugins → Install Plugin from Disk. In an open project use Tools → MiraPGL → New Project. Choose Debug at Caret to stop on an executable line.</li>
+</ul>
+<h2 id="inspect-an-incorrect-result">Inspect an incorrect result</h2>
+<p>Put the cursor on the print line of main.mj and start debugging. Enter <code>p message</code> in the debug console to inspect the variable, <code>n</code> to step and <code>c</code> to continue. These integrations use the CLI debugger.</p>
+<h2 id="evaluate-ai-generated-programs">Evaluate AI-generated programs</h2>
+<p>Run <code>python scripts/evaluate.py</code> to list prompts. Save one response per named file without Markdown fences. In an isolated environment run <code>python scripts/evaluate.py responses</code>. Each function must pass three inputs and produce no extra output. A score measures behavior on the supplied cases only. The reference implementations in benchmarks/reference are for testing the evaluator. Exclude those files from the model context.</p>
+<h2 id="why-bounds-matter">Why bounds matter</h2>
+<p>A sensor reading has units and often has a tolerance. If a stop decision depends on distance, use the minimum plausible distance. If the decision depends on whether a load will fit, use the maximum plausible load. Mixing up these directions can reverse a decision even when every dimension is correct. The warehouse tutorial demonstrates the boundary case.</p>
+<h2 id="build-from-source">Build from source</h2>
+<p>Build a wheel with python -m pip wheel --no-deps . -w build. Copy the wheel and LICENSE into editors/vscode and run npx @vscode/vsce package there. On Windows run editors/eclipse/build.ps1 against the Eclipse plugin pool and editors/intellij/build.ps1 with JDK 21. Package the Windows scripts with the wheel, mirapgl.vsix and the Eclipse JAR. Install Markdown 3.8.2 and run python scripts/site.py to build the static reference.</p></article></main>
+<script>document.querySelector('input').oninput=e=>document.querySelectorAll('aside li').forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(e.target.value.toLowerCase()))</script></html>

@@ -1,0 +1,172 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>MiraPGL · Architecture</title>
+<style>
+body{margin:0;color:#172439;background:#fcfdff;font:17px/1.65 system-ui}
+header{padding:1em 4vw;background:#102139;color:white}header a{color:#afecdf;margin-right:1.3em;font-size:.9rem}
+main{max-width:1250px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:4vw;padding:3vw}
+aside{position:sticky;top:1em;max-height:93vh;overflow:auto;font-size:14px}a{color:#006963;text-underline-offset:3px}
+input{padding:.7em;width:94%}ul{padding-left:1.2em}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}
+pre{padding:1em;border-radius:7px;color:#cff8eb;background:#102139;overflow:auto}code{font-size:.92em}
+table{display:block;overflow:auto;border-collapse:collapse;font-size:.9em}td,th{border:1px solid #cad6dd;text-align:left;padding:.6em;vertical-align:top}
+tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{background:white}
+@media(max-width:760px){main{display:block}aside{position:static;max-height:32vh}header a{display:inline-block}}
+</style><header><strong>MiraPGL / 1.1</strong><nav><a href="index.html">Quick start</a> <a href="reference.html">Language reference</a> <a href="cookbook.html">Cookbook</a> <a href="ai.html">AI assistants</a> <a href="architecture.html">Architecture</a> <a href="ledger.html">Specification</a> <a href="https://github.com/garuda9/MiraPGL">GitHub</a></nav></header>
+<main><aside><details open><summary>On this page</summary><input type="search" placeholder="Filter headings" aria-label="Filter headings"><div class="toc">
+<ul>
+<li><a href="#mirapgl-architecture-technical-reference">MiraPGL Architecture &amp; Technical Reference</a><ul>
+<li><a href="#system-overview">System Overview</a></li>
+<li><a href="#1-backend-layer-storage-persistence">1. Backend Layer (Storage &amp; Persistence)</a></li>
+<li><a href="#2-application-layer-logic-engines-governance">2. Application Layer (Logic, Engines &amp; Governance)</a><ul>
+<li><a href="#front-end-static-verification-f">Front-End &amp; Static Verification (F)</a></li>
+<li><a href="#execution-engines-runtime-g">Execution Engines &amp; Runtime (G)</a></li>
+<li><a href="#developer-tooling-h">Developer Tooling (H)</a></li>
+<li><a href="#dual-environment-pipeline-id-governance-j">Dual-Environment Pipeline &amp; ID Governance (J)</a></li>
+</ul>
+</li>
+<li><a href="#3-frontend-layer-interfaces">3. Frontend Layer (Interfaces)</a><ul>
+<li><a href="#cli-mirapglclipy">CLI (mirapgl/cli.py)</a></li>
+<li><a href="#hardened-web-studio-ide-servermirapgl_serverpy">Hardened Web Studio IDE (server/mirapgl_server.py)</a></li>
+<li><a href="#vs-code-extension-editorsvscode">VS Code Extension (editors/vscode/)</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</details></aside><article><h1 id="mirapgl-architecture-technical-reference">MiraPGL Architecture &amp; Technical Reference</h1>
+<p>This document summarizes the three-layer architecture of <strong>MiraPGL</strong> (<code>.mj</code>), aligned with the append-only specification ledger in <code>docs/instructions.md</code> (<code>v5.1.0.0.0.0.0.0.0</code>).</p>
+<hr />
+<h2 id="system-overview">System Overview</h2>
+<pre><code class="mermaid">flowchart LR
+    subgraph Frontend
+        CLI[&quot;CLI (mirapgl/cli.py)&quot;]
+        WEB[&quot;Web Studio IDE (server/mirapgl_server.py)&quot;]
+        VSC[&quot;VS Code Extension (editors/vscode/)&quot;]
+    end
+
+    subgraph Application_Layer[&quot;Application Layer (mirapgl/)&quot;]
+        FE[&quot;Front-End: lexer, parser, safety, fmt, diagnostics&quot;]
+        ENG[&quot;Engines: interpreter, vm, rust_codegen, runtime, stdlib, ffi&quot;]
+        DEV[&quot;Tooling: pkg, scaffold, test_runner, debugger, lsp&quot;]
+        ENV[&quot;Governance: environment, spec_loader, versions, id_mint, dry_check&quot;]
+    end
+
+    subgraph Backend[&quot;Backend (Storage &amp; Artifacts)&quot;]
+        SPEC[&quot;spec/ (id_ledger.jsonl, registry.json, ai_spec.json, units.json, versions.json)&quot;]
+        PIPE[&quot;.mirapgl_env/ (sandbox, transport, live, audit.jsonl)&quot;]
+        PKG[&quot;Manifests (mirapgl.toml, mirapgl.lock.json)&quot;]
+        SRC[&quot;.mj Sources &amp; native/mirapgl-rs/&quot;]
+    end
+
+    CLI --&gt; FE &amp; ENG &amp; DEV &amp; ENV
+    WEB --&gt; FE &amp; ENG &amp; DEV &amp; ENV
+    VSC --&gt; CLI &amp; DEV
+
+    FE --&gt; SPEC &amp; SRC
+    ENG --&gt; SPEC &amp; SRC
+    DEV --&gt; SPEC &amp; PKG &amp; SRC
+    ENV --&gt; SPEC &amp; PIPE
+</code></pre>
+<hr />
+<h2 id="1-backend-layer-storage-persistence">1. Backend Layer (Storage &amp; Persistence)</h2>
+<table>
+<thead>
+<tr>
+<th>Branch</th>
+<th>Storage Path</th>
+<th>Purpose &amp; Integrity Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>B</code></td>
+<td><code>spec/id_ledger.jsonl</code></td>
+<td>Append-only permanent 256-bit ID ledger (<code>PYR-ID-&lt;sha256&gt;</code>). Never mutated or truncated in place.</td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td><code>spec/registry.json</code></td>
+<td>Generated symbol/component registry rebuilt by <code>mirapgl/build_registry.py</code>.</td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td><code>spec/ai_spec.json</code></td>
+<td>Machine-readable AI coding specification (<code>file_extension: ".mj"</code>), served by <code>ai-spec</code> and <code>/api/ai-spec</code>.</td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td><code>spec/units.json</code></td>
+<td>Single source of truth for 5D <code>(L, T, M, K, I)</code> physics and electrical units, prefixes, and aliases.</td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td><code>spec/versions.json</code></td>
+<td>Per-mode semantic version registry (<code>mirapgl-lang</code>, <code>native-bin</code>, etc.).</td>
+</tr>
+<tr>
+<td><code>C</code></td>
+<td><code>.mirapgl_env/</code></td>
+<td>Dual-environment storage: <code>sandbox/inbox/</code>, <code>sandbox/rejected/</code>, <code>transport/queue/</code>, <code>transport/archive/</code>, <code>live/current.mj</code>, <code>live/history/v&lt;N&gt;.mj</code>, and append-only <code>audit.jsonl</code>. Live updates use atomic temp-file write + <code>flush()</code> + <code>os.replace</code>.</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td><code>mirapgl.toml</code>, <code>mirapgl.lock.json</code></td>
+<td>Project manifest (<code>edition = "2026"</code>) and SHA-256 package lockfile (<code>PYR-ERR-0018</code> on IO failure).</td>
+</tr>
+<tr>
+<td><code>E</code></td>
+<td><code>*.mj</code>, <code>native/mirapgl-rs/</code></td>
+<td>UTF-8 <code>.mj</code> source files (<code>examples/</code>, <code>selfhost/</code>) and emitted/standalone Rust 2021 crates.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-application-layer-logic-engines-governance">2. Application Layer (Logic, Engines &amp; Governance)</h2>
+<h3 id="front-end-static-verification-f">Front-End &amp; Static Verification (<code>F</code>)</h3>
+<ul>
+<li><strong>Lexer (<code>mirapgl/lexer.py</code>, <code>tokens.py</code>)</strong>: Tokenizes keywords, operators, literals, dimensional units, <code>f"..."</code> strings, and indentation blocks (<code>LexerError</code>).</li>
+<li><strong>Parser (<code>mirapgl/parser.py</code>, <code>ast_nodes.py</code>)</strong>: Recursive-descent AST builder supporting <code>struct</code>, <code>match</code>, <code>try/catch/finally</code>, <code>budget</code>, <code>mission</code>, <code>send/receive</code>, <code>require/ensure</code>, <code>test</code>, <code>use</code>, <code>import</code> (<code>ParseError</code>).</li>
+<li><strong>Safety Checker &amp; Linter (<code>mirapgl/safety.py</code>)</strong>: Validates 5D dimensional units, ownership/<code>const</code>, nested loop restrictions (<code>--no-nested-loops</code> / <code>PYR-ERR-0006</code>), parallel-loop gating, sandbox I/O/FFI restrictions, RAM pre-flight checks, and lint warnings.</li>
+<li><strong>Formatter, Autofixer &amp; Diagnostics (<code>mirapgl/fmt.py</code>, <code>diagnostics.py</code>)</strong>: Deterministic formatting (<code>fmt --check</code>), dialect/syntax autofix (<code>fix</code>), and <code>rustc</code>-style line/col/caret/hint diagnostics in text or JSON.</li>
+</ul>
+<h3 id="execution-engines-runtime-g">Execution Engines &amp; Runtime (<code>G</code>)</h3>
+<ul>
+<li><strong>Runtime Pillars (<code>mirapgl/runtime.py</code>)</strong>: 5D unit algebra, TMR majority voting with auto-heal (<code>RadiationError</code>), interval uncertainty (<code>+-</code>, <code>.min</code>, <code>.max</code>, <code>.within</code>), DTN queues, formal contracts, and non-catchable <code>BudgetContext</code> / <code>BudgetError</code>.</li>
+<li><strong>Standard Library &amp; FFI (<code>mirapgl/stdlib.py</code>, <code>ffi.py</code>)</strong>: <code>BUILTIN_SIGNATURES</code>, value formatting, and sandbox-controlled external calls.</li>
+<li><strong>Tree-Walk Interpreter (<code>mirapgl/interpreter.py</code>)</strong>: Reference AST execution with DTN simulation clock and telemetry log.</li>
+<li><strong>Bytecode Stack VM (<code>mirapgl/vm.py</code>)</strong>: Stack-based VM with runtime <code>const</code> immutability (<code>VMUnsupported</code> on unsupported AST nodes).</li>
+<li><strong>Zero-GC Rust Codegen (<code>mirapgl/backends/rust_codegen.py</code>)</strong>: Emits Rust 2021 crates verified by <code>validate_emitted_rust</code>.</li>
+</ul>
+<h3 id="developer-tooling-h">Developer Tooling (<code>H</code>)</h3>
+<ul>
+<li><strong>Package Manager &amp; Scaffolder (<code>pkg.py</code>, <code>scaffold.py</code>)</strong>: Curated built-in registry (<code>astro</code>, <code>dtn-bpv7</code>, <code>tensor</code>, <code>web</code>, <code>crypto</code>) and project generator emitting <code>.mj</code> MVC/test layouts.</li>
+<li><strong>Embedded Test Runner (<code>test_runner.py</code>)</strong>: Discovers <code>*.mj</code> and <code>*_test.mj</code> files and runs <code>test "..."</code> blocks.</li>
+<li><strong>Debugger (<code>debugger.py</code>)</strong>: Step-by-step traces and line breakpoints across both <code>interpreter</code> and <code>vm</code> engines.</li>
+<li><strong>Language Server (<code>lsp.py</code>)</strong>: Zero-dependency JSON-RPC 2.0 stdio server supporting diagnostics, hover, completion, and formatting.</li>
+</ul>
+<h3 id="dual-environment-pipeline-id-governance-j">Dual-Environment Pipeline &amp; ID Governance (<code>J</code>)</h3>
+<ul>
+<li><strong><code>SandboxRunner</code> &amp; <code>EnvironmentManager</code> (<code>environment.py</code>)</strong>: Executes candidate <code>.mj</code> programs under hard step/energy budgets, catches <code>(MiraPGLError, LexerError, ParseError, BudgetError)</code> cleanly into <code>SandboxReport</code>, queues SHA-256 <code>TransportBundle</code> records, promotes atomically to Live, and supports instant rollback.</li>
+<li><strong>15-Check DRY &amp; ID Audit (<code>dry_check.py</code>, <code>id_mint.py</code>, <code>build_registry.py</code>)</strong>: Enforces 100% unique 256-bit ID coverage across keywords, operators, builtins, units, errors, CLI commands, API endpoints, UI controls, and the spec ledger.</li>
+</ul>
+<hr />
+<h2 id="3-frontend-layer-interfaces">3. Frontend Layer (Interfaces)</h2>
+<h3 id="cli-mirapglclipy">CLI (<code>mirapgl/cli.py</code>)</h3>
+<ul>
+<li><strong>Execution &amp; Verification</strong>: <code>run</code>, <code>repl</code>, <code>--demo</code>, <code>check</code>, <code>lint</code>, <code>fmt</code>, <code>fix</code>, <code>test</code>, <code>debug</code></li>
+<li><strong>Compilation &amp; Tooling</strong>: <code>vm</code>, <code>build</code>, <code>compile</code>, <code>lsp</code>, <code>ai-spec</code>, <code>doctor</code>, <code>dry-check</code>, <code>version</code>, <code>help</code></li>
+<li><strong>Packages &amp; Pipeline</strong>: <code>new</code>, <code>pkg</code>, <code>sandbox</code>, <code>transport</code>, <code>live</code>, <code>bot-watch</code>, <code>server</code></li>
+</ul>
+<h3 id="hardened-web-studio-ide-servermirapgl_serverpy">Hardened Web Studio IDE (<code>server/mirapgl_server.py</code>)</h3>
+<ul>
+<li>Enforces <code>Content-Length</code>, 2 MB POST body cap (<code>HTTP 413</code>), UTF-8 JSON object validation (<code>HTTP 400</code>), integer <code>steps</code> in <code>[1, 1_000_000]</code>, and trace cap at <code>2,000</code> events.</li>
+<li>Returns structured diagnostic JSON on all errors (zero raw Python tracebacks).</li>
+<li>Exposes 27 registered interactive UI controls (<code>PYR-UI-0001</code>–<code>PYR-UI-0027</code>).</li>
+</ul>
+<h3 id="vs-code-extension-editorsvscode">VS Code Extension (<code>editors/vscode/</code>)</h3>
+<ul>
+<li>Activates <code>onLanguage:mirapgl</code> for <code>.mj</code> files only (<code>scopeName: "source.mirapgl"</code>).</li>
+<li>Commands: <code>mirapgl.check</code>, <code>mirapgl.run</code>, <code>mirapgl.vm</code>, <code>mirapgl.fmt</code>, <code>mirapgl.lint</code>, <code>mirapgl.test</code>, <code>mirapgl.aiSpec</code>.</li>
+<li>Connects directly to <code>mirapgl lsp</code> for live editor intelligence.</li>
+</ul></article></main>
+<script>document.querySelector('input').oninput=e=>document.querySelectorAll('aside li').forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(e.target.value.toLowerCase()))</script><script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";mermaid.initialize({startOnLoad:true,securityLevel:"strict"})</script></html>

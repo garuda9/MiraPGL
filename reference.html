@@ -1,0 +1,202 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>MiraPGL · Language reference</title>
+<style>
+body{margin:0;color:#172439;background:#fcfdff;font:17px/1.65 system-ui}
+header{padding:1em 4vw;background:#102139;color:white}header a{color:#afecdf;margin-right:1.3em;font-size:.9rem}
+main{max-width:1250px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:4vw;padding:3vw}
+aside{position:sticky;top:1em;max-height:93vh;overflow:auto;font-size:14px}a{color:#006963;text-underline-offset:3px}
+input{padding:.7em;width:94%}ul{padding-left:1.2em}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}
+pre{padding:1em;border-radius:7px;color:#cff8eb;background:#102139;overflow:auto}code{font-size:.92em}
+table{display:block;overflow:auto;border-collapse:collapse;font-size:.9em}td,th{border:1px solid #cad6dd;text-align:left;padding:.6em;vertical-align:top}
+tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{background:white}
+@media(max-width:760px){main{display:block}aside{position:static;max-height:32vh}header a{display:inline-block}}
+</style><header><strong>MiraPGL / 1.1</strong><nav><a href="index.html">Quick start</a> <a href="reference.html">Language reference</a> <a href="cookbook.html">Cookbook</a> <a href="ai.html">AI assistants</a> <a href="architecture.html">Architecture</a> <a href="ledger.html">Specification</a> <a href="https://github.com/garuda9/MiraPGL">GitHub</a></nav></header>
+<main><aside><details open><summary>On this page</summary><input type="search" placeholder="Filter headings" aria-label="Filter headings"><div class="toc">
+<ul>
+<li><a href="#mirapglmd-mirapgl-v100-architecture-language-spec-ai-context">MIRAPGL.md — MiraPGL v1.0.0 Architecture, Language Spec &amp; AI Context</a><ul>
+<li><a href="#1-identity-release-v100">1. Identity &amp; Release (v1.0.0)</a></li>
+<li><a href="#2-capabilities-tooling">2. Capabilities &amp; Tooling</a></li>
+<li><a href="#3-exact-mirapgl-syntax-grammar-reference">3. Exact MiraPGL Syntax &amp; Grammar Reference</a><ul>
+<li><a href="#core-contextual-keywords">Core &amp; Contextual Keywords</a></li>
+<li><a href="#5d-physical-electrical-units-specunitsjson">5D Physical &amp; Electrical Units (spec/units.json)</a></li>
+<li><a href="#next-gen-primitives-language-features">Next-Gen Primitives &amp; Language Features</a></li>
+</ul>
+</li>
+<li><a href="#4-honest-scope-hardware-boundaries">4. Honest Scope &amp; Hardware Boundaries</a></li>
+<li><a href="#5-complete-cli-reference">5. Complete CLI Reference</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</details></aside><article><h1 id="mirapglmd-mirapgl-v100-architecture-language-spec-ai-context">MIRAPGL.md — MiraPGL v1.0.0 Architecture, Language Spec &amp; AI Context</h1>
+<blockquote>
+<p><strong>Upload this file (or <code>PROMPT_GUIDE.md</code> / <code>spec/ai_spec.json</code>) to any AI or coding agent</strong> so it can write zero-error <code>.mj</code> code on the first try and understand MiraPGL's complete toolchain.</p>
+</blockquote>
+<hr />
+<h2 id="1-identity-release-v100">1. Identity &amp; Release (<code>v1.0.0</code>)</h2>
+<p><strong>MiraPGL</strong> is an open-source, production-grade, safety-critical engineering programming language, verifier, bytecode VM, zero-GC Rust compiler backend, and IDE/Studio suite. It treats <strong>5D physical &amp; electrical dimensional correctness, radiation-hardened TMR memory, interval uncertainty propagation, delay-tolerant networking (DTN), formal contracts, hard energy/step budgets, and SHA-256 Sandbox → Live deployment</strong> as first-class language primitives.</p>
+<p>Run <code>python mirapgl.py version</code> to inspect live component versions loaded from <code>spec/versions.json</code>.</p>
+<hr />
+<h2 id="2-capabilities-tooling">2. Capabilities &amp; Tooling</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Subsystem</th>
+<th style="text-align: left;">Module / Entrypoint</th>
+<th style="text-align: left;">Capability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Core Language &amp; 5D Units</strong></td>
+<td style="text-align: left;"><code>mirapgl/lexer.py</code>, <code>parser.py</code>, <code>runtime.py</code></td>
+<td style="text-align: left;">5D SI/Electrical/Pressure/Thermal dimensions <code>(L, T, M, K, I)</code>, custom units (<code>define_unit</code>), <code>struct</code>, closures, <code>try/catch/finally</code>, <code>match</code>, <code>f"..."</code>, slicing, <code>break</code>/<code>continue</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Bytecode VM (100% Parity)</strong></td>
+<td style="text-align: left;"><code>mirapgl/vm.py</code> (<code>mirapgl vm</code>)</td>
+<td style="text-align: left;">Full AST parity with reference <code>Interpreter</code> (<code>20/20</code> Top-20 native execution), frame-local iterators, runtime <code>const</code> immutability</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Flow-Sensitive Verifier &amp; Linter</strong></td>
+<td style="text-align: left;"><code>mirapgl/safety.py</code> (<code>mirapgl check</code>, <code>lint</code>)</td>
+<td style="text-align: left;">Static 5D unit inference, typed <code>fn</code>/<code>let</code> verification, branch-aware <code>move()</code> ownership, zero-divisor checks, <code>--no-nested-loops</code> flight mode, <code>--json</code> rustc-style caret diagnostics</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Formatter &amp; Auto-Fixer</strong></td>
+<td style="text-align: left;"><code>mirapgl/fmt.py</code> (<code>mirapgl fmt</code>, <code>fix</code>)</td>
+<td style="text-align: left;">Idempotent formatting preserving <code>key=val</code> options and compound units; deterministic <code>fix</code> for <code>def</code>→<code>fn</code>, <code>True/False/None</code>→<code>true/false/none</code>, <code>===</code>→<code>==</code>, <code>&amp;&amp;/||</code>→<code>and/or</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Zero-GC Rust Backend</strong></td>
+<td style="text-align: left;"><code>mirapgl/backends/rust_codegen.py</code> (<code>mirapgl build</code>)</td>
+<td style="text-align: left;">Self-contained Rust 2021 crate generation (<code>20/20</code> benchmark lowering) + standalone pure-Rust runtime (<code>native/mirapgl-rs/</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>LSP &amp; VS Code Extension</strong></td>
+<td style="text-align: left;"><code>mirapgl/lsp.py</code>, <code>editors/vscode/</code></td>
+<td style="text-align: left;">Zero-dependency Node.js LSP client (<code>textDocument/publishDiagnostics</code>, hover, completion, formatting) + commercial snippets &amp; TextMate grammar</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Built-In Packages</strong></td>
+<td style="text-align: left;"><code>mirapgl/stdlib.py</code>, <code>pkg.py</code></td>
+<td style="text-align: left;"><code>use astro</code>, <code>use dtn-bpv7</code>, <code>use tensor</code>, <code>use web</code>, <code>use crypto</code> + <code>mirapgl.toml</code> / SHA-256 <code>mirapgl.lock.json</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Test Runner &amp; Debugger</strong></td>
+<td style="text-align: left;"><code>mirapgl/test_runner.py</code>, <code>debugger.py</code></td>
+<td style="text-align: left;"><code>test "..."</code> blocks (<code>mirapgl test</code>) and step-trace debugger (<code>mirapgl debug --trace</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Hardened Web Studio</strong></td>
+<td style="text-align: left;"><code>server/mirapgl_server.py</code> (<code>mirapgl server</code>)</td>
+<td style="text-align: left;">Sandboxed execution, strict HTTP 400/413 validation, <code>/api/check</code>, <code>/api/lint</code>, <code>/api/test</code>, <code>/api/trace</code>, <code>/api/ai-spec</code>, HTML5 visual simulator</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Dual-Env Pipeline</strong></td>
+<td style="text-align: left;"><code>mirapgl/environment.py</code></td>
+<td style="text-align: left;">Step/energy-bounded Sandbox → SHA-256 Transport Gate → atomic Live swap + instant rollback + <code>bot-watch</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-exact-mirapgl-syntax-grammar-reference">3. Exact MiraPGL Syntax &amp; Grammar Reference</h2>
+<h3 id="core-contextual-keywords">Core &amp; Contextual Keywords</h3>
+<ul>
+<li><strong>Core keywords</strong>: <code>let</code>, <code>const</code>, <code>create</code>, <code>variable</code>, <code>constant</code>, <code>update</code>, <code>show</code>, <code>fn</code>, <code>return</code>, <code>if</code>, <code>elif</code>, <code>elseif</code>, <code>else</code>, <code>while</code>, <code>for</code>, <code>in</code>, <code>match</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>true</code>, <code>false</code>, <code>none</code>, <code>require</code>, <code>ensure</code>, <code>budget</code>, <code>mission</code>, <code>send</code>, <code>receive</code>, <code>fail</code>, <code>break</code>, <code>continue</code>, <code>try</code>, <code>import</code>, <code>as</code></li>
+<li><strong>Contextual keywords</strong> (valid as variable names outside header position): <code>struct</code>, <code>use</code>, <code>test</code>, <code>catch</code>, <code>finally</code></li>
+<li><strong>Operators</strong>: <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>, <code>**</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>+-</code>, <code>-&gt;</code>, <code>=&gt;</code>, <code>in</code>, <code>not in</code>, <code>and</code>, <code>or</code>, <code>not</code></li>
+</ul>
+<h3 id="5d-physical-electrical-units-specunitsjson">5D Physical &amp; Electrical Units (<code>spec/units.json</code>)</h3>
+<ul>
+<li><strong>Length (<code>L</code>)</strong>: <code>m</code>, <code>cm</code>, <code>mm</code>, <code>km</code>, <code>au</code>, <code>ft</code>, <code>mi</code></li>
+<li><strong>Time (<code>T</code>)</strong>: <code>s</code>, <code>ms</code>, <code>min</code>, <code>hr</code>, <code>sol</code> (<code>88775.244 s</code>)</li>
+<li><strong>Mass (<code>M</code>)</strong>: <code>kg</code>, <code>g</code>, <code>t</code>, <code>lb</code></li>
+<li><strong>Temperature (<code>K</code>)</strong>: <code>K</code>, <code>degC</code></li>
+<li><strong>Current (<code>I</code>)</strong>: <code>A</code>, <code>mA</code></li>
+<li><strong>Derived Mechanics &amp; Pressure</strong>: <code>m/s</code> (<code>mps</code>), <code>km/h</code> (<code>kmh</code>), <code>m/s2</code> (<code>mps2</code>), <code>N</code>, <code>kN</code>, <code>lbf</code>, <code>J</code>, <code>kJ</code>, <code>MJ</code>, <code>Wh</code>, <code>kWh</code>, <code>W</code>, <code>kW</code>, <code>Pa</code>, <code>kPa</code>, <code>MPa</code>, <code>bar</code>, <code>atm</code>, <code>psi</code>, <code>Hz</code>, <code>kHz</code>, <code>MHz</code>, <code>rpm</code></li>
+<li><strong>Electrical</strong>: <code>V</code>, <code>mV</code>, <code>ohm</code> (<code>V * A == W</code>, <code>V / A == ohm</code>)</li>
+<li><strong>Data &amp; Dimensionless</strong>: <code>B</code>, <code>KB</code>, <code>MB</code>, <code>GB</code>, <code>pct</code>, <code>rad</code>, <code>deg</code></li>
+<li><strong>Quantity API</strong>: <code>.to("unit")</code>, <code>.si</code>, <code>.value</code>, <code>.unit</code>, <code>quantity(val, "unit")</code>, <code>define_unit(name, scale_qty)</code></li>
+</ul>
+<h3 id="next-gen-primitives-language-features">Next-Gen Primitives &amp; Language Features</h3>
+<pre><code class="language-python"># 1. Dimensional physics &amp; electrical units
+const MARS_G = 3.72 m/s2
+let weight = 899 kg * MARS_G            # -&gt; 3344 N
+let power = 24 V * 2.5 A                # -&gt; 60 W
+
+# 2. Interval uncertainty (+-) with arithmetic propagation
+let a = 18.4 m +- 0.6 m
+let b = 1.6 m +- 0.2 m
+let total = a + b                       # 20 m +- 0.8 m
+require total.within(19.0 m, 21.0 m), &quot;sensor range out of bounds&quot;
+
+# 3. Radiation-hardened Triple Modular Redundancy (TMR)
+let bat = tmr(420 Wh, &quot;primary_battery&quot;)
+inject_fault(bat, 1, -999 Wh)           # cosmic-ray upset
+let safe = read(bat)                    # auto-heals -&gt; 420 Wh; bat.healed == 1
+
+# 4. Typed functions, formal contracts &amp; error handling
+fn safe_div(a: m, b: s) -&gt; m/s:
+    require b &gt; 0 s, &quot;positive duration required&quot;
+    let r = a / b
+    ensure r &gt;= 0 m/s, &quot;non-negative speed&quot;
+    return r
+
+try:
+    let _r = safe_div(10 m, 0 s)
+catch err:
+    print(f&quot;Handled {err.code}: {err.message}&quot;)
+
+# 5. Energy &amp; compute budgets (BudgetError cannot be caught by try/catch)
+budget energy=100 Wh, steps=5000:
+    spend(12 Wh)
+
+# 6. Delay-Tolerant Networking (DTN)
+link_delay(&quot;earth_dsn&quot;, 14 min)
+send &quot;ALERT&quot; -&gt; &quot;earth_dsn&quot; priority=10, ttl=1 sol
+advance_clock(14 min)
+let msg = receive &quot;earth_dsn&quot;
+
+# 7. Typed structs, lambdas, slicing, and f-strings
+struct Rover:
+    name: str
+    energy: Wh = 400 Wh
+
+let rover = Rover(name=&quot;Ares-7&quot;)
+let nums = [10, 20, 30, 40]
+let tail = map((x) =&gt; x * 2, nums[-2:])
+print(f&quot;{rover.name}: {rover.energy:.1f}, tail={tail}&quot;)
+
+# 8. Built-in packages &amp; unit tests
+use astro
+test &quot;mars gravity check&quot;:
+    require astro.MARS_G == 3.72 m/s2, &quot;unexpected Mars gravity&quot;
+</code></pre>
+<hr />
+<h2 id="4-honest-scope-hardware-boundaries">4. Honest Scope &amp; Hardware Boundaries</h2>
+<ul>
+<li><strong>Software simulation of TMR &amp; DTN</strong>: <code>tmr()</code> executes triple-replica majority voting in process memory (not physically isolated radiation-hardened SRAM banks), and DTN simulates NASA Bundle Protocol priority/TTL queues in-memory rather than live RF/UDP hardware sockets.</li>
+<li><strong>Native Rust builds</strong>: Exporting zero-GC native binaries (<code>mirapgl build --target rust</code> or <code>native/mirapgl-rs</code>) requires <code>rustc</code>/<code>cargo</code> on the target build host.</li>
+<li><strong>Ecosystem</strong>: Built-in <code>use</code> packages (<code>astro</code>, <code>dtn-bpv7</code>, <code>tensor</code>, <code>web</code>, <code>crypto</code>) run in both standard and sandboxed modes; host Python interop (<code>ffi_call</code>) and host file I/O (<code>read_file</code>/<code>write_file</code>) are explicitly blocked in sandbox mode.</li>
+</ul>
+<hr />
+<h2 id="5-complete-cli-reference">5. Complete CLI Reference</h2>
+<pre><code class="language-powershell">python mirapgl.py version                     # Per-mode versions from spec/versions.json
+python mirapgl.py &lt;file.mj&gt;             # Run via reference Interpreter
+python mirapgl.py vm &lt;file.mj&gt;          # Run via Bytecode VM
+python mirapgl.py check &lt;file.mj&gt;       # Static safety &amp; 5D unit check (--json, --no-nested-loops)
+python mirapgl.py lint &lt;file.mj&gt;        # Static linter warnings (--json)
+python mirapgl.py fmt &lt;file.mj&gt;         # Format code (--check)
+python mirapgl.py fix &lt;file.mj&gt;         # Auto-fix common Python/JS syntax slips (--write)
+python mirapgl.py test &lt;file_or_dir&gt;         # Run embedded `test &quot;...&quot;` blocks (--json)
+python mirapgl.py debug &lt;file.mj&gt;       # Step trace debugger (--trace, --json)
+python mirapgl.py build &lt;file.mj&gt; --target rust  # Emit compilable zero-GC Rust crate
+python mirapgl.py ai-spec [--json|--markdown]        # Emit authoritative AI spec
+python mirapgl.py lsp                        # Start JSON-RPC 2.0 Language Server
+python mirapgl.py sandbox &lt;file.mj&gt;     # Step-bounded sandbox execution
+python mirapgl.py transport &lt;submit|list|promote&gt;     # SHA-256 Transport Gate
+python mirapgl.py live &lt;status|run|rollback&gt;  # Atomic Live management
+python mirapgl.py server                     # Launch hardened Web Studio IDE
+</code></pre></article></main>
+<script>document.querySelector('input').oninput=e=>document.querySelectorAll('aside li').forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(e.target.value.toLowerCase()))</script></html>
