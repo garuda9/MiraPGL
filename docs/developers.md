@@ -1,6 +1,14 @@
 # Your first MiraPGL project
 
-Install Python 3.10 or newer and run `python -m pip install .` from a trusted source checkout. On Windows, extract the Windows distribution and double-click Install.cmd. It uses an existing Python installation or requests Python through WinGet. It installs a private environment and adds its Scripts folder to the user PATH. Restart your IDE.
+Install Python 3.10 or newer and run `python -m pip install .` from a trusted source checkout. On Windows the preview installer uses an existing Python installation or requests Python through WinGet. It installs a private environment, adds its Scripts folder to the user PATH and installs plugins in detected VS Code and Eclipse installations. Restart your IDE. The ZIP alternative requires Python on PATH.
+
+## Preview downloads
+
+These are unsigned development builds. Check the [SHA-256 checksums](https://garuda9.github.io/MiraPGL/SHA256SUMS.txt) before use. The IDE packages are awaiting live editor testing.
+
+* [Windows setup](https://garuda9.github.io/MiraPGL/MiraPGL-Setup.exe) or [ZIP bundle](https://garuda9.github.io/MiraPGL/MiraPGL-Windows.zip)
+* [Eclipse](https://garuda9.github.io/MiraPGL/org.mirapgl_1.1.0.jar) · [VS Code](https://garuda9.github.io/MiraPGL/mirapgl.vsix) · [IntelliJ](https://garuda9.github.io/MiraPGL/MiraPGL-IntelliJ.jar)
+* [Python wheel](https://garuda9.github.io/MiraPGL/mirapgl-1.1.0-py3-none-any.whl) · [MIT dataset](https://garuda9.github.io/MiraPGL/examples.jsonl)
 
 ## Hello World
 

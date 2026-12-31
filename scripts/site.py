@@ -1,5 +1,6 @@
 """Build public reference pages from the checked-in guides."""
 import html
+import hashlib
 from pathlib import Path
 import shutil
 import markdown
@@ -34,4 +35,12 @@ tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{backgro
     (dest/(key+".html")).write_text(page,"utf8")
 for file in ("llms.txt","llms-full.txt","mirapgl/knowledge/examples.jsonl","LICENSE"):
     shutil.copy(root/file,dest)
+artifacts = ["MiraPGL-Setup.exe","MiraPGL-Windows.zip","org.mirapgl_1.1.0.jar",
+             "MiraPGL-IntelliJ.jar","mirapgl.vsix","mirapgl-1.1.0-py3-none-any.whl"]
+if all((dest.parent/name).is_file() for name in artifacts):
+    hashes = []
+    for name in artifacts:
+        shutil.copyfile(dest.parent/name,dest/name)
+        hashes.append(hashlib.sha256((dest/name).read_bytes()).hexdigest()+"  "+name)
+    (dest/"SHA256SUMS.txt").write_text("\n".join(hashes)+"\n","ascii")
 print("Built",len(pages),"pages")

@@ -8,6 +8,8 @@
 
 ### Try the 1.1 developer tools from source
 
+[Documentation and preview downloads](https://garuda9.github.io/MiraPGL/)
+
 With Python 3.10+ in an activated virtual environment, run these commands from the repository root.
 
 ```sh
