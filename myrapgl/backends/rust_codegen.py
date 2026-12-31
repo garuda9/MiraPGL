@@ -1918,7 +1918,8 @@ lto = true
         out = [f"fn _struct_{node.name}(_rt: &mut Runtime, args: Vec<Val>, kwargs: Vec<(&str, Val)>) -> Val {{"]
         out.append("    let mut fields: HashMap<String, Val> = HashMap::new();")
         field_names = [f.name for f in node.fields]
-        out.append(f"    let fnames: &[&str] = &[{', '.join(f'\"{fn}\"' for fn in field_names)}];")
+        fnames_lit = ", ".join(f'"{fn}"' for fn in field_names)
+        out.append(f"    let fnames: &[&str] = &[{fnames_lit}];")
         out.append("    for (i, a) in args.into_iter().enumerate() {")
         out.append("        if i < fnames.len() { fields.insert(fnames[i].to_string(), a); }")
         out.append("    }")
