@@ -3,7 +3,7 @@
 Creates one folder per character under --out (default: ~/village_characters):
     <id>/<id>.blend              Reusable Collection CHAR_<Name> + named expressions
     <id>/metadata.json           Exact colors, props, expressions, signature style
-    <id>/README.md               Human & AI reuse guide with bpy append snippet
+    <id>/README.md               Reuse guide with bpy append snippet
     <id>/sheet_expressions.png   Rendered expression lineup (if --render-sheets)
     <id>/turntable_360.mp4       Rendered 360-degree turntable (if --render-turntable)
     README.md                    Master library catalog

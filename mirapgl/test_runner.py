@@ -2,7 +2,7 @@
 MiraPGL Built-in Test Runner (`mirapgl test [path] [--json]`) (v1.0.0)
 Discovers .mj files, runs `test "name": ...` blocks (and 0-arg `fn test_*()`
 functions) in isolated Interpreter/ExecutionContext instances, catches ContractError
-and MiraPGLError cleanly without tracebacks, and outputs human or JSON summaries.
+and MiraPGLError cleanly without tracebacks, and outputs validated or JSON summaries.
 """
 
 from dataclasses import asdict, dataclass, field

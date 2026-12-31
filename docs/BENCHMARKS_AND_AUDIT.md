@@ -8,7 +8,7 @@ This document compares **MiraPGL** against **Python 3** and **Rust** on real eng
 
 | Criterion | MiraPGL (`.mj`) | Python 3 | Rust |
 | :--- | :--- | :--- | :--- |
-| **Primary Strength** | Built-in safety primitives (units, budgets, TMR, sandbox gate) with simple Python-like syntax | Massive library ecosystem (AI/ML, web, data) and rapid prototyping | Maximum native performance, zero-cost abstractions, compile-time memory safety |
+| **Primary Strength** | Built-in safety primitives (units, budgets, TMR, sandbox gate) with a concise, readable syntax | Massive library ecosystem (AI/ML, web, data) and rapid prototyping | Maximum native performance, zero-cost abstractions, compile-time memory safety |
 | **Dimensional Units** | Native 5D `(L, T, M, K, I)` checking in language & runtime | External libraries (`pint`, `astropy`); runtime overhead | External crates (`uom`, `dimensioned`); verbose type signatures |
 | **Non-Catchable Compute Budgets** | Native (`budget steps=..., energy=...`); `BudgetError` cannot be caught | No native step budget; requires OS-level sandboxing or containers | Requires custom instrumentation or WASM fuel metering |
 | **Interval Uncertainty (`+-`)** | Built-in syntax and propagation | External libraries (`uncertainties`) | External crates |
@@ -130,3 +130,17 @@ See [`docs/AUDIT.md`](AUDIT.md) for the standalone comparative self-audit struct
 - **Maintainer-commissioned audits:** All linked reports were commissioned by the repository maintainer and are not independent third-party security certifications.
 - **Cross-host variance:** Qwen (`linux-x86_64`), DeepSeek (`Windows-11`), and Manus (`linux-aarch64`) ran on different CPUs, OSes, and toolchain versions; compare within-host ratios rather than raw cross-host milliseconds.
 - **Ecosystem maturity:** MiraPGL is early-stage with a small maintainer pool and limited third-party library surface compared to Python and Rust.
+
+## 8. Independent Safety & Feature Benchmark Audit (`v1.1.0`)
+
+Full report: [`benchmarks/gemini_audit/GEMINI_SAFETY_AUDIT_v1.1.0.md`](../benchmarks/gemini_audit/GEMINI_SAFETY_AUDIT_v1.1.0.md)
+
+Measured locally on Windows 11 / CPython 3.14.4 (`N = 2,000`, median of 5 in-process runs):
+
+| Feature Benchmark (2,000 iters) | Py3 Baseline (ms) | MiraPGL Interp (ms) | MiraPGL VM (ms) |
+|---|---:|---:|---:|
+| Dimensional units (`10 m / 2 s`) | 0.11 | 25.92 | 37.71 |
+| Interval uncertainty (`+-`, `.min`/`.max`) | 0.63 | 31.11 | 43.67 |
+| Compute budget (`budget steps=50000`) | 0.15 | 7.61 | 12.89 |
+| Fault-tolerant TMR (`tmr(42)`) | 0.15 | 7.13 | 13.60 |
+| Contracts (`require` / `ensure`) | 0.22 | 40.41 | 52.25 |
