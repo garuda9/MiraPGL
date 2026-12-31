@@ -58,6 +58,6 @@ Workloads measured:
 4. **Single-Maintainer Risk:** The repository is currently maintained by a single author, so onboarding external contributors and publishing clear issue templates and RFCs will matter for long-term adoption.
 
 ### When to Choose Which
-- **Choose MiraPGL** when you want a compact, human-readable language with built-in execution budgets, unit safety, and sandbox-to-live gating for AI agents, chatbot policies, robotics controllers, or edge automation.
+- **Choose MiraPGL** when you want a compact, readable language with built-in execution budgets, unit safety, and sandbox-to-live gating for AI agents, chatbot policies, robotics controllers, or edge automation.
 - **Choose Python** when you need deep ML/LLM libraries (PyTorch, Transformers, FastAPI, pandas) and broad team familiarity.
 - **Choose Rust** when you need maximum low-level performance, fine-grained memory control, and production systems libraries.

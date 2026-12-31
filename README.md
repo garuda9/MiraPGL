@@ -17,7 +17,7 @@ The core safety ideas were inspired by fault-tolerant aerospace software (like M
 | Capability | Syntax / Tooling | Practical Benefit |
 | :--- | :--- | :--- |
 | Physical & Electrical Units | `1.5 m/s`, `120 Wh`, `24 V * 2 A`, `.to("kmh")` | Catches unit conversion bugs before code runs (`UnitError`). Useful in robotics, IoT, energy, and hardware control. |
-| Hard Execution Budgets | `budget energy=25 Wh, steps=5000:` | Caps compute steps and resource usage. `BudgetError` cannot be swallowed by `try/catch`, which makes running untrusted or LLM-generated code safer. |
+| Hard Execution Budgets | `budget energy=25 Wh, steps=5000:` | Caps compute steps and resource usage. `BudgetError` cannot be swallowed by `try/catch`, which makes running untrusted or dynamically generated code safer. |
 | Sandbox-to-Live Gate | `mirapgl sandbox`, `transport`, `live rollback` | Verifies candidate `.mj` scripts in a bounded sandbox, hashes them with SHA-256, promotes atomically, and rolls back in one command. |
 | Interval Uncertainty | `2.4 m +- 0.15 m`, `.min`, `.max`, `.within(...)` | Propagates sensor tolerance and measurement bounds automatically through arithmetic. |
 | Fault-Tolerant State (TMR) | `tmr(val, "label")`, `read(x)` | Triple-replica voting detects and heals corrupted state values automatically. |
@@ -27,7 +27,7 @@ The core safety ideas were inspired by fault-tolerant aerospace software (like M
 ## What Ships in v1.0
 
 - **Multiple Execution Backends:** Tree-walk interpreter (`mirapgl run`), bytecode stack VM (`mirapgl vm`), Rust 2021 codegen (`mirapgl build --target rust`), and a zero-dependency native Rust binary (`native/mirapgl-rs/`).
-- **Clear Diagnostics:** Line, column, caret, and fix hints in both human-readable and `--json` formats.
+- **Clear Diagnostics:** Line, column, caret, and fix hints in both plain-text and `--json` formats.
 - **Zero-Dependency VS Code Extension & LSP:** Syntax highlighting, hover docs, autocomplete, formatting, and live diagnostics for `.mj` files (`editors/vscode/`).
 - **Built-In Web Studio:** Run `mirapgl server --port 8765` for a local browser IDE with sandbox checks, formatter, linter, test runner, and step tracer.
 - **Built-In Package Manager:** `mirapgl pkg` manages `mirapgl.toml` and SHA-256 `mirapgl.lock.json` with built-in modules (`web`, `tensor`, `crypto`, `dtn-bpv7`, `astro`).
