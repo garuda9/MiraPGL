@@ -562,7 +562,7 @@ impl Val {
                 } else if x != 0 && x != 1 && x != -1 && y > 100_000 {
                     panic!("MathError: Exponent {} too large for integer power", y);
                 } else {
-                    match u32::try_from(y).ok().and_then(|exp| x.checked_pow(exp)) {
+                    match <u32 as std::convert::TryFrom<_>>::try_from(y).ok().and_then(|exp| x.checked_pow(exp)) {
                         Some(v) => Val::Int(v),
                         None => panic!("OverflowError: integer overflow in '**'"),
                     }
