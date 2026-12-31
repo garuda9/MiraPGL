@@ -136,10 +136,10 @@ def sim_python():
     results["budget_safety"] = "Not built-in (requires library or custom code: no built-in step/energy budget)"
 
     # 4. DTN (not built into stdlib)
-    results["dtn_native"] = "FAIL (requires custom/external DTN library)"
+    results["dtn_native"] = "Not built-in (requires custom/external DTN library)"
 
     # 5. Transport gate (not built into language/CLI)
-    results["transport_gate"] = "FAIL (requires external CI/CD tooling)"
+    results["transport_gate"] = "Not built-in (requires external CI/CD tooling)"
 
     # 6. Raw compute loop timing (sum 0..1999)
     t0 = time.perf_counter()
@@ -171,8 +171,8 @@ console.log(JSON.stringify({ impossible, bat, total, ms }));
     results["unit_safety"] = f"FAIL (silent number bug: {data['impossible']})"
     results["radiation_tmr"] = f"FAIL (corrupted silently to {data['bat']})"
     results["budget_safety"] = "Not built-in (requires library or custom code: no built-in step/energy budget)"
-    results["dtn_native"] = "FAIL (requires external library)"
-    results["transport_gate"] = "FAIL (requires external CI/CD tooling)"
+    results["dtn_native"] = "Not built-in (requires external library)"
+    results["transport_gate"] = "Not built-in (requires external CI/CD tooling)"
     results["loop_2000_ms"] = round(data["ms"], 4)
     results["loop_sum"] = str(data["total"])
     return results

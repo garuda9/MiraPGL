@@ -35,6 +35,5 @@ jobs:
       - name: Verify Rust codegen compiles with rustc
         run: |
           printf 'let x = 2 ** 10\nprint(x)\n' > /tmp/codegen_smoke.mj
-          python -m mirapgl build /tmp/codegen_smoke.mj --target rust
-          rustc /tmp/codegen_smoke.rs -o /tmp/codegen_smoke
+          python -m mirapgl compile /tmp/codegen_smoke.mj -o /tmp/codegen_smoke
           test "$(/tmp/codegen_smoke)" = "1024"

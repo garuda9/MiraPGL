@@ -3,6 +3,19 @@
 All notable changes to **MiraPGL** are documented in this file.
 For the authoritative, append-only functional and UI specification history, see `docs/instructions.md`.
 
+## [1.1.0] - 2027-01-01
+
+### Added
+- **Developer & Editor Tooling:** Added VS Code workbench updates, Eclipse and IntelliJ editor plugins (`editors/eclipse/`, `editors/intellij/`), Windows setup/runtime installer (`install/windows/`), MCP stdio server (`mirapgl/mcp.py`, `test_mcp.py`), and 230 verified example programs in `examples/library/`.
+- **Benchmarks & Audits:** Added Qwen4-Max High (`benchmarks/qwen_audit/`), DeepSeek V4.1 Flash Free High (`benchmarks/deepseek_audit/`), and Manus 2.0 Lite (`benchmarks/manus_audit/`) verification reports, plus the consolidated comparative self-audit (`docs/AUDIT.md`, structured around the Self-Audit suggested by DeepSeek and GitHub Copilot) and updated `docs/BENCHMARKS_AND_AUDIT.md`.
+- **Upgraded Benchmark Harness & Parity Tests:** Expanded `benchmarks/compare_mirapgl_python_rust.py` to 4 workloads (`sum_loop`, `fib`, `unit_safety`, `knapsack_n14`) plus empty-program startup with `--kernels`, `--runs`, `--out`, commit SHA, min/max dispersion, and output oracle checks; added `tests/test_engine_parity.py` for automated Interpreter/VM/Native parity testing.
+
+### Fixed
+- **Rust Codegen (`mirapgl/backends/rust_codegen.py`):** Converted `RUST_RUNTIME_PRELUDE` to a raw string so emitted Rust escape sequences compile cleanly, replaced `x.pow(y as u32)` with checked `i64` exponentiation (`OverflowError` + exponent cap), and fixed positional arguments in `Quantity` `format!("{0:.1$} {2}", ...)`.
+- **Bytecode VM (`mirapgl/vm.py`):** Ported the 10,000,000 sequence-repetition guard (`BudgetError`) and >100,000 integer exponent cap (`MathError`) to the general `*` and `**` paths for full parity with `mirapgl/interpreter.py`.
+- **Native Rust Runtime (`native/mirapgl-rs/src/main.rs`):** Replaced `wrapping_pow` with `checked_pow` + exponent cap (`OverflowError`), added `str * int` / `int * str` repetition with a 10,000,000 size guard, and cleared the two dead-code warnings on `impl Quantity` and `enum Stmt` for a zero-warning release build.
+- **CI, Tests & Metadata:** Expanded `.github/workflows/mirapgl-ci.yml` to run `unittest discover -s tests`, verify `str * int` on the native binary, and compile codegen output via `mirapgl compile`; updated `tests/test_commercial_r1.py` (`>= 10` examples), aligned `1.1.0` version fallbacks in `cli.py`/`lsp.py`/`pkg.py`, and reworded library-capable labels in `benchmarks/simulate_comparison.py`.
+
 ## [1.0.0] - 2026-12-31
 
 ### Added

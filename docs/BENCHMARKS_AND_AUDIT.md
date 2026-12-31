@@ -88,3 +88,45 @@ An automated verification and benchmark audit was executed with DeepSeek V4.1 Fl
 | `sum_loop(200_000)` | 73.0 / 36.33 ms | 2181.5 / 1843.93 ms | 2377.4 / 2173.69 ms | N/A |
 | `fib(22)` | 39.8 / 3.31 ms | 959.0 / 735.75 ms | 880.5 / 659.06 ms | N/A |
 | Empty baseline | 34.3 / ~0.00 ms | 251.1 / 0.43 ms | 262.8 / 0.51 ms | N/A |
+
+## 6. Manus 2.0 Lite Audit (`linux-aarch64` / `rustc 1.97.1`)
+
+An external verification and benchmark audit was executed with Manus 2.0 Lite on 2027-01-01 against commit `65af911` on `linux-aarch64` (6 cores, CPython `3.12.3`, `rustc 1.97.1`, median of 5 runs; 7 runs for startup). Commissioned by the maintainer; not a third-party certification or security review.
+
+- **Full Audit Report & Findings (`A1`–`A9`):** [`benchmarks/manus_audit/MANUS_2_0_LITE_AUDIT_65af911.md`](../benchmarks/manus_audit/MANUS_2_0_LITE_AUDIT_65af911.md)
+
+| Workload | Rust (`rustc -O`) | MiraPGL Native | Python 3.12 (subproc / in-proc) | MiraPGL VM (subproc / in-proc) | MiraPGL Interp (subproc / in-proc) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `sum_loop(20000)` | 0.79 ms | 13.75 ms | 15.33 / 1.59 ms | 312.37 / 191.93 ms | 344.43 / 211.91 ms |
+| `fib(25)` | 1.15 ms | 519.58 ms | 29.78 / 15.49 ms | 2523.94 / 2370.12 ms | 5092.37 / 4358.88 ms |
+| `unit_safety(2000)` | 0.78 ms | 7.74 ms | 14.17 / 0.70 ms | 203.38 / 67.58 ms | 199.46 / 67.70 ms |
+| `knapsack_n14` | 0.80 ms | 1893.88 ms | 18.66 / 4.89 ms | 1333.46 / 1202.12 ms | 1687.18 / 1537.15 ms |
+| Startup (empty) | 0.78 ms | 0.92 ms | 14.20 ms | 139.92 ms | 138.73 ms |
+
+## 7. Self-Audit Framework (Suggested by DeepSeek & GitHub Copilot)
+
+See [`docs/AUDIT.md`](AUDIT.md) for the standalone comparative self-audit structured around the **Self-Audit suggested by DeepSeek** and the **Self-Audit suggested by GitHub Copilot**.
+
+### 7.1 Feature & Safety Comparison
+
+| Capability | MiraPGL | Python 3 | Rust (`rustc -O`) |
+| :--- | :--- | :--- | :--- |
+| Dimensional unit checking | **Native** (static + runtime `UnitError`) | External library (`pint`, opt-in) | External crate (`uom`, opt-in) |
+| Interval uncertainty (`+-`) | **Native** (`.min` / `.max`) | External library (`uncertainties`) | External crate / manual |
+| Non-catchable compute/energy budgets | **Native** (`BudgetError`) | External OS/container sandbox | Manual / WASM fuel metering |
+| Fault-tolerant state (TMR) | **Native** (`tmr()`, `.healed`) | Manual | Manual |
+| Formal contracts | **Native** (`require` / `ensure`) | `assert` (strippable with `-O`) | `assert!` / `debug_assert!` |
+| Compile-time memory & concurrency safety | Not claimed | GC-based | **Native** (borrow checker) |
+| Runtime dependencies | Zero (Python stdlib / pure Rust) | Extensive PyPI ecosystem | Mature crates.io ecosystem |
+
+### 7.2 Documented Cross-Backend Boundaries
+
+- **Integer width (`A4` / `F5`):** The Python-hosted interpreter and VM use arbitrary-precision integers, whereas the native Rust runtime and Rust AOT backend use checked 64-bit signed integers (`i64`) and raise `OverflowError` on overflow.
+- **Formatted telemetry reproducibility (`A6` / `F9`):** Floating-point and `Quantity` string formatting can differ slightly between Python's formatter and the native Rust runtime (e.g., `2.001e+06 m` vs `2001000 m`). Any workflow that hashes formatted output should pin a single execution engine per deployment.
+
+### 7.3 Threats to Validity
+
+- **Sandbox isolation boundary:** `mirapgl sandbox` enforces language-level compute and energy budgets, not OS-level kernel/container isolation; pair it with OS containers for untrusted workloads.
+- **Maintainer-commissioned audits:** All linked reports were commissioned by the repository maintainer and are not independent third-party security certifications.
+- **Cross-host variance:** Qwen (`linux-x86_64`), DeepSeek (`Windows-11`), and Manus (`linux-aarch64`) ran on different CPUs, OSes, and toolchain versions; compare within-host ratios rather than raw cross-host milliseconds.
+- **Ecosystem maturity:** MiraPGL is early-stage with a small maintainer pool and limited third-party library surface compared to Python and Rust.

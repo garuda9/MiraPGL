@@ -17,3 +17,6 @@ examples/cc0_catalog/live_cache/
 examples/cc0_catalog/cyberpal_raw/
 examples/blender_eevee_frame1.png
 examples/ai_village_mirapgl_video_only.mp4
+
+# Packaging build artifacts
+dist/

@@ -149,6 +149,7 @@ mission "AI Agent & Edge Bot Safety Controller":
 ## Benchmarks, Audit & Documentation
 
 - **[MiraPGL vs. Python vs. Rust — Comparison & Independent Audit](docs/BENCHMARKS_AND_AUDIT.md)** — Honest feature comparison, strengths, current limitations, and reproducible benchmark runner (`benchmarks/compare_mirapgl_python_rust.py`).
+- See [`docs/AUDIT.md`](docs/AUDIT.md) for the comparative self-audit (MiraPGL vs Python vs Rust).
 - **[Architecture Reference](docs/ARCHITECTURE.md)** — Full 3-layer system architecture (Frontend, Application Layer, Backend).
 - **[Releasing & Packaging Guide](docs/RELEASING.md)** — How releases, native binaries, wheels, `.vsix`, and container packages are built.
 - **[Language Reference](MIRAPGL.md)** & **[Cookbook](COOKBOOK.md)** — Detailed syntax guide and practical recipes.

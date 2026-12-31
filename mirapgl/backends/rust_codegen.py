@@ -585,7 +585,7 @@ impl Val {
                     return match self.scrub_if_tmr() {
                         Val::Int(i) => format!("{:.1$}", i as f64, prec),
                         Val::Float(f) => format!("{:.1$}", f, prec),
-                        Val::Qty(q) => format!("{:.1$} {}", q.number(custom), prec, q.display_unit_str()).trim().to_string(),
+                        Val::Qty(q) => format!("{0:.1$} {2}", q.number(custom), prec, q.display_unit_str()).trim().to_string(),
                         other => format!("{}", other),
                     };
                 }

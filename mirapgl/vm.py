@@ -1457,6 +1457,12 @@ class MiraPGLVM:
                     raise MyraTypeError(f"Line {line}: Cannot '-' with bool", line=line)
                 return left - right
             if op == "*":
+                if isinstance(left, (str, list)) and isinstance(right, int) and not isinstance(right, bool):
+                    if right > 0 and len(left) * right > 10_000_000:
+                        raise BudgetError(f"Line {line}: Sequence repetition size exceeds limit (10,000,000)", line=line)
+                elif isinstance(right, (str, list)) and isinstance(left, int) and not isinstance(left, bool):
+                    if left > 0 and len(right) * left > 10_000_000:
+                        raise BudgetError(f"Line {line}: Sequence repetition size exceeds limit (10,000,000)", line=line)
                 return left * right
             if op == "/":
                 if right == 0:

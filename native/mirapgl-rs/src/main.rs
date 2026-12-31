@@ -89,6 +89,7 @@ struct Quantity {
     unit: Option<String>,
 }
 
+#[allow(dead_code)]
 impl Quantity {
     fn from_unit(val: f64, u: &str) -> Result<Self, String> {
         Self::from_unit_opt(val, u, None)
@@ -581,6 +582,7 @@ struct StructFieldDef {
 }
 
 #[derive(Clone, Debug)]
+#[allow(dead_code)]
 enum Stmt {
     Let { name: String, val: Expr, is_const: bool },
     Assign { target: AssignTarget, val: Expr },

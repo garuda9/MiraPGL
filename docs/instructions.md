@@ -10,7 +10,7 @@
 > - Cross-linking (I19): every Frontend row names the Application Layer ID(s) triggered by each control; every Application Layer row that reads or writes data cites at least one Backend ID.
 > - Every row is verified against the actual current build in `c:\Users\Girish\MiraPGL` before appending.
 
-**Version:** `7.1.0.0.0.0.0.0.0`
+**Version:** `9.1.0.0.0.0.0.0.0`
 
 <details>
 <summary><strong>Table of Contents (Branches)</strong></summary>
@@ -121,6 +121,11 @@
 | E08 | 31122026-201245 | V6 | Backend: examples/library and the MIT request, code and expected output JSONL contain 230 verified programs. The wheel stores the consolidated guide and dataset in mirapgl/knowledge. The site exports eight AI resources including docs/gpt-instructions.txt. Evaluation answers remain in benchmarks/reference. | Modified → E05 | Requests for binary search, sales tax and other common tasks lacked matching recipes. The published index also needed links independent of main. |
 | H11 | 31122026-201246 | V6 | Application Layer: H08 tool dispatch now ranks E08 recipes by request, topic and source matches with weights 3, 2 and 1. No match yields a tool error for generation and example retrieval. Documentation search reports a missing section. CLI execution retains J04 and H06 limits and diagnostics. | Modified → H08 | Zero-overlap generation previously returned an unrelated first program. |
 | A09 | 31122026-201247 | V6 | Frontend: the eight A08 stdio tools invoke H11. The AI assistants page links downloadable author instructions, the language guide and dataset generated from E08 by scripts/site.py. The warehouse conversation starter asks for the threshold decision and tests. | Modified → A08 | Developers need reusable GPT setup materials and explicit feedback on missing examples. |
+| E09 | 31122026-215716 | V7 | Backend: Audit reports and benchmark artifacts are stored under `benchmarks/qwen_audit/`, `benchmarks/deepseek_audit/`, and `benchmarks/manus_audit/`, consolidated in `docs/BENCHMARKS_AND_AUDIT.md` and `docs/AUDIT.md` (Self-Audit suggested by DeepSeek and GitHub Copilot), with 5-workload JSON benchmark output from `benchmarks/compare_mirapgl_python_rust.py`. | New | — |
+| G06 | 31122026-215717 | V7 | Application Layer: Cross-engine runtime hardening aligns `mirapgl/vm.py` (10,000,000 sequence-repetition cap and >100,000 exponent cap matching `mirapgl/interpreter.py`), `mirapgl/backends/rust_codegen.py` (raw-string `RUST_RUNTIME_PRELUDE`, checked `i64` exponentiation raising `OverflowError`, and fixed `Quantity` `format!` positional args), and `native/mirapgl-rs/src/main.rs` (`checked_pow`, `str * int` with 10,000,000 guard, and zero-warning release build on `impl Quantity` and `enum Stmt`), verified against E08 and E09. | New | — |
+| H12 | 31122026-215718 | V7 | Application Layer: `tests/test_engine_parity.py` verifies differential stdout and error-category parity across Interpreter, VM, and Native Rust when present; `tests/test_commercial_r1.py` checks `>= 10` examples; `benchmarks/simulate_comparison.py` uses neutral library-capable labels; and `.github/workflows/mirapgl-ci.yml` executes `unittest discover -s tests`, native `str * int`, and `mirapgl compile` with `rustc`, reading E08 and E09. | New | — |
+| E10 | 31122026-221338 | V8 | Backend: Python packaging manifest `pyproject.toml` (PEP 639 `license = "MIT"`, `license-files = ["LICENSE"]`, `setuptools>=77.0.0`, version `1.1.0`), `.gitignore` packaging exclusions (`dist/`, `build/`, `*.egg-info/`), and static documentation site build output from `scripts/site.py` (6 pages). | New | ? |
+| H13 | 31122026-221338 | V8 | Application Layer: Local release-readiness and packaging verification workflow (`python -m build`, `python -m twine check dist/*`, `scripts/evaluate.py`, `scripts/site.py`, and `mirapgl/dry_check.py`) validating zero-warning `mirapgl-1.1.0` wheel/sdist builds, 2,791 unique IDs, and full `v1.1.0` audit-report parity. Reads E09, E10, B01, B02. | New | ? |
 
 ---
 
