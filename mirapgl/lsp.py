@@ -361,7 +361,7 @@ class LSPServer:
                     },
                     "serverInfo": {
                         "name": "mirapgl-lsp",
-                        "version": MODE_VERSIONS.get("mirapgl-lang", "1.0.0"),
+                        "version": MODE_VERSIONS.get("mirapgl-lang", "1.1.0"),
                     },
                 },
             )

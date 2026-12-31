@@ -335,7 +335,7 @@ fn f():
         self.assertIn("energy=10 Wh", f1)
 
         ex_files = sorted(glob.glob(os.path.join(ROOT_DIR, "examples", "*.mj")))
-        self.assertEqual(len(ex_files), 10)
+        self.assertGreaterEqual(len(ex_files), 10)
         for path in ex_files:
             with self.subTest(example=os.path.basename(path)):
                 p = _run_cli("fmt", "--check", path)

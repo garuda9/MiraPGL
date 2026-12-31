@@ -15,9 +15,9 @@ from .spec_loader import load_spec
 
 try:
     _VERSIONS = load_spec("versions.json")
-    _PKG_VER = str(_VERSIONS.get("mirapgl-lang", "1.0.0"))
+    _PKG_VER = str(_VERSIONS.get("mirapgl-lang", "1.1.0"))
 except Exception:
-    _PKG_VER = "1.0.0"
+    _PKG_VER = "1.1.0"
 
 BUILTIN_REGISTRY: Dict[str, Dict[str, Any]] = {
     "astro": {

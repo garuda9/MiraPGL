@@ -20,6 +20,7 @@ jobs:
           python test_environment.py
           python test_v03.py
           python test_mcp.py
+          python -m unittest discover -s tests -p "test_*.py"
       - name: Run DRY & Unique ID checks
         run: python mirapgl/dry_check.py
       - name: Build native Rust standalone binary (zero warnings)
@@ -29,3 +30,11 @@ jobs:
           ./native/mirapgl-rs/target/release/mirapgl version --json
           ./native/mirapgl-rs/target/release/mirapgl examples/calculator.mj
           ./native/mirapgl-rs/target/release/mirapgl examples/mars_edl_flight_computer.mj
+          printf 'print("ab" * 3)\n' > /tmp/native_str_mul.mj
+          test "$(./native/mirapgl-rs/target/release/mirapgl /tmp/native_str_mul.mj)" = "ababab"
+      - name: Verify Rust codegen compiles with rustc
+        run: |
+          printf 'let x = 2 ** 10\nprint(x)\n' > /tmp/codegen_smoke.mj
+          python -m mirapgl build /tmp/codegen_smoke.mj --target rust
+          rustc /tmp/codegen_smoke.rs -o /tmp/codegen_smoke
+          test "$(/tmp/codegen_smoke)" = "1024"

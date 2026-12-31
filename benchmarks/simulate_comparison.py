@@ -133,7 +133,7 @@ def sim_python():
     results["radiation_tmr"] = f"FAIL (corrupted silently to {bat})"
 
     # 3. Budget safety (native while loop has no built-in step budget)
-    results["budget_safety"] = "FAIL (no built-in step/energy budget)"
+    results["budget_safety"] = "Not built-in (requires library or custom code: no built-in step/energy budget)"
 
     # 4. DTN (not built into stdlib)
     results["dtn_native"] = "FAIL (requires custom/external DTN library)"
@@ -170,7 +170,7 @@ console.log(JSON.stringify({ impossible, bat, total, ms }));
     data = json.loads(proc.stdout.strip())
     results["unit_safety"] = f"FAIL (silent number bug: {data['impossible']})"
     results["radiation_tmr"] = f"FAIL (corrupted silently to {data['bat']})"
-    results["budget_safety"] = "FAIL (no built-in step/energy budget)"
+    results["budget_safety"] = "Not built-in (requires library or custom code: no built-in step/energy budget)"
     results["dtn_native"] = "FAIL (requires external library)"
     results["transport_gate"] = "FAIL (requires external CI/CD tooling)"
     results["loop_2000_ms"] = round(data["ms"], 4)

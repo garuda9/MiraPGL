@@ -1372,6 +1372,12 @@ class MiraPGLVM:
             if op == "-":
                 return left - right
             if op == "*":
+                if isinstance(left, (str, list)) and isinstance(right, int) and not isinstance(right, bool):
+                    if right > 0 and len(left) * right > 10_000_000:
+                        raise BudgetError(f"Line {line}: Sequence repetition size exceeds limit (10,000,000)", line=line)
+                elif isinstance(right, (str, list)) and isinstance(left, int) and not isinstance(left, bool):
+                    if left > 0 and len(right) * left > 10_000_000:
+                        raise BudgetError(f"Line {line}: Sequence repetition size exceeds limit (10,000,000)", line=line)
                 return left * right
             if op == "/":
                 return left / right
@@ -1467,6 +1473,15 @@ class MiraPGLVM:
             if op == "**":
                 if left == 0 and isinstance(right, (int, float)) and right < 0:
                     raise MathError(f"Line {line}: Zero cannot be raised to negative power", line=line)
+                if (
+                    isinstance(left, int)
+                    and not isinstance(left, bool)
+                    and isinstance(right, int)
+                    and not isinstance(right, bool)
+                    and abs(left) >= 2
+                    and right > 100_000
+                ):
+                    raise MathError(f"Line {line}: Exponent {right} too large for integer power", line=line)
                 return left ** right
             if op == "==":
                 return left == right

@@ -4071,9 +4071,20 @@ impl Runtime {
                 Ok(Val::Int(a.div_euclid(b)))
             }
             (Val::Int(a), Val::Int(b), "**") => {
-                if b >= 0 { Ok(Val::Int(a.wrapping_pow(b as u32))) }
-                else if a == 0 { Err("PYR-ERR-0015|MathError: zero raised to negative power".into()) }
-                else { Ok(Val::Float((a as f64).powf(b as f64))) }
+                if b < 0 {
+                    if a == 0 {
+                        Err("PYR-ERR-0015|MathError: zero raised to negative power".into())
+                    } else {
+                        Ok(Val::Float((a as f64).powf(b as f64)))
+                    }
+                } else if a != 0 && a != 1 && a != -1 && b > 100_000 {
+                    Err(format!("PYR-ERR-0015|MathError: Exponent {} too large for integer power", b))
+                } else {
+                    match u32::try_from(b).ok().and_then(|exp| a.checked_pow(exp)) {
+                        Some(v) => Ok(Val::Int(v)),
+                        None => Err("PYR-ERR-0015|OverflowError: integer overflow in '**'".into()),
+                    }
+                }
             }
             (Val::Int(a), Val::Int(b), "%") => {
                 if b == 0 { return Err("PYR-ERR-0015|MathError: modulo by zero".into()); }
@@ -4084,6 +4095,18 @@ impl Runtime {
             (Val::Int(a), Val::Int(b), "<=") => Ok(Val::Bool(a <= b)),
             (Val::Int(a), Val::Int(b), ">=") => Ok(Val::Bool(a >= b)),
             (Val::Str(a), Val::Str(b), "+") => Ok(Val::Str(a + &b)),
+            (Val::Str(s), Val::Int(n), "*") | (Val::Int(n), Val::Str(s), "*") => {
+                if n <= 0 {
+                    Ok(Val::Str(String::new()))
+                } else {
+                    let count = n as usize;
+                    if s.len().saturating_mul(count) > 10_000_000 {
+                        Err("PYR-ERR-0005|BudgetError: Sequence repetition size exceeds limit (10,000,000)".into())
+                    } else {
+                        Ok(Val::Str(s.repeat(count)))
+                    }
+                }
+            }
             (Val::List(mut a), Val::List(b), "+") => { a.extend(b); Ok(Val::List(a)) }
             (a, b, "==") => Ok(Val::Bool(vals_eq(&a, &b))),
             (a, b, "!=") => Ok(Val::Bool(!vals_eq(&a, &b))),
