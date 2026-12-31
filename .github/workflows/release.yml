@@ -67,8 +67,8 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           ./native/myrapgl-rs/target/release/myrapgl version --json
-          ./native/myrapgl-rs/target/release/myrapgl run examples/calculator.mj
-          ./native/myrapgl-rs/target/release/myrapgl run examples/mars_edl_flight_computer.mj
+          ./native/myrapgl-rs/target/release/myrapgl examples/calculator.mj
+          ./native/myrapgl-rs/target/release/myrapgl examples/mars_edl_flight_computer.mj
       - name: Package binary (Unix)
         if: runner.os != 'Windows'
         run: |
