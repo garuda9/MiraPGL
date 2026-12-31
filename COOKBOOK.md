@@ -1,4 +1,4 @@
-# COOKBOOK.md — MyraPGL v1.0.0 Production Engineering Recipes
+# COOKBOOK.md — MiraPGL v1.0.0 Production Engineering Recipes
 
 Practical, copy-ready recipes for aerospace, robotics, embedded control, edge AI, and autonomous safety pipelines.
 
@@ -6,7 +6,7 @@ Practical, copy-ready recipes for aerospace, robotics, embedded control, edge AI
 
 ## Recipe 1: 5D Physics & Electrical Power Grid Verification
 
-MyraPGL tracks 5 SI dimensions `(L, T, M, K, I)` so mechanical, thermal, pressure, and electrical calculations stay dimensionally sound:
+MiraPGL tracks 5 SI dimensions `(L, T, M, K, I)` so mechanical, thermal, pressure, and electrical calculations stay dimensionally sound:
 
 ```python
 fn compute_bus_telemetry(voltage: V, current: A, duration: hr) -> Wh:

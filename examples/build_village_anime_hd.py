@@ -1,7 +1,7 @@
-"""Assemble high-detail 1080p Anime Film MP4 from generated artwork + MyraPGL SIM_FRAMEs + neural voices.
+"""Assemble high-detail 1080p Anime Film MP4 from generated artwork + MiraPGL SIM_FRAMEs + neural voices.
 
 Features:
-- Maps all 36 live MyraPGL SIM_FRAMEs across 6 high-detail widescreen anime illustrations
+- Maps all 36 live MiraPGL SIM_FRAMEs across 6 high-detail widescreen anime illustrations
 - Smooth 1920x1080 Ken Burns zoom/pan camera motion per scene
 - Clean cinema subtitle bar with soft dark backdrop + scene pill
 - Warm ambient synth music pad + subtle rain bed (storm scenes) ducked beneath narration

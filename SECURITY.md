@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Current Status
-MyraPGL is at `v1.0.0`. It has **not** completed an independent third-party security audit.
+MiraPGL is at `v1.0.0`. It has **not** completed an independent third-party security audit.
 
 ## Deployment Guidance
 - Do **not** expose unauthenticated `/api/native`, `/api/aot`, or `/api/simulate` endpoints on shared production servers containing sensitive data.

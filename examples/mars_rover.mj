@@ -1,4 +1,4 @@
-# MyraPGL v0.1 — Earth-to-Mars Autonomous Rover Demo
+# MiraPGL v0.1 — Earth-to-Mars Autonomous Rover Demo
 # Demonstrates:
 #   1. First-class physical units (prevents Mars Climate Orbiter bugs)
 #   2. Radiation-hardened TMR values with cosmic-ray bit-flip healing

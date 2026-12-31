@@ -1,4 +1,4 @@
-"""End-to-end MyraPGL -> Neural Voice (edge-tts) -> Anime Frames (Pillow) -> MP4 (ffmpeg).
+"""End-to-end MiraPGL -> Neural Voice (edge-tts) -> Anime Frames (Pillow) -> MP4 (ffmpeg).
 
 Creates a playable 1280x720 H.264 + AAC MP4 directly from live `myrapgl.py sandbox`
 SIM_FRAME output, with distinct neural voices per AI character.
@@ -18,7 +18,7 @@ import edge_tts
 MYRAPGL_ROOT = Path(__file__).resolve().parent.parent
 MYRAPGL_SCRIPT = MYRAPGL_ROOT / "examples" / "ai_village_anime.mj"
 WORK_DIR = MYRAPGL_ROOT / "examples" / "_village_mp4_build"
-OUT_MP4 = MYRAPGL_ROOT / "examples" / "ai_village_myrapgl.mp4"
+OUT_MP4 = MYRAPGL_ROOT / "examples" / "ai_village_mirapgl.mp4"
 
 WIDTH, HEIGHT = 1280, 720
 FPS = 12
@@ -116,7 +116,7 @@ def get_myrapgl_frames():
         if line.startswith("SIM_FRAME "):
             frames.append(json.loads(line[len("SIM_FRAME "):]))
     if not frames:
-        raise RuntimeError("No SIM_FRAME emitted by MyraPGL")
+        raise RuntimeError("No SIM_FRAME emitted by MiraPGL")
     return frames
 
 

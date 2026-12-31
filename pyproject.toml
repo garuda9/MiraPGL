@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "myrapgl"
 version = "1.0.0"
-description = "MyraPGL — Safety-Critical Domain Engineering Language, Verifier, VM, AOT Rust Compiler, and IDE Workbench"
+description = "MiraPGL — Safety-Critical Domain Engineering Language, Verifier, VM, AOT Rust Compiler, and IDE Workbench"
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [{ name = "Girish Babu Boddu" }]

@@ -1,4 +1,4 @@
-name: MyraPGL CI
+name: MiraPGL CI
 
 on:
   push:

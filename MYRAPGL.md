@@ -1,12 +1,12 @@
-# MYRAPGL.md — MyraPGL v1.0.0 Architecture, Language Spec & AI Context
+# MYRAPGL.md — MiraPGL v1.0.0 Architecture, Language Spec & AI Context
 
-> **Upload this file (or `PROMPT_GUIDE.md` / `spec/ai_spec.json`) to any AI or coding agent** so it can write zero-error `.mj` code on the first try and understand MyraPGL's complete toolchain.
+> **Upload this file (or `PROMPT_GUIDE.md` / `spec/ai_spec.json`) to any AI or coding agent** so it can write zero-error `.mj` code on the first try and understand MiraPGL's complete toolchain.
 
 ---
 
 ## 1. Identity & Release (`v1.0.0`)
 
-**MyraPGL** is an open-source, production-grade, safety-critical engineering programming language, verifier, bytecode VM, zero-GC Rust compiler backend, and IDE/Studio suite. It treats **5D physical & electrical dimensional correctness, radiation-hardened TMR memory, interval uncertainty propagation, delay-tolerant networking (DTN), formal contracts, hard energy/step budgets, and SHA-256 Sandbox → Live deployment** as first-class language primitives.
+**MiraPGL** is an open-source, production-grade, safety-critical engineering programming language, verifier, bytecode VM, zero-GC Rust compiler backend, and IDE/Studio suite. It treats **5D physical & electrical dimensional correctness, radiation-hardened TMR memory, interval uncertainty propagation, delay-tolerant networking (DTN), formal contracts, hard energy/step budgets, and SHA-256 Sandbox → Live deployment** as first-class language primitives.
 
 Run `python myrapgl.py version` to inspect live component versions loaded from `spec/versions.json`.
 
@@ -29,7 +29,7 @@ Run `python myrapgl.py version` to inspect live component versions loaded from `
 
 ---
 
-## 3. Exact MyraPGL Syntax & Grammar Reference
+## 3. Exact MiraPGL Syntax & Grammar Reference
 
 ### Core & Contextual Keywords
 - **Core keywords**: `let`, `const`, `create`, `variable`, `constant`, `update`, `show`, `fn`, `return`, `if`, `elif`, `elseif`, `else`, `while`, `for`, `in`, `match`, `and`, `or`, `not`, `true`, `false`, `none`, `require`, `ensure`, `budget`, `mission`, `send`, `receive`, `fail`, `break`, `continue`, `try`, `import`, `as`

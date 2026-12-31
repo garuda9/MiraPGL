@@ -1,7 +1,7 @@
 {
   "name": "myrapgl-lang",
-  "displayName": "MyraPGL Language Support & LSP",
-  "description": "Zero-dependency LSP, syntax highlighting, snippets, safety checks, formatting, linting, and testing for MyraPGL (.mj).",
+  "displayName": "MiraPGL Language Support & LSP",
+  "description": "Zero-dependency LSP, syntax highlighting, snippets, safety checks, formatting, linting, and testing for MiraPGL (.mj).",
   "version": "1.0.0",
   "publisher": "myrapgl-lang",
   "engines": {
@@ -21,7 +21,7 @@
       {
         "id": "myrapgl",
         "aliases": [
-          "MyraPGL",
+          "MiraPGL",
           "myrapgl"
         ],
         "extensions": [
@@ -46,40 +46,40 @@
     "commands": [
       {
         "command": "myrapgl.check",
-        "title": "MyraPGL: Run Static Safety Check"
+        "title": "MiraPGL: Run Static Safety Check"
       },
       {
         "command": "myrapgl.run",
-        "title": "MyraPGL: Run Active File"
+        "title": "MiraPGL: Run Active File"
       },
       {
         "command": "myrapgl.vm",
-        "title": "MyraPGL: Run in Bytecode VM"
+        "title": "MiraPGL: Run in Bytecode VM"
       },
       {
         "command": "myrapgl.fmt",
-        "title": "MyraPGL: Format Document"
+        "title": "MiraPGL: Format Document"
       },
       {
         "command": "myrapgl.lint",
-        "title": "MyraPGL: Lint Active File"
+        "title": "MiraPGL: Lint Active File"
       },
       {
         "command": "myrapgl.test",
-        "title": "MyraPGL: Run Test Blocks"
+        "title": "MiraPGL: Run Test Blocks"
       },
       {
         "command": "myrapgl.aiSpec",
-        "title": "MyraPGL: Open AI Spec Prompt Guide"
+        "title": "MiraPGL: Open AI Spec Prompt Guide"
       }
     ],
     "configuration": {
-      "title": "MyraPGL",
+      "title": "MiraPGL",
       "properties": {
         "myrapgl.pythonPath": {
           "type": "string",
           "default": "python",
-          "description": "Python executable used to launch the MyraPGL LSP server and CLI commands."
+          "description": "Python executable used to launch the MiraPGL LSP server and CLI commands."
         },
         "myrapgl.cliPath": {
           "type": "string",

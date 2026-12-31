@@ -1,10 +1,10 @@
-# MyraPGL v1.0.0 — Open-Source Safety-Critical & Aerospace Engineering Language
+# MiraPGL v1.0.0 — Open-Source Safety-Critical & Aerospace Engineering Language
 
-**MyraPGL** is an open-source, production-grade engineering programming language, static verifier, bytecode VM, zero-GC Rust compiler backend, and IDE/Studio suite designed for robotics, aerospace, embedded control, and autonomous AI coding pipelines.
+**MiraPGL** is an open-source, production-grade engineering programming language, static verifier, bytecode VM, zero-GC Rust compiler backend, and IDE/Studio suite designed for robotics, aerospace, embedded control, and autonomous AI coding pipelines.
 
 ---
 
-## Six Next-Gen Pillars Built Into MyraPGL
+## Six Next-Gen Pillars Built Into MiraPGL
 
 | Pillar | Syntax / API | Engineering Guarantee |
 | :--- | :--- | :--- |
@@ -20,8 +20,8 @@
 ## Key Features in v1.0.0
 
 - **Zero-Traceback Error Diagnostics**: `rustc`-style line/column/caret/fix-it diagnostics (`--json` mode supported) across CLI, Interpreter, VM, Static Checker, and Web Studio.
-- **Full Bytecode VM Parity**: `MyraPGLVM` executes all MyraPGL constructs (`struct`, `match`, `try/catch/finally`, closures/lambdas, `budget`, `mission`, `send/receive`, `f"..."`, slicing) with runtime `const` immutability.
-- **Zero-GC Rust Compilation (`myrapgl build --target rust`)**: Transpiles MyraPGL programs to self-contained Rust 2021 crates + includes a standalone pure-Rust runtime (`native/myrapgl-rs/`).
+- **Full Bytecode VM Parity**: `MyraPGLVM` executes all MiraPGL constructs (`struct`, `match`, `try/catch/finally`, closures/lambdas, `budget`, `mission`, `send/receive`, `f"..."`, slicing) with runtime `const` immutability.
+- **Zero-GC Rust Compilation (`myrapgl build --target rust`)**: Transpiles MiraPGL programs to self-contained Rust 2021 crates + includes a standalone pure-Rust runtime (`native/myrapgl-rs/`).
 - **LSP & Zero-Dependency VS Code Extension (`editors/vscode/`)**: Live diagnostics, hover docs, autocomplete, formatting, snippets, and commands over JSON-RPC 2.0.
 - **Built-In Packages (`use`)**: `astro`, `dtn-bpv7`, `tensor`, `web`, and `crypto` backed by `myrapgl pkg` (`myrapgl.toml` + SHA-256 `myrapgl.lock.json`).
 - **Hardened Web Studio (`myrapgl server`)**: Sandboxed simulation, HTTP body/steps validation, lint, test runner, execution trace viewer, and HTML5 canvas visual simulator.

@@ -1,9 +1,9 @@
 # ============================================================================
-# MyraPGL Flagship Showcase — Autonomous Mars EDL (Entry, Descent & Landing)
+# MiraPGL Flagship Showcase — Autonomous Mars EDL (Entry, Descent & Landing)
 #                          PID Flight Computer & Telemetry Pipeline
 # ============================================================================
 # Globally recognized control-systems benchmark (PID loop + telemetry) unified
-# with MyraPGL's next-gen primitives:
+# with MiraPGL's next-gen primitives:
 #   1. Dimensional physics units (m, s, kg, N, Wh, m/s2) — zero unit bugs
 #   2. Closed-loop PID descent controller (robotics / aerospace standard)
 #   3. First-class uncertainty bounds (+-) on altimeter readings

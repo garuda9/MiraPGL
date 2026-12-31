@@ -10,7 +10,7 @@
 > - Cross-linking (I19): every Frontend row names the Application Layer ID(s) triggered by each control; every Application Layer row that reads or writes data cites at least one Backend ID.
 > - Every row is verified against the actual current build in `c:\Users\Girish\MiraPGL` before appending.
 
-**Version:** `4.1.0.0.0.0.0.0.0`
+**Version:** `5.1.0.0.0.0.0.0.0`
 
 <details>
 <summary><strong>Table of Contents (Branches)</strong></summary>
@@ -105,6 +105,8 @@
 | A07 | 31122026-155608 | V3 | Frontend: Packages, Scaffolding & Pipeline CLI (`myrapgl/cli.py`). Commands `new` and `pkg` trigger H05; `sandbox`, `transport`, `live`, `bot-watch` accept `<file.mj>` only and trigger J04; `server` serves routes K04/K02. | Modified → A04 | User mandated `.mj` as the sole source file extension (breaking change removing `.myrapgl`). |
 | K04 | 31122026-155608 | V3 | Frontend: Web Studio HTTP GET routes and all 27 registered UI controls (`server/myrapgl_server.py`, `PYR-UI-0001`..`PYR-UI-0027`) updated to `.mj` (`dog_playing.mj`, `calculator.mj`, `mars_descent_visual.mj`, `api_candidate.mj`, temp suffix `.mj`). Controls map to F03, F05, G03, G04, G05, H06, H03, J02, J04, and E03 as defined in K03. | Modified → K03 | User mandated `.mj` as the sole source file extension (breaking change removing `.myrapgl`). |
 | L02 | 31122026-155608 | V3 | Frontend: Zero-dependency VS Code extension (`editors/vscode/package.json`, `extension.js`). Registers file extension `".mj"` ONLY (removed `".myrapgl"`; TextMate `scopeName: "source.myrapgl"` preserved). Commands trigger A05 (`check`, `run`, `fmt`, `lint`, `test`), A06 (`vm`, `ai-spec`), and LSP H07. | Modified → L01 | User mandated `.mj` as the sole source file extension (breaking change removing `.myrapgl`). |
+| E04 | 31122026-164553 | V4 | Backend: UTF-8 `.mj` source files ONLY across `examples/` (10 files) and `selfhost/` (4 files), plus media assets renamed to `examples/ai_village_mirapgl.mp4` and `examples/ai_village_mirapgl_video_only.mp4`. GitHub remote standardized to `https://github.com/garuda9/MiraPGL`. | Modified → E03 | User chose `MiraPGL` as the single brand/repo/asset spelling with `.mj` as the sole source extension. |
+| L03 | 31122026-164553 | V4 | Frontend: Zero-dependency VS Code extension (`editors/vscode/package.json`, `extension.js`). Display name, description, command titles, and setting descriptions standardized to `MiraPGL` with file extension `".mj"` ONLY. Commands trigger A05 (`check`, `run`, `fmt`, `lint`, `test`), A06 (`vm`, `ai-spec`), and LSP H07. | Modified → L02 | User chose `MiraPGL` as the single brand spelling across docs, repo, and extension metadata. |
 
 ---
 

@@ -1,4 +1,4 @@
-# Demonstrates MyraPGL's dimensional safety catching a unit mismatch
+# Demonstrates MiraPGL's dimensional safety catching a unit mismatch
 # similar to the 1999 Mars Climate Orbiter failure.
 
 let altitude = 120 km

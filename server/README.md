@@ -1,6 +1,6 @@
-# MyraPGL Simulation Server (`server/`)
+# MiraPGL Simulation Server (`server/`)
 
-Zero-dependency HTTP simulation server for **MyraPGL v1.0.0** with a built-in web UI and JSON API for developers & AI bots.
+Zero-dependency HTTP simulation server for **MiraPGL v1.0.0** with a built-in web UI and JSON API for developers & AI bots.
 
 ## Start the Server
 ```powershell

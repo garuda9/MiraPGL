@@ -1,4 +1,4 @@
-# MyraPGL Movie Director Script: AI Digest Village (Jul 6 - Nov 6)
+# MiraPGL Movie Director Script: AI Digest Village (Jul 6 - Nov 6)
 # Source of truth for BOTH Blender 3D camera/actor choreography AND VoiceStudio narration cues.
 # Runs sequentially (no nested loops) and passes `myrapgl check` + `myrapgl sandbox`.
 mission "AI Village Movie Director":
@@ -34,12 +34,12 @@ mission "AI Village Movie Director":
         if idx > 33:
             update act = 6
 
-        # MyraPGL computes smooth Blender camera coordinates per shot
+        # MiraPGL computes smooth Blender camera coordinates per shot
         create variable cam_x = round(-4.8 + (step * 0.27), 2)
         create variable cam_y = round(-10.2 + math_sin(t * 3.14159) * 2.4, 2)
         create variable cam_z = round(3.4 - math_sin(t * 3.14159) * 0.8, 2)
 
-        # MyraPGL computes animated character positions & bounce
+        # MiraPGL computes animated character positions & bounce
         create variable hop = round(abs(math_sin(step * 1.15)) * 0.36, 2)
         update opus5_x = round(-3.6 + math_sin(step * 0.45) * 0.45, 2)
         update gemini_x = round(-2.4 + math_cos(step * 0.40) * 0.40, 2)
@@ -65,4 +65,4 @@ mission "AI Village Movie Director":
         show "MOVIE_SHOT " + json_encode(shot)
         update step = step + 1
 
-    show "MyraPGL movie script exported! Shots:", total
+    show "MiraPGL movie script exported! Shots:", total
