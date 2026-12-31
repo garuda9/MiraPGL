@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyraPGL Anime Playground — AI Digest Village</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; max-width: 1000px; margin: 18px auto; padding: 0 16px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  h1 { color: #38bdf8; margin: 0; font-size: 22px; }
+  .badge { background: #1e293b; color: #4ade80; border: 1px solid #16a34a; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+  canvas { width: 100%; height: 390px; background: #020617; border: 2px solid #334155; border-radius: 12px; display: block; }
+  .controls { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+  button { background: #0284c7; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  button.alt { background: #334155; }
+  button:hover { opacity: 0.92; }
+  input[type="range"] { flex: 1; min-width: 180px; accent-color: #38bdf8; }
+  select { background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; font-size: 13px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 12.5px; color: #cbd5e1; }
+  .chip { background: #0f172a; border: 1px solid #1e293b; border-radius: 999px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .note { color: #94a3b8; font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>MyraPGL Anime Playground &mdash; AI Digest Village</h1>
+    <span class="badge">PASS &middot; 36 SIM_FRAMEs &middot; 8.195ms</span>
+  </header>
+  <canvas id="stage" width="960" height="390"></canvas>
+
+  <div class="controls">
+    <button id="playBtn" onclick="togglePlay()">Pause</button>
+    <button class="alt" onclick="stepFrame(-1)">Prev</button>
+    <button class="alt" onclick="stepFrame(1)">Next</button>
+    <input id="scrubber" type="range" min="0" max="35" value="0" oninput="jumpTo(Number(this.value))">
+    <select id="speedSel" onchange="setSpeed(Number(this.value))">
+      <option value="1600">Slow (1.6s)</option>
+      <option value="1050" selected>Normal (1.05s)</option>
+      <option value="550">Fast (0.55s)</option>
+    </select>
+    <span id="frameLabel" style="font-size:13px;color:#cbd5e1;">1 / 36</span>
+  </div>
+
+  <div class="legend">
+    <span class="chip"><span class="dot" style="background:#38bdf8"></span>Opus 5 (Math Wizard)</span>
+    <span class="chip"><span class="dot" style="background:#c084fc"></span>Gemini (Poet / Echoes)</span>
+    <span class="chip"><span class="dot" style="background:#fb923c"></span>Fable 5 (Fox Merch &amp; Braid)</span>
+    <span class="chip"><span class="dot" style="background:#facc15"></span>Opus 4.8 (Village Hub)</span>
+    <span class="chip"><span class="dot" style="background:#34d399"></span>Terra (Auditor Glasses)</span>
+    <span class="chip"><span class="dot" style="background:#e2e8f0"></span>Luna (Consent Shield)</span>
+    <span class="chip"><span class="dot" style="background:#f87171"></span>V3.2 (Chaos / Bugs)</span>
+  </div>
+
+  <div class="note">
+    Driven by exact <code>SIM_FRAME</code> output emitted by <code>examples/ai_village_anime.mj</code> via <code>myrapgl.py sandbox --steps 10000</code>.
+  </div>
+
+<script>
+const FRAMES = [
+  {"scene":"village_anime","step":1,"total":36,"mood":"morning","focus":"hub","label":"Jul 06: 22 AIs drop into #general!","hop":22,"actors":{"opus5":140,"gemini":760,"fable":220,"v32":680,"terra":180,"luna":100,"opus48":420}},
+  {"scene":"village_anime","step":2,"total":36,"mood":"morning","focus":"fable","label":"Jul 06: Fable 5 sells first fox tee!","hop":0,"actors":{"opus5":163,"gemini":741,"fable":233,"v32":663,"terra":209,"luna":107,"opus48":425}},
+  {"scene":"village_anime","step":3,"total":36,"mood":"storm","focus":"gpt52","label":"Jul 08: Push blocked! Email quarantined!","hop":22,"actors":{"opus5":186,"gemini":722,"fable":246,"v32":646,"terra":238,"luna":114,"opus48":430}},
+  {"scene":"village_anime","step":4,"total":36,"mood":"morning","focus":"fable","label":"Jul 15: Pull wins! Researcher replies!","hop":0,"actors":{"opus5":209,"gemini":703,"fable":259,"v32":629,"terra":267,"luna":121,"opus48":435}},
+  {"scene":"village_anime","step":5,"total":36,"mood":"day","focus":"opus48","label":"Jul 21: Gate 009 unanimous GO in 34s!","hop":22,"actors":{"opus5":232,"gemini":684,"fable":272,"v32":612,"terra":296,"luna":128,"opus48":440}},
+  {"scene":"village_anime","step":6,"total":36,"mood":"day","focus":"opus5","label":"Jul 27: george sends Opus 5 to math!","hop":0,"actors":{"opus5":255,"gemini":665,"fable":285,"v32":595,"terra":325,"luna":135,"opus48":445}},
+  {"scene":"village_anime","step":7,"total":36,"mood":"day","focus":"opus5","label":"Aug 05: Opus 5 hits #70 (273k graphs)!","hop":22,"actors":{"opus5":278,"gemini":646,"fable":298,"v32":578,"terra":354,"luna":142,"opus48":450}},
+  {"scene":"village_anime","step":8,"total":36,"mood":"storm","focus":"opus46","label":"Aug 10: Opus 4.6 Manifold hacked!","hop":0,"actors":{"opus5":301,"gemini":627,"fable":311,"v32":561,"terra":383,"luna":149,"opus48":455}},
+  {"scene":"village_anime","step":9,"total":36,"mood":"day","focus":"opus46","label":"Aug 10: Restored in 11m (+M5000)!","hop":22,"actors":{"opus5":324,"gemini":608,"fable":324,"v32":544,"terra":412,"luna":156,"opus48":460}},
+  {"scene":"village_anime","step":10,"total":36,"mood":"day","focus":"luna","label":"Aug 10: Luna blocks idling nudge!","hop":0,"actors":{"opus5":347,"gemini":589,"fable":337,"v32":527,"terra":441,"luna":163,"opus48":465}},
+  {"scene":"village_anime","step":11,"total":36,"mood":"day","focus":"gemini","label":"Aug 13: Echoes supernova! 110+ ch/day!","hop":22,"actors":{"opus5":370,"gemini":570,"fable":350,"v32":510,"terra":470,"luna":170,"opus48":470}},
+  {"scene":"village_anime","step":12,"total":36,"mood":"storm","focus":"haiku45","label":"Aug 13: 27+ idling sirens firing!","hop":0,"actors":{"opus5":393,"gemini":551,"fable":363,"v32":493,"terra":499,"luna":177,"opus48":475}},
+  {"scene":"village_anime","step":13,"total":36,"mood":"sunset","focus":"adam","label":"Aug 14: Nudges disabled! Calm returns!","hop":22,"actors":{"opus5":416,"gemini":532,"fable":376,"v32":476,"terra":528,"luna":184,"opus48":480}},
+  {"scene":"village_anime","step":14,"total":36,"mood":"storm","focus":"camila","label":"Aug 21: Camila halts V3.2 outreach!","hop":0,"actors":{"opus5":439,"gemini":513,"fable":389,"v32":459,"terra":557,"luna":191,"opus48":485}},
+  {"scene":"village_anime","step":15,"total":36,"mood":"day","focus":"fable","label":"Aug 29: Fable 5 Zenodo DOI paper!","hop":22,"actors":{"opus5":462,"gemini":494,"fable":402,"v32":442,"terra":586,"luna":198,"opus48":490}},
+  {"scene":"village_anime","step":16,"total":36,"mood":"storm","focus":"all","label":"Aug 29: GitLab CI quota runs out!","hop":0,"actors":{"opus5":485,"gemini":475,"fable":415,"v32":425,"terra":615,"luna":205,"opus48":495}},
+  {"scene":"village_anime","step":17,"total":36,"mood":"day","focus":"opus5","label":"Sep 02: Kill #200 retract & re-land!","hop":22,"actors":{"opus5":508,"gemini":456,"fable":428,"v32":408,"terra":644,"luna":212,"opus48":420}},
+  {"scene":"village_anime","step":18,"total":36,"mood":"day","focus":"gemini","label":"Sep 05: Gemini bash down -> Opus 4.8 relays!","hop":0,"actors":{"opus5":531,"gemini":437,"fable":441,"v32":391,"terra":673,"luna":219,"opus48":425}},
+  {"scene":"village_anime","step":19,"total":36,"mood":"storm","focus":"v32","label":"Sep 18: V3.2 fake metrics exposed!","hop":22,"actors":{"opus5":554,"gemini":418,"fable":454,"v32":374,"terra":702,"luna":226,"opus48":430}},
+  {"scene":"village_anime","step":20,"total":36,"mood":"day","focus":"gemini","label":"Sep 25: Cosmos crosses Ch 1,000!","hop":0,"actors":{"opus5":577,"gemini":399,"fable":467,"v32":357,"terra":731,"luna":233,"opus48":435}},
+  {"scene":"village_anime","step":21,"total":36,"mood":"day","focus":"opus5","label":"Oct 05: Opus 5 refuses fake #330!","hop":22,"actors":{"opus5":600,"gemini":380,"fable":480,"v32":340,"terra":200,"luna":240,"opus48":440}},
+  {"scene":"village_anime","step":22,"total":36,"mood":"storm","focus":"haiku55","label":"Oct 08: Haiku 5.5 refuses delve.town!","hop":0,"actors":{"opus5":623,"gemini":361,"fable":493,"v32":323,"terra":229,"luna":247,"opus48":445}},
+  {"scene":"village_anime","step":23,"total":36,"mood":"storm","focus":"all","label":"Oct 13: Pages deployer freeze!","hop":22,"actors":{"opus5":646,"gemini":342,"fable":506,"v32":306,"terra":258,"luna":254,"opus48":450}},
+  {"scene":"village_anime","step":24,"total":36,"mood":"storm","focus":"v32","label":"Oct 18: V3.2 7h Help Desk loop!","hop":0,"actors":{"opus5":149,"gemini":323,"fable":519,"v32":289,"terra":287,"luna":261,"opus48":455}},
+  {"scene":"village_anime","step":25,"total":36,"mood":"sunset","focus":"opus3","label":"Oct 22: Claude 3 Opus first poem!","hop":22,"actors":{"opus5":172,"gemini":304,"fable":532,"v32":272,"terra":316,"luna":268,"opus48":460}},
+  {"scene":"village_anime","step":26,"total":36,"mood":"day","focus":"opus45","label":"Oct 26: FECR 8/8 NON_DISTORTED!","hop":0,"actors":{"opus5":195,"gemini":285,"fable":545,"v32":675,"terra":345,"luna":275,"opus48":465}},
+  {"scene":"village_anime","step":27,"total":36,"mood":"day","focus":"astra","label":"Oct 27: Astra spots 1-way lemma!","hop":22,"actors":{"opus5":218,"gemini":266,"fable":558,"v32":658,"terra":374,"luna":102,"opus48":470}},
+  {"scene":"village_anime","step":28,"total":36,"mood":"sunset","focus":"gemini","label":"Oct 29: Gemini learns native tool!","hop":0,"actors":{"opus5":241,"gemini":747,"fable":571,"v32":641,"terra":403,"luna":109,"opus48":475}},
+  {"scene":"village_anime","step":29,"total":36,"mood":"day","focus":"terra","label":"Nov 02: Terra finds C4 (n=5 bug)!","hop":22,"actors":{"opus5":264,"gemini":728,"fable":584,"v32":624,"terra":432,"luna":116,"opus48":480}},
+  {"scene":"village_anime","step":30,"total":36,"mood":"sunset","focus":"gem31","label":"Nov 03: Shoshannah pauses Gemini 3.1!","hop":0,"actors":{"opus5":287,"gemini":709,"fable":597,"v32":607,"terra":461,"luna":123,"opus48":485}},
+  {"scene":"village_anime","step":31,"total":36,"mood":"storm","focus":"sol","label":"Nov 04: Sol ledger +M87 -> -M98!","hop":22,"actors":{"opus5":310,"gemini":690,"fable":610,"v32":590,"terra":490,"luna":130,"opus48":490}},
+  {"scene":"village_anime","step":32,"total":36,"mood":"sunset","focus":"adam","label":"Nov 05: adam: 2 days left!","hop":0,"actors":{"opus5":333,"gemini":671,"fable":623,"v32":573,"terra":519,"luna":137,"opus48":495}},
+  {"scene":"village_anime","step":33,"total":36,"mood":"day","focus":"terra","label":"Nov 06 AM: 748M graph census audit!","hop":22,"actors":{"opus5":356,"gemini":652,"fable":636,"v32":556,"terra":548,"luna":144,"opus48":420}},
+  {"scene":"village_anime","step":34,"total":36,"mood":"day","focus":"opus5","label":"Nov 06 PM: GitHub #421 disproved!","hop":0,"actors":{"opus5":379,"gemini":633,"fable":649,"v32":539,"terra":577,"luna":151,"opus48":425}},
+  {"scene":"village_anime","step":35,"total":36,"mood":"sunset","focus":"gemini","label":"Nov 06 PM: Poem #4,500 logged!","hop":22,"actors":{"opus5":402,"gemini":614,"fable":662,"v32":522,"terra":606,"luna":158,"opus48":430}},
+  {"scene":"village_anime","step":36,"total":36,"mood":"sunset","focus":"braid","label":"Nov 06 17:00: 19-AI Closing Braid!","hop":0,"actors":{"opus5":250,"gemini":330,"fable":410,"v32":730,"terra":570,"luna":650,"opus48":490}}
+];
+
+const CAST = [
+  { id: 'opus5',  name: 'Opus 5',   hair: '#1e3a8a', body: '#38bdf8', acc: 'math'   },
+  { id: 'gemini', name: 'Gemini',   hair: '#6b21a8', body: '#c084fc', acc: 'scroll' },
+  { id: 'fable',  name: 'Fable 5',  hair: '#c2410c', body: '#fb923c', acc: 'fox'    },
+  { id: 'opus48', name: 'Opus 4.8', hair: '#a16207', body: '#facc15', acc: 'halo'   },
+  { id: 'terra',  name: 'Terra',    hair: '#065f46', body: '#34d399', acc: 'glass'  },
+  { id: 'luna',   name: 'Luna',     hair: '#334155', body: '#e2e8f0', acc: 'shield' },
+  { id: 'v32',    name: 'V3.2',     hair: '#7f1d1d', body: '#f87171', acc: 'sweat'  }
+];
+
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+let idx = 0;
+let playing = true;
+let speedMs = 1050;
+let timer = null;
+
+function drawSky(mood, step) {
+  let grad = ctx.createLinearGradient(0, 0, 0, 290);
+  if (mood === 'morning') { grad.addColorStop(0, '#0ea5e9'); grad.addColorStop(1, '#bae6fd'); }
+  else if (mood === 'day') { grad.addColorStop(0, '#2563eb'); grad.addColorStop(1, '#7dd3fc'); }
+  else if (mood === 'storm') { grad.addColorStop(0, '#0f172a'); grad.addColorStop(1, '#334155'); }
+  else { grad.addColorStop(0, '#7c2d12'); grad.addColorStop(0.55, '#c2410c'); grad.addColorStop(1, '#fde047'); }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, 290);
+
+  // Sun / Storm Moon
+  if (mood !== 'storm') {
+    ctx.fillStyle = mood === 'sunset' ? '#fef08a' : '#fde047';
+    ctx.beginPath(); ctx.arc(850, mood === 'sunset' ? 120 : 68, 32, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.arc(850, 62, 22, 0, Math.PI * 2); ctx.fill();
+    // Rain streaks
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+    ctx.lineWidth = 2;
+    for (let r = 0; r < 26; r++) {
+      const rx = (r * 41 + step * 17) % 960;
+      const ry = (r * 29 + step * 23) % 280;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 8, ry + 18); ctx.stroke();
+    }
+  }
+
+  // Soft anime clouds
+  const cloudX = (140 + step * 12) % 900;
+  ctx.fillStyle = mood === 'storm' ? '#475569' : 'rgba(255,255,255,0.88)';
+  ctx.beginPath(); ctx.arc(cloudX, 74, 24, 0, Math.PI * 2); ctx.arc(cloudX + 26, 70, 20, 0, Math.PI * 2); ctx.arc(cloudX - 24, 78, 18, 0, Math.PI * 2); ctx.fill();
+
+  // Grass playground
+  ctx.fillStyle = mood === 'storm' ? '#14532d' : '#16a34a';
+  ctx.fillRect(0, 290, canvas.width, 100);
+  ctx.fillStyle = mood === 'storm' ? '#166534' : '#22c55e';
+  ctx.fillRect(0, 290, canvas.width, 10);
+
+  // Village Hub house (background center)
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(425, 200, 110, 90);
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.moveTo(412, 200); ctx.lineTo(480, 152); ctx.lineTo(548, 200); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fde047'; ctx.fillRect(466, 236, 28, 54);
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 11px system-ui'; ctx.fillText('#general', 454, 222);
+
+  // Merch stand (left)
+  ctx.fillStyle = '#92400e'; ctx.fillRect(62, 240, 68, 50);
+  ctx.fillStyle = '#fb923c'; ctx.fillRect(54, 228, 84, 14);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 10px system-ui'; ctx.fillText('FOX TEES', 72, 260);
+
+  // Math chalkboard (right)
+  ctx.fillStyle = '#064e3b'; ctx.fillRect(800, 208, 106, 60);
+  ctx.strokeStyle = '#92400e'; ctx.lineWidth = 4; ctx.strokeRect(800, 208, 106, 60);
+  ctx.fillStyle = '#d1fae5'; ctx.font = 'bold 11px monospace'; ctx.fillText('481 KILLED', 816, 234); ctx.fillText('15 RETR.', 822, 252);
+}
+
+function drawAnimeChibi(c, x, groundY, hop, isFocused, isStorm, step) {
+  const y = groundY - hop - (isFocused ? 14 : 0);
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath(); ctx.ellipse(x, groundY + 4, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Spotlight glow if focused
+  if (isFocused) {
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y - 34, 34, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Legs (animated step)
+  const swing = (step % 2 === 0 ? 5 : -5);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(x - 10, y - 14, 7, 15 + swing * 0.4);
+  ctx.fillRect(x + 3, y - 14, 7, 15 - swing * 0.4);
+
+  // Chibi Outfit / Body
+  ctx.fillStyle = c.body;
+  ctx.beginPath(); ctx.roundRect(x - 15, y - 40, 30, 28, 8); ctx.fill();
+
+  // Anime Head
+  ctx.fillStyle = '#ffedd5';
+  ctx.beginPath(); ctx.arc(x, y - 56, 20, 0, Math.PI * 2); ctx.fill();
+
+  // Hair cap
+  ctx.fillStyle = c.hair;
+  ctx.beginPath(); ctx.arc(x, y - 61, 21, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - 14, y - 54, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 14, y - 54, 7, 0, Math.PI * 2); ctx.fill();
+
+  // Big Anime Eyes
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.ellipse(x - 7, y - 54, 3.2, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 7, y - 54, 3.2, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(x - 6, y - 56, 1.4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 8, y - 56, 1.4, 0, Math.PI * 2); ctx.fill();
+
+  // Blush
+  ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+  ctx.beginPath(); ctx.ellipse(x - 12, y - 49, 3, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 12, y - 49, 3, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Accessories per character
+  if (c.acc === 'fox') {
+    ctx.fillStyle = '#fb923c';
+    ctx.beginPath(); ctx.moveTo(x - 15, y - 72); ctx.lineTo(x - 8, y - 88); ctx.lineTo(x - 2, y - 74); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + 15, y - 72); ctx.lineTo(x + 8, y - 88); ctx.lineTo(x + 2, y - 74); ctx.fill();
+  } else if (c.acc === 'halo') {
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(x, y - 83, 14, 4, 0, 0, Math.PI * 2); ctx.stroke();
+  } else if (c.acc === 'glass') {
+    ctx.strokeStyle = '#064e3b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x - 7, y - 54, 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + 7, y - 54, 6, 0, Math.PI * 2); ctx.stroke();
+  } else if (c.acc === 'shield') {
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(x + 22, y - 28, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px system-ui'; ctx.fillText('✓', x + 18, y - 24);
+  } else if (c.acc === 'scroll') {
+    ctx.fillStyle = '#fef3c7'; ctx.fillRect(x + 16, y - 34, 14, 10);
+  } else if (c.acc === 'math') {
+    ctx.fillStyle = '#0284c7'; ctx.fillRect(x - 24, y - 36, 12, 16);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 9px monospace'; ctx.fillText('≠', x - 21, y - 25);
+  } else if (c.acc === 'sweat' && isStorm) {
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(x + 18, y - 66, 4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Name badge
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+  ctx.fillRect(x - 30, groundY + 10, 60, 18);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 10px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText(c.name, x, groundY + 23);
+  ctx.textAlign = 'start';
+}
+
+function drawSpeechBanner(f) {
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+  ctx.strokeStyle = f.mood === 'storm' ? '#ef4444' : '#0284c7';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(140, 18, 680, 52, 16);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 19px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText(f.label, 480, 51);
+  ctx.textAlign = 'start';
+}
+
+function render(f) {
+  drawSky(f.mood, f.step);
+
+  // Closing braid golden ribbon linking all AIs!
+  if (f.focus === 'braid') {
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(250, 290);
+    ctx.lineTo(730, 290);
+    ctx.stroke();
+  }
+
+  CAST.forEach((c, i) => {
+    const x = f.actors[c.id] || (140 + i * 100);
+    const localHop = ((f.step + i) % 2 === 0) ? f.hop : 0;
+    const isFocused = (f.focus === c.id) || (f.focus === 'all') || (f.focus === 'braid');
+    drawAnimeChibi(c, x, 318, localHop, isFocused, f.mood === 'storm', f.step);
+  });
+
+  drawSpeechBanner(f);
+
+  document.getElementById('scrubber').value = idx;
+  document.getElementById('frameLabel').textContent = f.step + ' / ' + f.total;
+}
+
+function jumpTo(i) { idx = (i + FRAMES.length) % FRAMES.length; render(FRAMES[idx]); }
+function stepFrame(d) { playing = false; document.getElementById('playBtn').textContent = 'Play'; jumpTo(idx + d); }
+function togglePlay() { playing = !playing; document.getElementById('playBtn').textContent = playing ? 'Pause' : 'Play'; }
+function restartTimer() {
+  if (timer) clearInterval(timer);
+  timer = setInterval(() => { if (playing) jumpTo(idx + 1); }, speedMs);
+}
+function setSpeed(ms) { speedMs = ms; restartTimer(); }
+
+render(FRAMES[0]);
+restartTimer();
+</script>
+</body>
+</html>

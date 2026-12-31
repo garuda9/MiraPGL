@@ -1,0 +1,136 @@
+# ============================================================================
+# MyraPGL Flagship Showcase — Autonomous Mars EDL (Entry, Descent & Landing)
+#                          PID Flight Computer & Telemetry Pipeline
+# ============================================================================
+# Globally recognized control-systems benchmark (PID loop + telemetry) unified
+# with MyraPGL's next-gen primitives:
+#   1. Dimensional physics units (m, s, kg, N, Wh, m/s2) — zero unit bugs
+#   2. Closed-loop PID descent controller (robotics / aerospace standard)
+#   3. First-class uncertainty bounds (+-) on altimeter readings
+#   4. Triple Modular Redundancy (TMR) with live cosmic-ray bit-flip healing
+#   5. Formal inline contracts (require / ensure)
+#   6. Energy & compute step budgets (budget energy=..., steps=...:)
+#   7. Earth-Mars DTN store-and-forward priority queue (14 min light lag)
+#   8. Built-in JSON telemetry serialization + SHA-256 integrity signing
+# ============================================================================
+
+mission "ARES-7 Autonomous Mars EDL — Powered Descent":
+
+    # ---- Vehicle & Environment Constants ----
+    const MARS_G = 3.72 m/s2
+    const LANDER_MASS = 899 kg
+    const TARGET_ALT = 0 m
+    const MAX_THRUST = 6500 N
+    const HOVER_THRUST = LANDER_MASS * MARS_G
+
+    # ---- Radiation-Hardened Flight State (TMR) ----
+    let battery = tmr(650 Wh, "edl_battery")
+    let phase = "POWERED_DESCENT"
+
+    # ---- PID Controller State ----
+    let kp = 42.0
+    let ki = 1.5
+    let kd = 18.0
+    let integral = 0.0
+    let prev_error = 0.0
+
+    # ---- Initial Descent State ----
+    let altitude = 120.0
+    let velocity = -18.0
+    let dt = 1.0
+    let step = 0
+
+    # ---- Configure Deep-Space Link (Earth <-> Mars 14-min lag) ----
+    link_delay("earth_dsn", 14 min)
+    send "EDL_IGNITION_CONFIRMED" -> "earth_dsn" priority=8, ttl=1 sol
+
+    print("Hover thrust required:", HOVER_THRUST)
+    print("Initial battery (TMR):", read(battery))
+    print("-------------------------------------------------------------")
+
+    fn compute_pid(err, prev_err, integ, dt_s):
+        require dt_s > 0.0, "Time step must be positive"
+        let deriv = (err - prev_err) / dt_s
+        let raw_cmd = kp * err + ki * integ + kd * deriv
+        let thrust_cmd = clamp(raw_cmd, 0.0, 6500.0)
+        ensure thrust_cmd >= 0.0, "Thrust command cannot be negative"
+        ensure thrust_cmd <= 6500.0, "Thrust command exceeds engine limit"
+        return thrust_cmd
+
+    # ---- Safety-Budgeted Real-Time Control Loop ----
+    budget energy=200 Wh, steps=5000:
+        while step < 12:
+            step = step + 1
+
+            # Inject a real cosmic-ray bit flip mid-descent (step 5)!
+            if step == 5:
+                inject_fault(battery, 1, -9999 Wh)
+                print(">> [ALERT] Cosmic ray SEU flipped TMR replica #1 at step 5!")
+
+            # Read battery through TMR majority vote (auto-heals silently!)
+            let safe_bat = read(battery)
+
+            # Sensor reading with real altimeter uncertainty (+- 0.8 m)
+            let alt_sensor = altitude +- 0.8
+
+            # Target gentle descent profile proportional to altitude (soft-landing curve)
+            let desired_vel = clamp(-0.22 * alt_sensor.value - 0.5, -18.0, -0.5)
+            let err = desired_vel - velocity
+            integral = clamp(integral + err * dt, -30.0, 30.0)
+            let thrust = compute_pid(err, prev_error, integral, dt)
+            # Add gravity compensation (hover thrust = 3344 N on Mars)
+            thrust = clamp(3344.0 + thrust * 0.45, 0.0, 6500.0)
+            prev_error = err
+
+            # Vertical kinematics (Mars gravity vs net engine thrust)
+            let accel = (thrust / 899.0) - 3.72
+            velocity = clamp(velocity + accel * dt, -25.0, 2.0)
+            altitude = altitude + velocity * dt
+            if altitude < 0.0:
+                altitude = 0.0
+                if velocity < -1.0:
+                    velocity = -0.8
+
+            # Spend propulsion/avionics energy inside the hard budget
+            spend(8 Wh)
+            let new_bat = safe_bat - 8 Wh
+            battery.write(new_bat)
+
+            # Print every 3rd step + the fault step
+            if step == 1 or step == 5 or step == 9 or step == 12:
+                print(
+                    "step=", step,
+                    "| alt=", round(altitude, 2), "m +-", alt_sensor.tol,
+                    "| vel=", round(velocity, 2), "m/s",
+                    "| thrust=", round(thrust, 1), "N",
+                    "| bat=", read(battery)
+                )
+
+    phase = "TOUCHDOWN_CHECK"
+    let touchdown_ok = altitude <= 5.0 and abs(velocity) <= 3.0
+    print("-------------------------------------------------------------")
+    print("Phase:", phase, "| Final alt:", round(altitude, 2), "m | TMR healed:", battery.healed)
+
+    # ---- Signed JSON Telemetry Packet -> Earth DSN Queue ----
+    let telemetry = {
+        "mission": "ARES-7",
+        "phase": phase,
+        "final_alt_m": round(altitude, 2),
+        "final_vel_mps": round(velocity, 2),
+        "tmr_healed": battery.healed,
+        "touchdown_ok": touchdown_ok
+    }
+    let payload = json_encode(telemetry)
+    let sig = sha256_hash(payload)
+
+    send payload -> "earth_dsn" priority=10, ttl=1 sol
+    send "LOW_PRIO_HEALTH_HEARTBEAT" -> "earth_dsn" priority=2, ttl=1 sol
+
+    print("Telemetry SHA-256:", sig)
+    print("Pending Earth-bound bundles:", pending_bundles("earth_dsn"))
+
+    # Fast-forward 14-minute light-time delay to verify priority delivery
+    advance_clock(14 min)
+    print("Earth DSN received (1st, priority=10):", receive "earth_dsn")
+    print("Earth DSN received (2nd, priority=8): ", receive "earth_dsn")
+    print("Earth DSN received (3rd, priority=2): ", receive "earth_dsn")

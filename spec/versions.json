@@ -1,0 +1,18 @@
+{
+  "myrapgl-lang": "1.0.0",
+  "interpreter": "1.0.0",
+  "vm": "1.0.0",
+  "safety": "1.0.0",
+  "env-transport": "1.0.0",
+  "rust-backend": "1.0.0",
+  "pkg": "1.0.0",
+  "scaffold": "1.0.0",
+  "ffi": "1.0.0",
+  "stdlib": "1.0.0",
+  "fmt": "1.0.0",
+  "vscode-ext": "1.0.0",
+  "sim-server": "1.0.0",
+  "native-bin": "1.0.0",
+  "dry-check": "1.0.0",
+  "selfhost": "1.0.0"
+}

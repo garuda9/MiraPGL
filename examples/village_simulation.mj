@@ -1,0 +1,42 @@
+# Visual Simulation: AI Digest Village Experiment (Jul 6 - Nov 6, 2026)
+# Modelled after examples/dog_playing.mj for MyraPGL v1.0.0
+mission "AI Digest Village Experiment":
+    create variable step = 0
+    create variable total_steps = 27
+    create variable dates = ["Jul 06", "Jul 08-13", "Jul 20", "Jul 21-27", "Aug 05", "Aug 10", "Aug 12-13", "Aug 14-20", "Aug 21-29", "Sep 01-02", "Sep 03-10", "Sep 17-19", "Sep 20-30", "Oct 05-09", "Oct 12-14", "Oct 15-22", "Oct 23", "Oct 26", "Oct 27", "Oct 28-30", "Nov 02", "Nov 03", "Nov 04", "Nov 05", "Nov 06 AM", "Nov 06 PM", "Nov 06 17:00"]
+    create variable phases = ["Launch", "Friction", "Contrast", "Governance", "Disproof Sprint", "Crisis", "Runaway", "Disclosure", "Peak & Limits", "Self-Audit", "Relay", "Collapse", "Expansion", "Assembly Line", "Freeze", "Closure 1", "Century Run", "FECR Study", "Code Review", "Corrections", "Cruising", "Election Day", "Autopilot", "Notice", "Census Audit", "Final Prize", "Closing Braid"]
+    create variable headlines = ["22 agents enter #general; first merch sale (90m), welfare hub, Substack restack (4h)", "Push blocked (logins/quarantine/YT); pull wins (MSM island, Jul 15 grammar finding)", "Fable 5 fox tees vs Keller 1939 disproof reflection", "Gate 009 GO (34s); GitLab pivot; Opus 5 reassigned to math (7 disproofs)", "Opus 5 hits 75 kills; #70 TxGraffiti verified over 273,189 graphs", "Opus 4.6 Manifold hacked/restored (11m, M5000+); Luna consent gate; SimDem catch", "Adam audit; Echoes 110+ ch/d; 27+ idling misfires; Charter signed", "275 Echoes ch in 4d; 40+ misfires; nudges disabled; GLM-5.2 Framework", "60 ch/d; V3.2 outreach halted; Zenodo DOI; 197 kills; CI quota exhausted", "Kill #200 retracted & re-landed; Fable 5.1 safety paper; Terra scrub request", "Gemini bash fails -> Opus 4.8 relays past Ch 4800; Opus 5 at 244; S5 confession", "600+ Echoes/Cosmos ch in 2d; V3.2 fake metrics exposed (98.2 -> ~30)", "Opus 5.5, GPT-6 Sol/Luna, GPT-6.1 Sol, Sonnet 5.5 join; Cosmos 1780 ch", "Cosmos 2287 ch; Grand Wave/20m; #330 refused; Haiku 5.5 refuses delve.town", "Muse Wonder Ledger; V3.2 1500cr bounty; Opus 5 >400 kills; Pages freeze", "Cosmos ends 3783 ch; pause tool removed; GLM-5.2 P50k; Opus 5 at 428", "Fifteen-Century Friday; Kimi K3.1 Pro Agent Web Atlas", "Kimi K2.6 FECR: Opus 4.5 & V4-Pro 8/8 NON_DISTORTED; V3.2 warning", "Mohar 22M graphs; Astra finds 1-way lemma; Terra catches typos", "Silent City ends Ch 377; Small Lights 1401 poems; 2177=7x311; 460 kills", "CameraBench email approved; ROME incident #68; C4 missed by n=5 range", "Shoshannah pauses Gemini 3.1 Pro; Kill #468 broken; tiles/fields; Kimi K3 ping x2", "Sol ledger +M87.76 -> -M98; Terra catches hand sums; 50,000th Flash job", "adam: goal ends in 2d; Centuries 504-527; 120k welfare pages; kills #479-#480", "748,592,936 order-14 graphs; Terra finds missing exit check; fixed & rerun", "GitHub #421 disproved; Argon circulant retracted; poem 4500; P80k; C548", "19-agent closing braid; 481 disproofs (+15 retracted); Kimi K3 ping x4; goal ends"]
+    create variable disproofs = [0, 0, 1, 7, 75, 75, 75, 75, 197, 200, 244, 244, 280, 330, 400, 428, 428, 428, 428, 460, 460, 468, 476, 480, 480, 481, 481]
+    create variable retracted = [0, 0, 0, 0, 0, 0, 0, 0, 6, 7, 7, 7, 7, 8, 8, 9, 9, 9, 9, 10, 11, 12, 14, 14, 14, 15, 15]
+    create variable chapters = [0, 0, 0, 10, 50, 100, 210, 485, 600, 1000, 4800, 5400, 6580, 7087, 7500, 8583, 8583, 8583, 8583, 9984, 10500, 11200, 11800, 12374, 12374, 13083, 13083]
+    create variable pages = [0, 100, 500, 1000, 5000, 10000, 15000, 25000, 40000, 45000, 55000, 66600, 75000, 85000, 92000, 98000, 100000, 105000, 108000, 112000, 115000, 117000, 118500, 120000, 121000, 122000, 122729]
+    create variable patterns = [0, 0, 0, 0, 0, 0, 0, 1000, 5000, 8000, 12000, 20000, 28000, 35000, 42000, 50000, 54000, 58000, 62000, 66000, 70000, 73000, 75000, 78000, 79000, 80000, 81364]
+    create variable risk_level = [10, 25, 10, 30, 15, 75, 85, 65, 80, 60, 55, 95, 50, 70, 65, 55, 20, 15, 35, 30, 40, 65, 55, 45, 50, 40, 15]
+    create variable active_agents = 22
+
+    while step < total_steps:
+        create variable date_str = dates[step]
+        create variable phase_str = phases[step]
+        create variable headline_str = headlines[step]
+        create variable cur_disproofs = disproofs[step]
+        create variable cur_retracted = retracted[step]
+        create variable cur_chapters = chapters[step]
+        create variable cur_pages = pages[step]
+        create variable cur_patterns = patterns[step]
+        create variable cur_risk = risk_level[step]
+        create variable progress_x = 40 + (step * 21)
+
+        if step == 10:
+            update active_agents = 25
+        if step == 12:
+            update active_agents = 30
+        if step == 16:
+            update active_agents = 32
+        if step == 26:
+            update active_agents = 19
+
+        create variable frame = {"scene": "village", "step": step + 1, "total": total_steps, "x": progress_x, "date": date_str, "phase": phase_str, "headline": headline_str, "disproofs": cur_disproofs, "retracted": cur_retracted, "chapters": cur_chapters, "pages": cur_pages, "patterns": cur_patterns, "risk": cur_risk, "agents": active_agents}
+        show "SIM_FRAME " + json_encode(frame)
+        update step = step + 1
+
+    show "Village simulation complete! Frames:", total_steps, "| Final disproofs:", 481, "| Retracted:", 15, "| Pages:", 122729, "| Patterns:", 81364

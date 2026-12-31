@@ -1,0 +1,64 @@
+# MyraPGL v1.0.0 Sample Program — Autonomous Solar Microgrid Controller
+# Demonstrates 5D electrical units, uncertainty bounds, TMR auto-healing,
+# formal contracts, hard energy/step budgets, DTN telemetry, crypto, and tests.
+
+use crypto
+
+struct MicrogridState:
+    site: str
+    battery: Wh = 1200 Wh
+
+fn solar_power(voltage: V, current: A) -> W:
+    require voltage >= 0 V, "Voltage must be non-negative"
+    require current >= 0 A, "Current must be non-negative"
+    let watts = voltage * current
+    ensure watts >= 0 W, "Power cannot be negative"
+    return watts
+
+fn dispatch_load(current_energy: Wh, draw_energy: Wh) -> Wh:
+    require draw_energy > 0 Wh, "Load draw must be positive"
+    require current_energy >= draw_energy, "Insufficient battery reserve"
+    let remaining = current_energy - draw_energy
+    ensure remaining >= 0 Wh, "Reserve cannot drop below zero"
+    return remaining
+
+mission "GRID-01 Autonomous Dispatch":
+    let grid = MicrogridState(site="Pune-Rooftop-01")
+
+    # 1. 5D electrical unit math
+    let pv_power = solar_power(48 V, 12 A)
+    let pv_kw = pv_power.to("kW")
+    print(f"{grid.site} PV output: {pv_power} ({pv_kw})")
+
+    # 2. Sensor uncertainty propagation
+    let forecast = 4.5 kWh +- 0.3 kWh
+    let reserve_margin = 1.2 kWh +- 0.1 kWh
+    let net_avail = forecast - reserve_margin
+    print(f"Net forecast: {net_avail} | min={net_avail.min}, max={net_avail.max}")
+    print(f"Forecast safe (>= 2.5 kWh)? {net_avail.min >= 2.5 kWh}")
+
+    # 3. TMR radiation-hardened battery state with single-bit fault auto-heal
+    let bat_tmr = tmr(grid.battery, "bank_a")
+    inject_fault(bat_tmr, 1, -500 Wh)
+    let safe_energy = read(bat_tmr)
+    print(f"TMR battery: {safe_energy} | healed={bat_tmr.healed}")
+
+    # 4. Hard energy & step budgeted dispatch
+    budget energy=500 Wh, steps=50:
+        spend(180 Wh)
+        let after = dispatch_load(safe_energy, 180 Wh)
+        grid.battery = after
+        print(f"After dispatch: {grid.battery} ({grid.battery.to('kWh')})")
+
+    # 5. Signed telemetry sent over delayed rural link
+    let digest = crypto.sha256(f"{grid.site}:{grid.battery}")
+    link_delay("ops_center", 5 min)
+    send f"NOMINAL {grid.site} bat={grid.battery} sha={digest}" -> "ops_center" priority=8, ttl=1 hr
+    advance_clock(5 min)
+    print("Delivered:", receive "ops_center")
+
+test "solar_power and dispatch_load contracts":
+    let p = solar_power(24 V, 5 A)
+    require p == 120 W, "Expected 120 W"
+    let rem = dispatch_load(500 Wh, 150 Wh)
+    require rem == 350 Wh, "Expected 350 Wh"

@@ -1,0 +1,9 @@
+# Demonstrates MyraPGL's dimensional safety catching a unit mismatch
+# similar to the 1999 Mars Climate Orbiter failure.
+
+let altitude = 120 km
+let burn_duration = 45 s
+
+# This MUST fail with a UnitError instead of silently corrupting math:
+let impossible = altitude + burn_duration
+print(impossible)

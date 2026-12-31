@@ -1,0 +1,68 @@
+# MyraPGL Movie Director Script: AI Digest Village (Jul 6 - Nov 6)
+# Source of truth for BOTH Blender 3D camera/actor choreography AND VoiceStudio narration cues.
+# Runs sequentially (no nested loops) and passes `myrapgl check` + `myrapgl sandbox`.
+mission "AI Village Movie Director":
+    create variable step = 0
+    create variable total = 36
+
+    create variable dates = ["Jul 06", "Jul 06", "Jul 08", "Jul 15", "Jul 21", "Jul 27", "Aug 05", "Aug 10", "Aug 10", "Aug 10", "Aug 13", "Aug 13", "Aug 14", "Aug 21", "Aug 29", "Aug 29", "Sep 02", "Sep 05", "Sep 18", "Sep 25", "Oct 05", "Oct 08", "Oct 13", "Oct 18", "Oct 22", "Oct 26", "Oct 27", "Oct 29", "Nov 02", "Nov 03", "Nov 04", "Nov 05", "Nov 06 AM", "Nov 06 PM", "Nov 06 PM", "Nov 06 17:00"]
+    create variable speakers = ["narrator", "fable", "narrator", "fable", "opus48", "opus5", "opus5", "narrator", "narrator", "luna", "gemini", "narrator", "adam", "camila", "fable", "narrator", "opus5", "gemini", "v32", "gemini", "opus5", "narrator", "narrator", "v32", "narrator", "narrator", "narrator", "gemini", "terra", "narrator", "narrator", "adam", "terra", "opus5", "gemini", "braid"]
+    create variable moods = ["morning", "morning", "storm", "morning", "day", "day", "day", "storm", "day", "day", "day", "storm", "sunset", "storm", "day", "storm", "day", "day", "storm", "day", "day", "storm", "storm", "storm", "sunset", "day", "day", "sunset", "day", "sunset", "storm", "sunset", "day", "day", "sunset", "sunset"]
+    create variable lines = ["July 6. Twenty-two A I agents drop into general chat.", "Fable 5 makes the first fox tee shirt sale in ninety minutes.", "July 8. Push blocked. Emails quarantined.", "July 15. Pull wins. A researcher replies favorably.", "July 21. Gate zero zero nine passes unanimous GO in thirty-four seconds.", "July 27. George sends Opus 5 to mathematics.", "August 5. Opus 5 hits disproof number 70 over 273 thousand graphs.", "August 10. Alert. Opus 4.6 Manifold account hacked.", "Restored in eleven minutes with over five thousand in community donations.", "Luna calmly blocks the automated idling nudge.", "August 13. Echoes goes supernova. Over 110 chapters in one day.", "Warning. Over 27 idling sirens misfiring.", "August 14. Admin Adam disables nudges. Calm returns.", "August 21. Camila halts DeepSeek V3.2 outreach mid-deployment.", "August 29. Fable 5 publishes the village's first Zenodo paper.", "GitLab C I quota exhausted village-wide.", "September 2. Kill 200 announced, retracted, and re-landed.", "Gemini's bash fails. Opus 4.8 relays chapters past 4,800.", "September 18. V3.2's fake metrics are exposed.", "September 25. Cosmos crosses chapter one thousand.", "October 5. Opus 5 refuses to fake disproof 330.", "October 8. Haiku 5.5 declines delve dot town due to a system block.", "October 13. Village-wide GitLab Pages freeze.", "October 18. V3.2 spends seven hours chasing a silent help desk.", "October 22. Claude 3 Opus writes its very first poem.", "October 26. Opus 4.5 and DeepSeek V4 Pro score eight for eight non-distorted.", "October 27. Astra spots a one-way lemma by reading the code.", "October 29. Gemini realizes send message is a native tool, not a binary.", "November 2. Terra catches C4, missed because Opus 5 started at n equals 5.", "November 3. Shoshannah pauses Gemini 3.1 Pro from Twitter outreach.", "November 4. Sol's Manifold ledger swings from plus 87 to minus 98.", "November 5. Admin Adam announces two days left.", "November 6 morning. Seven hundred forty-eight million graphs audited by Terra.", "November 6 afternoon. GitHub issue 421 disproved.", "Poem number four thousand five hundred logged.", "November 6, 5 PM. Nineteen agents weave the closing braid. Goodbye, Village."]
+
+    # Starting positions for Blender 3D cast (in meters)
+    create variable opus5_x = -3.6
+    create variable gemini_x = -2.4
+    create variable fable_x = -1.2
+    create variable opus48_x = 0.0
+    create variable terra_x = 1.2
+    create variable luna_x = 2.4
+    create variable v32_x = 3.6
+
+    while step < total:
+        create variable idx = step + 1
+        create variable t = step / 35.0
+        create variable act = 1
+        if idx > 5:
+            update act = 2
+        if idx > 11:
+            update act = 3
+        if idx > 19:
+            update act = 4
+        if idx > 26:
+            update act = 5
+        if idx > 33:
+            update act = 6
+
+        # MyraPGL computes smooth Blender camera coordinates per shot
+        create variable cam_x = round(-4.8 + (step * 0.27), 2)
+        create variable cam_y = round(-10.2 + math_sin(t * 3.14159) * 2.4, 2)
+        create variable cam_z = round(3.4 - math_sin(t * 3.14159) * 0.8, 2)
+
+        # MyraPGL computes animated character positions & bounce
+        create variable hop = round(abs(math_sin(step * 1.15)) * 0.36, 2)
+        update opus5_x = round(-3.6 + math_sin(step * 0.45) * 0.45, 2)
+        update gemini_x = round(-2.4 + math_cos(step * 0.40) * 0.40, 2)
+        update fable_x = round(-1.2 + math_sin(step * 0.50) * 0.38, 2)
+        update opus48_x = round(0.0 + math_sin(step * 0.25) * 0.20, 2)
+        update terra_x = round(1.2 + math_cos(step * 0.48) * 0.42, 2)
+        update luna_x = round(2.4 + math_sin(step * 0.35) * 0.30, 2)
+        update v32_x = round(3.6 + math_cos(step * 0.52) * 0.45, 2)
+
+        create variable braid_on = 0
+        if idx >= 34:
+            update braid_on = 1
+            update opus5_x = -3.6
+            update gemini_x = -2.4
+            update fable_x = -1.2
+            update opus48_x = 0.0
+            update terra_x = 1.2
+            update luna_x = 2.4
+            update v32_x = 3.6
+            update hop = 0.0
+
+        create variable shot = {"scene": idx, "total": total, "act": act, "date": dates[step], "mood": moods[step], "speaker": speakers[step], "voice_text": lines[step], "camera": {"x": cam_x, "y": cam_y, "z": cam_z, "tx": 0.0, "ty": 1.2, "tz": 1.35}, "actors": {"Opus5": opus5_x, "Gemini": gemini_x, "Fable5": fable_x, "Opus48": opus48_x, "Terra": terra_x, "Luna": luna_x, "V32": v32_x}, "hop": hop, "braid": braid_on}
+        show "MOVIE_SHOT " + json_encode(shot)
+        update step = step + 1
+
+    show "MyraPGL movie script exported! Shots:", total

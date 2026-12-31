@@ -1,0 +1,40 @@
+# MyraPGL Calculator App v1.0
+# Paste into the MyraPGL Compiler Playground and click "Run Sandbox" or "Check Safety"!
+
+fn calc(op, a, b):
+    if op == "+":
+        return a + b
+    elif op == "-":
+        return a - b
+    elif op == "*":
+        return a * b
+    elif op == "/":
+        require b != 0, "Cannot divide by zero"
+        return a / b
+    elif op == "%":
+        require b != 0, "Cannot modulo by zero"
+        return a % b
+    else:
+        fail "Unknown operator"
+
+mission "MyraPGL Safe Calculator":
+    # 1. Standard arithmetic
+    print("12 + 30 =", calc("+", 12, 30))
+    print("100 - 37 =", calc("-", 100, 37))
+    print("9 * 8 =", calc("*", 9, 8))
+    print("84 / 4 =", calc("/", 84, 4))
+    print("17 % 5 =", calc("%", 17, 5))
+
+    # 2. Physics-unit calculator (built into MyraPGL!)
+    let distance = 150 km
+    let time = 2.5 hr
+    let speed = calc("/", distance, time)
+    print("Speed (150 km / 2.5 hr) =", speed.to("kmh"))
+
+    let mars_weight = calc("*", 899 kg, 3.72 m/s2)
+    print("Mars weight (899 kg * 3.72 m/s2) =", mars_weight)
+
+    # 3. Radiation-hardened calculator memory (survives cosmic-ray bit flip)
+    let memory = tmr(calc("+", 250 Wh, 170 Wh), "calc_mem")
+    inject_fault(memory, 1, -9999 Wh)
+    print("Memory after cosmic ray flip:", read(memory), "| healed:", memory.healed)

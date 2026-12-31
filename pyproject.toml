@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "myrapgl"
+version = "1.0.0"
+description = "MyraPGL — Safety-Critical Domain Engineering Language, Verifier, VM, AOT Rust Compiler, and IDE Workbench"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Girish Babu Boddu" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["aerospace", "dsl", "units", "static-analysis", "dtn", "tmr", "rust", "lsp"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Compilers",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.scripts]
+myrapgl = "myrapgl.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["myrapgl*", "server*"]
+
+[tool.setuptools.data-files]
+"share/myrapgl/spec" = [
+    "spec/units.json",
+    "spec/versions.json",
+    "spec/registry.json",
+    "spec/ai_spec.json",
+    "spec/id_ledger.jsonl",
+]
+"share/myrapgl/examples" = [
+    "examples/ai_village_anime.mj",
+    "examples/ai_village_movie.mj",
+    "examples/calculator.mj",
+    "examples/dog_playing.mj",
+    "examples/mars_descent_visual.mj",
+    "examples/mars_edl_flight_computer.mj",
+    "examples/mars_rover.mj",
+    "examples/solar_microgrid.mj",
+    "examples/unit_mismatch.mj",
+    "examples/village_simulation.mj",
+]

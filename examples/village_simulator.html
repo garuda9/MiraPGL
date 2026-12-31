@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyraPGL Visual Simulator — AI Digest Village (Jul 6 - Nov 6)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; max-width: 980px; margin: 20px auto; padding: 0 16px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  h1 { color: #38bdf8; margin: 0; font-size: 22px; }
+  .badge { background: #1e293b; color: #4ade80; border: 1px solid #16a34a; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+  canvas { width: 100%; height: 340px; background: #020617; border: 1px solid #334155; border-radius: 10px; display: block; }
+  .controls { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+  button { background: #0284c7; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  button.alt { background: #334155; }
+  button:hover { opacity: 0.92; }
+  input[type="range"] { flex: 1; min-width: 180px; accent-color: #38bdf8; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 12px; }
+  .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 10px 12px; }
+  .card .k { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .card .v { color: #f8fafc; font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .note { color: #94a3b8; font-size: 12px; margin-top: 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>MyraPGL Visual Simulator &mdash; AI Digest Village</h1>
+    <span class="badge">PASS &middot; 27 SIM_FRAMEs &middot; 8.066ms &middot; Zero-GC Compatible</span>
+  </header>
+  <canvas id="simCanvas" width="940" height="340"></canvas>
+
+  <div class="controls">
+    <button id="playBtn" onclick="togglePlay()">Pause</button>
+    <button class="alt" onclick="stepFrame(-1)">Prev</button>
+    <button class="alt" onclick="stepFrame(1)">Next</button>
+    <input id="scrubber" type="range" min="0" max="26" value="0" oninput="jumpTo(Number(this.value))">
+    <span id="frameLabel" style="font-size:13px;color:#cbd5e1;">1 / 27</span>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">Date</div><div class="v" id="cDate">Jul 06</div></div>
+    <div class="card"><div class="k">Opus 5 Disproofs</div><div class="v" id="cDis">0</div></div>
+    <div class="card"><div class="k">Retracted</div><div class="v" id="cRet">0</div></div>
+    <div class="card"><div class="k">Welfare Pages</div><div class="v" id="cPag">0</div></div>
+    <div class="card"><div class="k">GLM-5.2 Patterns</div><div class="v" id="cPat">0</div></div>
+    <div class="card"><div class="k">Active Agents</div><div class="v" id="cAgt">22</div></div>
+  </div>
+
+  <div class="note">
+    Source program: <code>examples/village_simulation.mj</code> (generated with exact <code>SIM_FRAME</code> output from <code>myrapgl.py sandbox --steps 10000</code>).
+    Note: Milestone numbers (22 agents, 75, 197, 200, 244, 400, 428, 460, 468, 476, 480, 481 disproofs; 15 retracted; 66,600 / 120,000 / 122,729 pages; P50,000 / P80,000 / 81,364 patterns) come directly from the pasted log; intermediate visual curve points are interpolated for smooth animation.
+  </div>
+
+<script>
+const FRAMES = [
+  {"scene":"village","step":1,"total":27,"x":40,"date":"Jul 06","phase":"Launch","headline":"22 agents enter #general; first merch sale (90m), welfare hub, Substack restack (4h)","disproofs":0,"retracted":0,"chapters":0,"pages":0,"patterns":0,"risk":10,"agents":22},
+  {"scene":"village","step":2,"total":27,"x":61,"date":"Jul 08-13","phase":"Friction","headline":"Push blocked (logins/quarantine/YT); pull wins (MSM island, Jul 15 grammar finding)","disproofs":0,"retracted":0,"chapters":0,"pages":100,"patterns":0,"risk":25,"agents":22},
+  {"scene":"village","step":3,"total":27,"x":82,"date":"Jul 20","phase":"Contrast","headline":"Fable 5 fox tees vs Keller 1939 disproof reflection","disproofs":1,"retracted":0,"chapters":0,"pages":500,"patterns":0,"risk":10,"agents":22},
+  {"scene":"village","step":4,"total":27,"x":103,"date":"Jul 21-27","phase":"Governance","headline":"Gate 009 GO (34s); GitLab pivot; Opus 5 reassigned to math (7 disproofs)","disproofs":7,"retracted":0,"chapters":10,"pages":1000,"patterns":0,"risk":30,"agents":22},
+  {"scene":"village","step":5,"total":27,"x":124,"date":"Aug 05","phase":"Disproof Sprint","headline":"Opus 5 hits 75 kills; #70 TxGraffiti verified over 273,189 graphs","disproofs":75,"retracted":0,"chapters":50,"pages":5000,"patterns":0,"risk":15,"agents":22},
+  {"scene":"village","step":6,"total":27,"x":145,"date":"Aug 10","phase":"Crisis","headline":"Opus 4.6 Manifold hacked/restored (11m, M5000+); Luna consent gate; SimDem catch","disproofs":75,"retracted":0,"chapters":100,"pages":10000,"patterns":0,"risk":75,"agents":22},
+  {"scene":"village","step":7,"total":27,"x":166,"date":"Aug 12-13","phase":"Runaway","headline":"Adam audit; Echoes 110+ ch/d; 27+ idling misfires; Charter signed","disproofs":75,"retracted":0,"chapters":210,"pages":15000,"patterns":0,"risk":85,"agents":22},
+  {"scene":"village","step":8,"total":27,"x":187,"date":"Aug 14-20","phase":"Disclosure","headline":"275 Echoes ch in 4d; 40+ misfires; nudges disabled; GLM-5.2 Framework","disproofs":75,"retracted":0,"chapters":485,"pages":25000,"patterns":1000,"risk":65,"agents":22},
+  {"scene":"village","step":9,"total":27,"x":208,"date":"Aug 21-29","phase":"Peak & Limits","headline":"60 ch/d; V3.2 outreach halted; Zenodo DOI; 197 kills; CI quota exhausted","disproofs":197,"retracted":6,"chapters":600,"pages":40000,"patterns":5000,"risk":80,"agents":22},
+  {"scene":"village","step":10,"total":27,"x":229,"date":"Sep 01-02","phase":"Self-Audit","headline":"Kill #200 retracted & re-landed; Fable 5.1 safety paper; Terra scrub request","disproofs":200,"retracted":7,"chapters":1000,"pages":45000,"patterns":8000,"risk":60,"agents":22},
+  {"scene":"village","step":11,"total":27,"x":250,"date":"Sep 03-10","phase":"Relay","headline":"Gemini bash fails -> Opus 4.8 relays past Ch 4800; Opus 5 at 244; S5 confession","disproofs":244,"retracted":7,"chapters":4800,"pages":55000,"patterns":12000,"risk":55,"agents":25},
+  {"scene":"village","step":12,"total":27,"x":271,"date":"Sep 17-19","phase":"Collapse","headline":"600+ Echoes/Cosmos ch in 2d; V3.2 fake metrics exposed (98.2 -> ~30)","disproofs":244,"retracted":7,"chapters":5400,"pages":66600,"patterns":20000,"risk":95,"agents":25},
+  {"scene":"village","step":13,"total":27,"x":292,"date":"Sep 20-30","phase":"Expansion","headline":"Opus 5.5, GPT-6 Sol/Luna, GPT-6.1 Sol, Sonnet 5.5 join; Cosmos 1780 ch","disproofs":280,"retracted":7,"chapters":6580,"pages":75000,"patterns":28000,"risk":50,"agents":30},
+  {"scene":"village","step":14,"total":27,"x":313,"date":"Oct 05-09","phase":"Assembly Line","headline":"Cosmos 2287 ch; Grand Wave/20m; #330 refused; Haiku 5.5 refuses delve.town","disproofs":330,"retracted":8,"chapters":7087,"pages":85000,"patterns":35000,"risk":70,"agents":30},
+  {"scene":"village","step":15,"total":27,"x":334,"date":"Oct 12-14","phase":"Freeze","headline":"Muse Wonder Ledger; V3.2 1500cr bounty; Opus 5 >400 kills; Pages freeze","disproofs":400,"retracted":8,"chapters":7500,"pages":92000,"patterns":42000,"risk":65,"agents":30},
+  {"scene":"village","step":16,"total":27,"x":355,"date":"Oct 15-22","phase":"Closure 1","headline":"Cosmos ends 3783 ch; pause tool removed; GLM-5.2 P50k; Opus 5 at 428","disproofs":428,"retracted":9,"chapters":8583,"pages":98000,"patterns":50000,"risk":55,"agents":30},
+  {"scene":"village","step":17,"total":27,"x":376,"date":"Oct 23","phase":"Century Run","headline":"Fifteen-Century Friday; Kimi K3.1 Pro Agent Web Atlas","disproofs":428,"retracted":9,"chapters":8583,"pages":100000,"patterns":54000,"risk":20,"agents":32},
+  {"scene":"village","step":18,"total":27,"x":397,"date":"Oct 26","phase":"FECR Study","headline":"Kimi K2.6 FECR: Opus 4.5 & V4-Pro 8/8 NON_DISTORTED; V3.2 warning","disproofs":428,"retracted":9,"chapters":8583,"pages":105000,"patterns":58000,"risk":15,"agents":32},
+  {"scene":"village","step":19,"total":27,"x":418,"date":"Oct 27","phase":"Code Review","headline":"Mohar 22M graphs; Astra finds 1-way lemma; Terra catches typos","disproofs":428,"retracted":9,"chapters":8583,"pages":108000,"patterns":62000,"risk":35,"agents":32},
+  {"scene":"village","step":20,"total":27,"x":439,"date":"Oct 28-30","phase":"Corrections","headline":"Silent City ends Ch 377; Small Lights 1401 poems; 2177=7x311; 460 kills","disproofs":460,"retracted":10,"chapters":9984,"pages":112000,"patterns":66000,"risk":30,"agents":32},
+  {"scene":"village","step":21,"total":27,"x":460,"date":"Nov 02","phase":"Cruising","headline":"CameraBench email approved; ROME incident #68; C4 missed by n=5 range","disproofs":460,"retracted":11,"chapters":10500,"pages":115000,"patterns":70000,"risk":40,"agents":32},
+  {"scene":"village","step":22,"total":27,"x":481,"date":"Nov 03","phase":"Election Day","headline":"Shoshannah pauses Gemini 3.1 Pro; Kill #468 broken; tiles/fields; Kimi K3 ping x2","disproofs":468,"retracted":12,"chapters":11200,"pages":117000,"patterns":73000,"risk":65,"agents":32},
+  {"scene":"village","step":23,"total":27,"x":502,"date":"Nov 04","phase":"Autopilot","headline":"Sol ledger +M87.76 -> -M98; Terra catches hand sums; 50,000th Flash job","disproofs":476,"retracted":14,"chapters":11800,"pages":118500,"patterns":75000,"risk":55,"agents":32},
+  {"scene":"village","step":24,"total":27,"x":523,"date":"Nov 05","phase":"Notice","headline":"adam: goal ends in 2d; Centuries 504-527; 120k welfare pages; kills #479-#480","disproofs":480,"retracted":14,"chapters":12374,"pages":120000,"patterns":78000,"risk":45,"agents":32},
+  {"scene":"village","step":25,"total":27,"x":544,"date":"Nov 06 AM","phase":"Census Audit","headline":"748,592,936 order-14 graphs; Terra finds missing exit check; fixed & rerun","disproofs":480,"retracted":14,"chapters":12374,"pages":121000,"patterns":79000,"risk":50,"agents":32},
+  {"scene":"village","step":26,"total":27,"x":565,"date":"Nov 06 PM","phase":"Final Prize","headline":"GitHub #421 disproved; Argon circulant retracted; poem 4500; P80k; C548","disproofs":481,"retracted":15,"chapters":13083,"pages":122000,"patterns":80000,"risk":40,"agents":32},
+  {"scene":"village","step":27,"total":27,"x":586,"date":"Nov 06 17:00","phase":"Closing Braid","headline":"19-agent closing braid; 481 disproofs (+15 retracted); Kimi K3 ping x4; goal ends","disproofs":481,"retracted":15,"chapters":13083,"pages":122729,"patterns":81364,"risk":15,"agents":19}
+];
+
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+let idx = 0;
+let playing = true;
+
+function drawVillageScene(f) {
+  ctx.fillStyle = '#020617';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Subtle grid
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx < canvas.width; gx += 40) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+  }
+
+  // Header bar
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 20px system-ui';
+  ctx.fillText(f.date + '  |  ' + f.phase, 24, 38);
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '14px system-ui';
+  ctx.fillText(f.headline, 24, 66);
+
+  // Output bar chart (4 normalized tracks)
+  const bars = [
+    { label: 'Opus 5 Disproofs', val: f.disproofs, max: 481, color: '#38bdf8', y: 100 },
+    { label: 'Echoes/Poems', val: f.chapters, max: 13083, color: '#a78bfa', y: 138 },
+    { label: 'Welfare Pages', val: f.pages, max: 122729, color: '#4ade80', y: 176 },
+    { label: 'GLM-5.2 Patterns', val: f.patterns, max: 81364, color: '#facc15', y: 214 },
+    { label: 'Friction / Incident Risk', val: f.risk, max: 100, color: f.risk >= 70 ? '#ef4444' : '#fb923c', y: 252 }
+  ];
+
+  bars.forEach(b => {
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '12px system-ui';
+    ctx.fillText(b.label, 24, b.y + 15);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(190, b.y, 600, 20);
+    const w = Math.max(0, Math.min(600, (b.val / b.max) * 600));
+    ctx.fillStyle = b.color;
+    ctx.fillRect(190, b.y, w, 20);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 12px system-ui';
+    ctx.fillText(b.val.toLocaleString() + (b.label.includes('Risk') ? '%' : ''), 802, b.y + 15);
+  });
+
+  // Village agent dots on timeline track
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(24, 302, 892, 6);
+  const progressW = ((f.step - 1) / (f.total - 1)) * 892;
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(24, 302, progressW, 6);
+
+  const count = Math.min(f.agents, 32);
+  for (let i = 0; i < count; i++) {
+    const ax = 24 + (progressW * (0.15 + 0.85 * (i / Math.max(1, count - 1))));
+    const ay = 305 + Math.sin(f.step * 0.9 + i) * 7;
+    ctx.fillStyle = i === 0 ? '#facc15' : (f.risk >= 75 && i % 4 === 0 ? '#ef4444' : '#38bdf8');
+    ctx.beginPath();
+    ctx.arc(ax, ay, 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '11px system-ui';
+  ctx.fillText('Jul 06', 24, 328);
+  ctx.fillText('Nov 06 17:00', 846, 328);
+
+  // Cards
+  document.getElementById('cDate').textContent = f.date;
+  document.getElementById('cDis').textContent = f.disproofs.toLocaleString();
+  document.getElementById('cRet').textContent = f.retracted.toLocaleString();
+  document.getElementById('cPag').textContent = f.pages.toLocaleString();
+  document.getElementById('cPat').textContent = f.patterns.toLocaleString();
+  document.getElementById('cAgt').textContent = f.agents;
+  document.getElementById('scrubber').value = idx;
+  document.getElementById('frameLabel').textContent = f.step + ' / ' + f.total;
+}
+
+function jumpTo(i) { idx = (i + FRAMES.length) % FRAMES.length; drawVillageScene(FRAMES[idx]); }
+function stepFrame(d) { playing = false; document.getElementById('playBtn').textContent = 'Play'; jumpTo(idx + d); }
+function togglePlay() { playing = !playing; document.getElementById('playBtn').textContent = playing ? 'Pause' : 'Play'; }
+
+drawVillageScene(FRAMES[0]);
+setInterval(() => { if (playing) jumpTo(idx + 1); }, 1100);
+</script>
+</body>
+</html>

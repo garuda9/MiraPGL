@@ -1,0 +1,152 @@
+# ============================================================================
+# MyraPGL Self-Hosted Bootstrap Compiler v0.1.0 (written 100% in .mj)
+# ============================================================================
+# Reads a .mj source file, parses print("...") in pure .mj, and emits
+# a real, standalone 64-bit Linux x86-64 ELF executable directly using raw
+# machine-code bytes — ZERO Rust, ZERO C, ZERO Python at compile time!
+# ============================================================================
+
+fn append_le32(buf, n):
+    let b0 = bit_and(n, 255)
+    let b1 = bit_and(bit_shr(n, 8), 255)
+    let b2 = bit_and(bit_shr(n, 16), 255)
+    let b3 = bit_and(bit_shr(n, 24), 255)
+    buf = append(buf, b0)
+    buf = append(buf, b1)
+    buf = append(buf, b2)
+    buf = append(buf, b3)
+    return buf
+
+fn append_le64(buf, n):
+    buf = append_le32(buf, n)
+    buf = append(buf, 0)
+    buf = append(buf, 0)
+    buf = append(buf, 0)
+    buf = append(buf, 0)
+    return buf
+
+fn extract_print_string(src):
+    let n = len(src)
+    let i = 0
+    let start = -1
+    let end = -1
+    while i < n:
+        if substr(src, i, i + 7) == "print(\"":
+            start = i + 7
+            let j = start
+            while j < n:
+                if src[j] == "\"":
+                    end = j
+                    j = n
+                j = j + 1
+            i = n
+        i = i + 1
+    if start >= 0 and end > start:
+        return substr(src, start, end)
+    return "Hello from MyraPGL!"
+
+fn build_elf64_x86_64(message):
+    let msg_bytes = []
+    let mi = 0
+    let mlen = len(message)
+    while mi < mlen:
+        msg_bytes = append(msg_bytes, ord(message[mi]))
+        mi = mi + 1
+    # Append newline (0x0a)
+    msg_bytes = append(msg_bytes, 10)
+    let total_msg_len = len(msg_bytes)
+
+    # ELF64 header (64 bytes) + PT_LOAD header (56 bytes) + x86-64 code (37 bytes) = 157 bytes
+    let total_filesz = 157 + total_msg_len
+
+    # ---- ELF64 Header (64 bytes) ----
+    let buf = [
+        127, 69, 76, 70,   # 0x7F 'E' 'L' 'F'
+        2,                 # ELFCLASS64
+        1,                 # Little-endian
+        1,                 # EV_CURRENT
+        0,                 # System V ABI
+        0, 0, 0, 0, 0, 0, 0, 0,
+        2, 0,              # ET_EXEC
+        62, 0,             # EM_X86_64
+        1, 0, 0, 0         # e_version = 1
+    ]
+    # e_entry = 0x400078 (4194424)
+    buf = append_le64(buf, 4194424)
+    # e_phoff = 64
+    buf = append_le64(buf, 64)
+    # e_shoff = 0
+    buf = append_le64(buf, 0)
+    # e_flags = 0 (4 bytes)
+    buf = append_le32(buf, 0)
+    # e_ehsize = 64, e_phentsize = 56, e_phnum = 1, e_shentsize = 0, e_shnum = 0, e_shstrndx = 0
+    buf = append(buf, 64)
+    buf = append(buf, 0)
+    buf = append(buf, 56)
+    buf = append(buf, 0)
+    buf = append(buf, 1)
+    buf = append(buf, 0)
+    buf = append(buf, 0)
+    buf = append(buf, 0)
+    buf = append(buf, 0)
+    buf = append(buf, 0)
+    buf = append(buf, 0)
+    buf = append(buf, 0)
+
+    # ---- Program Header: PT_LOAD (56 bytes) ----
+    buf = append_le32(buf, 1)        # p_type = PT_LOAD
+    buf = append_le32(buf, 5)        # p_flags = PF_R | PF_X
+    buf = append_le64(buf, 0)        # p_offset = 0
+    buf = append_le64(buf, 4194304)  # p_vaddr  = 0x400000
+    buf = append_le64(buf, 4194304)  # p_paddr  = 0x400000
+    buf = append_le64(buf, total_filesz)
+    buf = append_le64(buf, total_filesz)
+    buf = append_le64(buf, 4096)     # p_align = 0x1000
+
+    # ---- x86-64 Machine Code (37 bytes, starts at vaddr 0x400078) ----
+    # mov eax, 1 (SYS_write)
+    buf = append(buf, 184)
+    buf = append_le32(buf, 1)
+    # mov edi, 1 (stdout)
+    buf = append(buf, 191)
+    buf = append_le32(buf, 1)
+    # movabs rsi, 0x40009d (4194461 = 0x400000 + 157)
+    buf = append(buf, 72)
+    buf = append(buf, 190)
+    buf = append_le64(buf, 4194461)
+    # mov edx, total_msg_len
+    buf = append(buf, 186)
+    buf = append_le32(buf, total_msg_len)
+    # syscall
+    buf = append(buf, 15)
+    buf = append(buf, 5)
+    # mov eax, 60 (SYS_exit)
+    buf = append(buf, 184)
+    buf = append_le32(buf, 60)
+    # xor rdi, rdi (exit code 0)
+    buf = append(buf, 72)
+    buf = append(buf, 49)
+    buf = append(buf, 255)
+    # syscall
+    buf = append(buf, 15)
+    buf = append(buf, 5)
+
+    # ---- Data Section: Message bytes (starts at offset 157 / vaddr 0x40009d) ----
+    let k = 0
+    while k < total_msg_len:
+        buf = append(buf, msg_bytes[k])
+        k = k + 1
+
+    return buf
+
+mission "MyraPGL Self-Hosted Compiler v0.1.0 -> Linux ELF64":
+    let src_path = "/home/ubuntu/myrapgl/selfhost/sample.mj"
+    let out_path = "/tmp/myrapgl_self_out"
+
+    let source = read_file(src_path)
+    let msg = extract_print_string(source)
+    print("Parsed string literal:", msg)
+
+    let elf_bytes = build_elf64_x86_64(msg)
+    let written = write_bytes(out_path, elf_bytes)
+    print("Emitted raw Linux x86-64 ELF64 binary:", out_path, "| size:", written, "bytes")
