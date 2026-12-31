@@ -1,0 +1,8 @@
+# Find peak retry attempts across [22, 5, 29].
+# Expected: 29
+let counts = [22, 5, 29]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

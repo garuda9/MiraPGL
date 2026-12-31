@@ -162,6 +162,15 @@ function resolveLaunchArgs(context) {
     return { pythonCmd, baseArgs: [cliPath], cwd };
   }
   const localEntry = path.join(cwd, "mirapgl.py");
+  const installed = path.join(process.env.LOCALAPPDATA || "", "MiraPGL", "runtime", "Scripts", "python.exe");
+  if (pythonCmd === "python") {
+    const candidates = [
+      path.join(cwd, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python"),
+      installed,
+    ];
+    pythonCmd = candidates.find(p => path.isAbsolute(p) && fs.existsSync(p)) ||
+      (process.platform === "win32" ? "python" : "python3");
+  }
   if (fs.existsSync(localEntry)) {
     return { pythonCmd, baseArgs: [localEntry], cwd };
   }
@@ -192,6 +201,7 @@ function activate(context) {
   const output = vscode.window.createOutputChannel("MiraPGL");
   const diagnostics = vscode.languages.createDiagnosticCollection("mirapgl");
   const launch = resolveLaunchArgs(context);
+  require("./workbench")(vscode, context, launch);
 
   const client = new JsonRpcLspClient(
     launch.pythonCmd,

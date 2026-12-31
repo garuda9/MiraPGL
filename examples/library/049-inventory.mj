@@ -1,0 +1,6 @@
+# Calculate cost for 15 units of warehouse pallets at 3 per unit.
+# Expected: 45
+fn cost(quantity, rate):
+    require quantity >= 0, "Negative quantity"
+    return quantity * rate
+print(cost(15, 3))

@@ -1,0 +1,7 @@
+# Limit gateway messages to 31 out of 37 requested.
+# Expected: 31
+let used = 0
+budget steps=500:
+    while used < 37 and used < 31:
+        used = used + 1
+print(used)

@@ -1,0 +1,6 @@
+# Recover the advertising count of 14 after one replica fails.
+# Expected: 14
+let state = tmr(14, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

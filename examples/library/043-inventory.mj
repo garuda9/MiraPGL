@@ -1,0 +1,7 @@
+# Total three batches of warehouse pallets [15, 3, 20].
+# Expected: 38
+let counts = [15, 3, 20]
+let total = 0
+for count in counts:
+    total = total + count
+print(total)

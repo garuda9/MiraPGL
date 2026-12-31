@@ -1,0 +1,6 @@
+# Recover the drone flights count of 28 after one replica fails.
+# Expected: 28
+let state = tmr(28, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

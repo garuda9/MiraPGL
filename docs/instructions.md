@@ -10,7 +10,7 @@
 > - Cross-linking (I19): every Frontend row names the Application Layer ID(s) triggered by each control; every Application Layer row that reads or writes data cites at least one Backend ID.
 > - Every row is verified against the actual current build in `c:\Users\Girish\MiraPGL` before appending.
 
-**Version:** `5.1.0.0.0.0.0.0.0`
+**Version:** `6.1.0.0.0.0.0.0.0`
 
 <details>
 <summary><strong>Table of Contents (Branches)</strong></summary>
@@ -107,10 +107,41 @@
 | L02 | 31122026-155608 | V3 | Frontend: Zero-dependency VS Code extension (`editors/vscode/package.json`, `extension.js`). Registers file extension `".mj"` ONLY (removed `".myrapgl"`; TextMate `scopeName: "source.myrapgl"` preserved). Commands trigger A05 (`check`, `run`, `fmt`, `lint`, `test`), A06 (`vm`, `ai-spec`), and LSP H07. | Modified → L01 | User mandated `.mj` as the sole source file extension (breaking change removing `.myrapgl`). |
 | E04 | 31122026-164553 | V4 | Backend: UTF-8 `.mj` source files ONLY across `examples/` (10 files) and `selfhost/` (4 files), plus media assets renamed to `examples/ai_village_mirapgl.mp4` and `examples/ai_village_mirapgl_video_only.mp4`. GitHub remote standardized to `https://github.com/garuda9/MiraPGL`. | Modified → E03 | User chose `MiraPGL` as the single brand/repo/asset spelling with `.mj` as the sole source extension. |
 | L03 | 31122026-164553 | V4 | Frontend: Zero-dependency VS Code extension (`editors/vscode/package.json`, `extension.js`). Display name, description, command titles, and setting descriptions standardized to `MiraPGL` with file extension `".mj"` ONLY. Commands trigger A05 (`check`, `run`, `fmt`, `lint`, `test`), A06 (`vm`, `ai-spec`), and LSP H07. | Modified → L02 | User chose `MiraPGL` as the single brand spelling across docs, repo, and extension metadata. |
+| B07 | 31122026-195700 | V5 | Backend: spec/versions.json registers mirapgl-lang and vscode-ext 1.1.0, with independent component versions retained. | Modified → B05 | The developer tools and language distribution now ship together at 1.1.0. |
+| E05 | 31122026-195701 | V5 | Backend: UTF-8 .mj sources (E04 conventions) include 220 examples/library exercises and benchmarks/reference answers. mirapgl/knowledge stores the MIT JSONL dataset with topic, request, code and expected output and the consolidated language guide. | New | — |
+| E06 | 31122026-195702 | V5 | Backend: the Windows bundle includes the wheel, VSIX and Eclipse JAR. Default installation stores runtime/Scripts and hello.mj under the per-user LocalAppData MiraPGL folder. IntelliJ uses a separate JAR. | New | — |
+| H08 | 31122026-195703 | V5 | Application Layer: mirapgl.mcp ranks E05 records by token overlap for generation and retrieval. It validates named text arguments, checks, formats, runs under J04 with 10000 steps or executes H06 tests in a temporary directory. File imports are disabled. A six-second process timeout or CLI error returns isError. Diagnostic hints match error categories. scripts/evaluate.py checks completions against three input cases per task. | New | — |
+| H09 | 31122026-195704 | V5 | Application Layer: Install.ps1 locates Python 3.10+, requests WinGet Python if absent, creates the E06 private environment and smoke-tests hello.mj before registering user PATH and detected editors. Wizard handlers create a new folder and main.mj (E05). Run and check invoke G03 and F03 via A05, debug invokes H03 with selected executable line or breakpoints. | New | — |
+| A08 | 31122026-195705 | V5 | Frontend: mirapgl-mcp on stdio exposes mirapgl_generate, mirapgl_examples, mirapgl_docs, mirapgl_check, mirapgl_run, mirapgl_test, mirapgl_format and mirapgl_explain_error through H08. Agent guides and the AI cookbook describe correction and rerun. | New | — |
+| L04 | 31122026-195706 | V5 | Frontend: VS Code retains L03 check, run, lint, format, test, VM, AI guide and LSP commands via A05, A06 and H07. Command palette New Project, Install Runtime, editor Run and Debug and F5 invoke H09. A debug terminal accepts step, inspect and continue via H03. Untrusted workspaces disable the extension. | Modified → L03 | Adds runtime discovery, project creation and breakpoint debugging. |
+| L05 | 31122026-195707 | V5 | Frontend: Install.cmd invokes H09. Eclipse File → New → Other → MiraPGL Project and IntelliJ Tools → MiraPGL → New Project invoke H09. Both menus expose run, check and debug via H09 and H03. Missing files show an editor message. Eclipse uses an IOConsole and IntelliJ a separate input and output window. | New | — |
 
 ---
 
 ## Workflow Diagrams (Inline)
+
+### Workflow: H08 assisted development and H09 editor execution
+
+```mermaid
+flowchart TD
+    Start["Choose editor or assistant"] --> Mode{"Entry point"}
+    Mode -->|Editor| Setup["H09 detect runtime and create main.mj"]
+    Mode -->|Assistant| Query["H08 retrieve E05 recipe"]
+    Setup --> Check["A05 check source"]
+    Query --> Check
+    Check --> Pass{"Checks pass?"}
+    Pass -->|No| Fix["Inspect diagnostic and correct source"]
+    Fix --> Check
+    Pass -->|Yes| Run{"Execution mode"}
+    Run -->|Assistant| Budget["J04 bounded sandbox"]
+    Run -->|Debug| Debug["H03 breakpoint and inspection"]
+    Run -->|Run| Interpreter["G03 interpreter"]
+    Budget --> Result{"Expected output?"}
+    Debug --> Result
+    Interpreter --> Result
+    Result -->|No| Fix
+    Result -->|Yes| Tests["H06 run boundary tests"]
+```
 
 ### Workflow: J01 Sandbox → Transport Gate → Live
 

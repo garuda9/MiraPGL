@@ -1,0 +1,8 @@
+# Find peak gateway messages across [31, 4, 37].
+# Expected: 37
+let counts = [31, 4, 37]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

@@ -1,0 +1,7 @@
+# Limit rent to 13 out of 18 requested.
+# Expected: 13
+let used = 0
+budget steps=500:
+    while used < 18 and used < 13:
+        used = used + 1
+print(used)

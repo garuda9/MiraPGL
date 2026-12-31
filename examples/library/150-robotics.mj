@@ -1,0 +1,7 @@
+# How many more drone flights are needed to raise 28 to 33?
+# Expected: 5
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(28, 33))

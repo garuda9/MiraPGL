@@ -1,0 +1,8 @@
+# Find peak gripper cycles across [26, 4, 32].
+# Expected: 32
+let counts = [26, 4, 32]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

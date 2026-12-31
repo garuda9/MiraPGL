@@ -1,0 +1,6 @@
+# Recover the robot moves count of 25 after one replica fails.
+# Expected: 25
+let state = tmr(25, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

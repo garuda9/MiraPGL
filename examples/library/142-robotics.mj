@@ -1,0 +1,7 @@
+# How many more warehouse robot deliveries are needed to raise 27 to 34?
+# Expected: 7
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(27, 34))

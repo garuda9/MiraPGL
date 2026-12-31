@@ -1,0 +1,7 @@
+# Check if 17 plus 5 exceeds the medicine packs limit of 24.
+# Expected: ok
+let limit = 24
+if 17 + 5 > limit:
+    print("over")
+else:
+    print("ok")

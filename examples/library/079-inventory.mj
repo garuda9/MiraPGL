@@ -1,0 +1,7 @@
+# Limit batteries to 19 out of 25 requested.
+# Expected: 19
+let used = 0
+budget steps=500:
+    while used < 25 and used < 19:
+        used = used + 1
+print(used)

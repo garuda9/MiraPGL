@@ -1,0 +1,7 @@
+# Limit meter readings to 33 out of 38 requested.
+# Expected: 33
+let used = 0
+budget steps=500:
+    while used < 38 and used < 33:
+        used = used + 1
+print(used)

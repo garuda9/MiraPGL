@@ -1,0 +1,6 @@
+# Calculate cost for 31 units of gateway messages at 4 per unit.
+# Expected: 124
+fn cost(quantity, rate):
+    require quantity >= 0, "Negative quantity"
+    return quantity * rate
+print(cost(31, 4))

@@ -1,0 +1,7 @@
+# How many more chatbot replies are needed to raise 21 to 27?
+# Expected: 6
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(21, 27))

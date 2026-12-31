@@ -19,6 +19,7 @@ jobs:
           python test_mirapgl.py
           python test_environment.py
           python test_v03.py
+          python test_mcp.py
       - name: Run DRY & Unique ID checks
         run: python mirapgl/dry_check.py
       - name: Build native Rust standalone binary (zero warnings)

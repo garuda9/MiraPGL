@@ -1,0 +1,4 @@
+# Greet a user with a formatted string.
+# Expected: Hello Girish
+let name = "Girish"
+print(f"Hello {name}")

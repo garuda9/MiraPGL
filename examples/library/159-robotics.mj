@@ -1,0 +1,7 @@
+# Limit rover turns to 29 out of 35 requested.
+# Expected: 29
+let used = 0
+budget steps=500:
+    while used < 35 and used < 29:
+        used = used + 1
+print(used)

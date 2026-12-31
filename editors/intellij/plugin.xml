@@ -1,0 +1,21 @@
+<idea-plugin>
+  <id>org.mirapgl.tools</id>
+  <name>MiraPGL Developer Tools</name>
+  <vendor>Girish Babu Boddu</vendor>
+  <version>1.1.0</version>
+  <description>Start a MiraPGL project, check units, run scripts and debug from the caret.</description>
+  <idea-version since-build="243"/>
+  <depends>com.intellij.modules.platform</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <fileType name="MiraPGL" implementationClass="org.mirapgl.Tools$Source" fieldName="INSTANCE" extensions="mj"/>
+  </extensions>
+  <actions>
+    <group id="MiraPGL.Tools" text="MiraPGL" popup="true">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+      <action id="MiraPGL.New" class="org.mirapgl.Tools$New" text="New Project"/>
+      <action id="MiraPGL.Run" class="org.mirapgl.Tools$Run" text="Run"/>
+      <action id="MiraPGL.Debug" class="org.mirapgl.Tools$Debug" text="Debug at Caret"/>
+      <action id="MiraPGL.Check" class="org.mirapgl.Tools$Check" text="Check"/>
+    </group>
+  </actions>
+</idea-plugin>

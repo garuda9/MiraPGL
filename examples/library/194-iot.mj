@@ -1,0 +1,6 @@
+# Recover the meter readings count of 33 after one replica fails.
+# Expected: 33
+let state = tmr(33, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

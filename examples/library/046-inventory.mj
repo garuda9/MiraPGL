@@ -1,0 +1,7 @@
+# How many more warehouse pallets are needed to raise 15 to 20?
+# Expected: 5
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(15, 20))

@@ -1,0 +1,8 @@
+# Find peak radio frames across [32, 5, 39].
+# Expected: 39
+let counts = [32, 5, 39]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

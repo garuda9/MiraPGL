@@ -1,0 +1,7 @@
+# How many more books are needed to raise 18 to 23?
+# Expected: 5
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(18, 23))

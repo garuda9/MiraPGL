@@ -1,0 +1,7 @@
+# Write a warehouse automation program in MiraPGL that stops a robot if clearance may fall below one metre.
+# Expected: STOP
+let lidar = 1.1 m +- 0.15 m
+if lidar.min < 1 m:
+    print("STOP")
+else:
+    print("CLEAR")

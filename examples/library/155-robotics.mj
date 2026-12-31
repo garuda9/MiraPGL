@@ -1,0 +1,8 @@
+# Calculate cumulative rover turns from [29, 7, 35] recursively.
+# Expected: 71
+let counts = [29, 7, 35]
+fn accumulate(items, n):
+    if n == 0:
+        return 0
+    return items[n - 1] + accumulate(items, n - 1)
+print(accumulate(counts, len(counts)))

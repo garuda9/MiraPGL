@@ -1,0 +1,11 @@
+# Compute the range of shipping across [12, 5, 19].
+# Expected: 14
+let counts = [12, 5, 19]
+let low = counts[0]
+let high = low
+for x in counts:
+    if x < low:
+        low = x
+    if x > high:
+        high = x
+print(high - low)

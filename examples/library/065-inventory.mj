@@ -1,0 +1,6 @@
+# Calculate cost for 17 units of medicine packs at 5 per unit.
+# Expected: 85
+fn cost(quantity, rate):
+    require quantity >= 0, "Negative quantity"
+    return quantity * rate
+print(cost(17, 5))

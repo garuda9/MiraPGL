@@ -1,0 +1,4 @@
+# Find the min bound of 17 m/s with tolerance 2 m/s.
+# Expected: 15 m/s
+let sample = 17 m/s +- 2 m/s
+print(sample.min)

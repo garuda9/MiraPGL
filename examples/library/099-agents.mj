@@ -1,0 +1,11 @@
+# Compute the range of retry attempts across [22, 5, 29].
+# Expected: 24
+let counts = [22, 5, 29]
+let low = counts[0]
+let high = low
+for x in counts:
+    if x < low:
+        low = x
+    if x > high:
+        high = x
+print(high - low)

@@ -1,0 +1,4 @@
+# Find the min bound of 11 s with tolerance 2 s.
+# Expected: 9 s
+let sample = 11 s +- 2 s
+print(sample.min)

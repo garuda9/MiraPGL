@@ -1,0 +1,6 @@
+# Calculate cost for 32 units of radio frames at 5 per unit.
+# Expected: 160
+fn cost(quantity, rate):
+    require quantity >= 0, "Negative quantity"
+    return quantity * rate
+print(cost(32, 5))

@@ -1,0 +1,7 @@
+# How many more agent tokens are needed to raise 23 to 28?
+# Expected: 5
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(23, 28))

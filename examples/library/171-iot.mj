@@ -1,0 +1,4 @@
+# Double the final batch of gateway messages in [31, 4, 37] before summing.
+# Expected: 109
+let counts = [31, 4, 37]
+print(counts[0] + counts[1] + 2 * counts[2])

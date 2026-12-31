@@ -1,0 +1,4 @@
+# Double the final batch of payroll in [11, 4, 17] before summing.
+# Expected: 49
+let counts = [11, 4, 17]
+print(counts[0] + counts[1] + 2 * counts[2])

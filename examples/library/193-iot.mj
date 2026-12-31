@@ -1,0 +1,6 @@
+# Calculate cost for 33 units of meter readings at 6 per unit.
+# Expected: 198
+fn cost(quantity, rate):
+    require quantity >= 0, "Negative quantity"
+    return quantity * rate
+print(cost(33, 6))

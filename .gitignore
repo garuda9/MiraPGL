@@ -3,6 +3,9 @@ __pycache__/
 .mirapgl_env/
 native/mirapgl-rs/target/
 build/
+*.egg-info/
+editors/vscode/*.whl
+editors/vscode/LICENSE
 *.log
 
 examples/_piper_test/

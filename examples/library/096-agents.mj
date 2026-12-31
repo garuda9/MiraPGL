@@ -1,0 +1,7 @@
+# Check if 21 plus 4 exceeds the chatbot replies limit of 27.
+# Expected: ok
+let limit = 27
+if 21 + 4 > limit:
+    print("over")
+else:
+    print("ok")

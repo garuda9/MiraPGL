@@ -1,0 +1,7 @@
+# Limit robot moves to 25 out of 30 requested.
+# Expected: 25
+let used = 0
+budget steps=500:
+    while used < 30 and used < 25:
+        used = used + 1
+print(used)

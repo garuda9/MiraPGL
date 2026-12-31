@@ -1,0 +1,4 @@
+fn clear(reading):
+    if reading.min >= 2 m:
+        return 1
+    return 0

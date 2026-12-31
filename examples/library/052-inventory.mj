@@ -1,0 +1,8 @@
+# Find peak spare parts across [16, 4, 22].
+# Expected: 22
+let counts = [16, 4, 22]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

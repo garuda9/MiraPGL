@@ -1,0 +1,6 @@
+# Recover the payroll count of 11 after one replica fails.
+# Expected: 11
+let state = tmr(11, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

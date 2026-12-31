@@ -1,0 +1,6 @@
+# Recover the batteries count of 19 after one replica fails.
+# Expected: 19
+let state = tmr(19, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

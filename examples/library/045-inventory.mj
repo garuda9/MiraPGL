@@ -1,0 +1,8 @@
+# Count batches of warehouse pallets above 9 in [15, 3, 20].
+# Expected: 2
+let counts = [15, 3, 20]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)

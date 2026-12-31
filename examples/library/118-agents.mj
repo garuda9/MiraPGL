@@ -1,0 +1,7 @@
+# How many more model requests are needed to raise 24 to 30?
+# Expected: 6
+fn deficit(stock, goal):
+    if stock >= goal:
+        return 0
+    return goal - stock
+print(deficit(24, 30))

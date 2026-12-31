@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+ <extension point="org.eclipse.ui.editors">
+  <editor id="org.mirapgl.editor" name="MiraPGL" extensions="mj" default="true" class="org.eclipse.ui.editors.text.TextEditor"/>
+ </extension>
+ <extension point="org.eclipse.ui.newWizards">
+  <wizard id="org.mirapgl.new" name="MiraPGL Project" project="true" class="org.mirapgl.ProjectWizard"/>
+ </extension>
+ <extension point="org.eclipse.ui.commands">
+  <command id="org.mirapgl.run" name="RUN MiraPGL" defaultHandler="org.mirapgl.Action"/>
+  <command id="org.mirapgl.debug" name="DEBUG MiraPGL" defaultHandler="org.mirapgl.Action"/>
+  <command id="org.mirapgl.check" name="CHECK MiraPGL" defaultHandler="org.mirapgl.Action"/>
+ </extension>
+ <extension point="org.eclipse.ui.menus">
+  <menuContribution locationURI="menu:org.eclipse.ui.main.menu?after=additions">
+   <menu id="org.mirapgl.menu" label="MiraPGL">
+    <command commandId="org.mirapgl.run" style="push"/>
+    <command commandId="org.mirapgl.debug" style="push"/>
+    <command commandId="org.mirapgl.check" style="push"/>
+   </menu>
+  </menuContribution>
+ </extension>
+</plugin>

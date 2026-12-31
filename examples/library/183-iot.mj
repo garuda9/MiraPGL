@@ -1,0 +1,7 @@
+# Limit radio frames to 32 out of 39 requested.
+# Expected: 32
+let used = 0
+budget steps=500:
+    while used < 39 and used < 32:
+        used = used + 1
+print(used)

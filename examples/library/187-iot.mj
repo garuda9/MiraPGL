@@ -1,0 +1,9 @@
+# Find the first batch of meter readings below 10 in [33, 6, 38].
+# Expected: 6
+let counts = [33, 6, 38]
+fn small(items):
+    for x in items:
+        if x < 10:
+            return x
+    return 0
+print(small(counts))

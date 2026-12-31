@@ -1,0 +1,7 @@
+# Limit gripper cycles to 26 out of 32 requested.
+# Expected: 26
+let used = 0
+budget steps=500:
+    while used < 32 and used < 26:
+        used = used + 1
+print(used)

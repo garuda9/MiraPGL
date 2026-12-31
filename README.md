@@ -4,6 +4,20 @@
 
 # MiraPGL (`.mj`)
 
+[Editor setup](docs/developers.md) · [AI assistants and MCP](AI_COOKBOOK.md) · [220 exercises](examples/library) · [Language reference](MIRAPGL.md) · [Wiki](https://github.com/garuda9/MiraPGL/wiki)
+
+### Try the 1.1 developer tools from source
+
+With Python 3.10+ in an activated virtual environment, run these commands from the repository root.
+
+```sh
+python -m pip install .
+mirapgl run examples/library/000-basics.mj
+mirapgl sandbox examples/library/219-robotics.mj --steps 10000
+```
+
+The first program prints Hello, World! The warehouse controller prints STOP because an obstacle may be closer than the stopping distance. The [AI cookbook](AI_COOKBOOK.md) walks through changing the input and checking the result.
+
 [![MiraPGL CI](https://github.com/garuda9/MiraPGL/actions/workflows/mirapgl-ci.yml/badge.svg)](https://github.com/garuda9/MiraPGL/actions)
 [![Latest Release](https://img.shields.io/github/v/release/garuda9/MiraPGL)](https://github.com/garuda9/MiraPGL/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

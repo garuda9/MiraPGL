@@ -1,0 +1,7 @@
+# Limit agent tool calls to 20 out of 25 requested.
+# Expected: 20
+let used = 0
+budget steps=500:
+    while used < 25 and used < 20:
+        used = used + 1
+print(used)

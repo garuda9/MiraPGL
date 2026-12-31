@@ -1,0 +1,7 @@
+# Check if 13 plus 6 exceeds the rent limit of 18.
+# Expected: over
+let limit = 18
+if 13 + 6 > limit:
+    print("over")
+else:
+    print("ok")

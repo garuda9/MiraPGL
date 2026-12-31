@@ -1,0 +1,7 @@
+# Limit advertising to 14 out of 20 requested.
+# Expected: 14
+let used = 0
+budget steps=500:
+    while used < 20 and used < 14:
+        used = used + 1
+print(used)

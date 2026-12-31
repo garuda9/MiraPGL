@@ -1,0 +1,4 @@
+# Find the min bound of 10 m with tolerance 2 m.
+# Expected: 8 m
+let sample = 10 m +- 2 m
+print(sample.min)

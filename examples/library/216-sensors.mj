@@ -1,0 +1,4 @@
+# Find the max bound of 16 kg with tolerance 2 kg.
+# Expected: 18 kg
+let sample = 16 kg +- 2 kg
+print(sample.max)

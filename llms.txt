@@ -1,0 +1,12 @@
+# MiraPGL
+
+> A language for physical measurements, uncertain inputs and bounded execution.
+
+## Learn
+- [MIRAPGL.md](https://raw.githubusercontent.com/garuda9/MiraPGL/main/MIRAPGL.md)
+- [AI_COOKBOOK.md](https://raw.githubusercontent.com/garuda9/MiraPGL/main/AI_COOKBOOK.md)
+- [COOKBOOK.md](https://raw.githubusercontent.com/garuda9/MiraPGL/main/COOKBOOK.md)
+- [docs/ARCHITECTURE.md](https://raw.githubusercontent.com/garuda9/MiraPGL/main/docs/ARCHITECTURE.md)
+- [llms-full.txt](https://raw.githubusercontent.com/garuda9/MiraPGL/main/llms-full.txt)
+- [mirapgl/knowledge/examples.jsonl](https://raw.githubusercontent.com/garuda9/MiraPGL/main/mirapgl/knowledge/examples.jsonl)
+- [LICENSE](https://raw.githubusercontent.com/garuda9/MiraPGL/main/LICENSE)

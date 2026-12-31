@@ -1,0 +1,7 @@
+# Check if 34 plus 7 exceeds the camera captures limit of 40.
+# Expected: over
+let limit = 40
+if 34 + 7 > limit:
+    print("over")
+else:
+    print("ok")

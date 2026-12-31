@@ -1,0 +1,8 @@
+# Count batches of agent tokens above 9 in [23, 6, 28].
+# Expected: 2
+let counts = [23, 6, 28]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)

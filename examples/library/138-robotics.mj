@@ -1,0 +1,6 @@
+# Recover the gripper cycles count of 26 after one replica fails.
+# Expected: 26
+let state = tmr(26, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

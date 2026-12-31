@@ -1,0 +1,4 @@
+# Find the max bound of 12 V with tolerance 2 V.
+# Expected: 14 V
+let sample = 12 V +- 2 V
+print(sample.max)

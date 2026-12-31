@@ -1,0 +1,7 @@
+# Total three batches of robot moves [25, 3, 30].
+# Expected: 58
+let counts = [25, 3, 30]
+let total = 0
+for count in counts:
+    total = total + count
+print(total)

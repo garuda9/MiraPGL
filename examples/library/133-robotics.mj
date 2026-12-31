@@ -1,0 +1,8 @@
+# Count batches of gripper cycles above 9 in [26, 4, 32].
+# Expected: 2
+let counts = [26, 4, 32]
+let hits = 0
+for count in counts:
+    if count > 9:
+        hits = hits + 1
+print(hits)

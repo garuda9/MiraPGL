@@ -1,0 +1,7 @@
+# Limit medicine packs to 17 out of 24 requested.
+# Expected: 17
+let used = 0
+budget steps=500:
+    while used < 24 and used < 17:
+        used = used + 1
+print(used)

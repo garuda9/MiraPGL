@@ -1,0 +1,2 @@
+fn energy(power, duration):
+    return (power * duration).to("Wh")

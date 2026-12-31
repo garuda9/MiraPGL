@@ -1,0 +1,8 @@
+# Calculate cumulative model requests from [24, 7, 30] recursively.
+# Expected: 61
+let counts = [24, 7, 30]
+fn accumulate(items, n):
+    if n == 0:
+        return 0
+    return items[n - 1] + accumulate(items, n - 1)
+print(accumulate(counts, len(counts)))

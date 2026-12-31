@@ -1,0 +1,7 @@
+# Check if 26 plus 4 exceeds the gripper cycles limit of 32.
+# Expected: ok
+let limit = 32
+if 26 + 4 > limit:
+    print("over")
+else:
+    print("ok")

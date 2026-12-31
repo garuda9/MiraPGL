@@ -1,0 +1,7 @@
+# Check if 10 plus 3 exceeds the invoice limit of 15.
+# Expected: ok
+let limit = 15
+if 10 + 3 > limit:
+    print("over")
+else:
+    print("ok")

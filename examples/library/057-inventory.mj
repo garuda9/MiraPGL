@@ -1,0 +1,6 @@
+# Calculate cost for 16 units of spare parts at 4 per unit.
+# Expected: 64
+fn cost(quantity, rate):
+    require quantity >= 0, "Negative quantity"
+    return quantity * rate
+print(cost(16, 4))

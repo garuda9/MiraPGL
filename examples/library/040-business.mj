@@ -1,0 +1,7 @@
+# Check if 14 plus 7 exceeds the advertising limit of 20.
+# Expected: over
+let limit = 20
+if 14 + 7 > limit:
+    print("over")
+else:
+    print("ok")

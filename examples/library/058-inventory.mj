@@ -1,0 +1,6 @@
+# Recover the spare parts count of 16 after one replica fails.
+# Expected: 16
+let state = tmr(16, "count")
+inject_fault(state, 1, -1)
+print(read(state))
+require state.healed == 1, "Repair failed"

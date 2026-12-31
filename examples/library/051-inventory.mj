@@ -1,0 +1,4 @@
+# Double the final batch of spare parts in [16, 4, 22] before summing.
+# Expected: 64
+let counts = [16, 4, 22]
+print(counts[0] + counts[1] + 2 * counts[2])

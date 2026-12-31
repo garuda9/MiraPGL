@@ -1,0 +1,8 @@
+# Find peak invoice across [10, 3, 15].
+# Expected: 15
+let counts = [10, 3, 15]
+let peak = 0
+for count in counts:
+    if count > peak:
+        peak = count
+print(peak)

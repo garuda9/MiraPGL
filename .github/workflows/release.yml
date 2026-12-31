@@ -98,6 +98,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Bundle runtime installer and license
+        run: |
+          python -m pip wheel --no-deps . -w editors/vscode
+          cp LICENSE editors/vscode/
       - name: Package .vsix
         working-directory: editors/vscode
         run: npx --yes @vscode/vsce package --allow-missing-repository
