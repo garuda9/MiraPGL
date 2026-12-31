@@ -1,0 +1,63 @@
+# MyraPGL v0.1 — Earth-to-Mars Autonomous Rover Demo
+# Demonstrates:
+#   1. First-class physical units (prevents Mars Climate Orbiter bugs)
+#   2. Radiation-hardened TMR values with cosmic-ray bit-flip healing
+#   3. Probabilistic sensor values (+- uncertainty bounds)
+#   4. Formal contracts (require / ensure)
+#   5. Energy & step budgets for constrained spacecraft compute
+#   6. Delay-Tolerant Networking (DTN) bundles across Earth-Mars light lag
+
+mission "ARES-7 Sol 142 Surface Traverse":
+
+    # 1. Dimensional physics — real Martian gravity & travel math
+    const MARS_GRAVITY = 3.72 m/s2
+    let rover_mass = 899 kg
+    let weight_on_mars = rover_mass * MARS_GRAVITY
+    let distance = 4.5 km
+    let drive_time = 2 hr
+    let avg_speed = distance / drive_time
+
+    print("Rover weight on Mars:", weight_on_mars)
+    print("Planned traverse:", distance, "in", drive_time)
+    print("Average speed:", avg_speed.to("kmh"))
+
+    # 2. Sensor fusion with first-class uncertainty bounds
+    let lidar_dist = 18.4 m +- 0.6 m
+    print("Obstacle reading:", lidar_dist, "| worst-case min:", lidar_dist.min)
+
+    # 3. Radiation-hardened variable (Triple Modular Redundancy)
+    let battery_wh = tmr(420 Wh, "primary_battery")
+    print("Initial battery:", read(battery_wh))
+
+    # Simulate a cosmic ray flipping replica #1 to garbage!
+    inject_fault(battery_wh, 1, -999 Wh)
+    print("After cosmic ray flip, replicas:", battery_wh.replicas)
+    let safe_battery = read(battery_wh)
+    print("After TMR majority vote:", safe_battery, "| healed count:", battery_wh.healed)
+
+    # 4. Contract-guarded + energy-budgeted autonomous drive routine
+    fn drive_leg(leg_dist, current_energy):
+        require leg_dist > 0 m, "Traverse distance must be positive"
+        require current_energy >= 50 Wh, "Insufficient reserve battery for leg"
+        let cost = 12 Wh
+        let remaining = current_energy - cost
+        ensure remaining >= 0 Wh, "Battery depleted below zero"
+        return remaining
+
+    budget energy=100 Wh, steps=50:
+        spend(12 Wh)
+        let after_leg = drive_leg(1.2 km, safe_battery)
+        print("Leg complete. Battery remaining:", after_leg)
+
+    # 5. Delay-Tolerant Networking (Earth <-> Mars 14-minute light-time delay)
+    link_delay("earth_link", 14 min)
+    send "LOW_PRIORITY_IMAGE_TILE" -> "earth_link" priority=2, ttl=1 sol
+    send "WATER_ICE_DETECTED_ALERT" -> "earth_link" priority=10, ttl=1 sol
+
+    print("Before light-time elapses, receive =>", receive "earth_link")
+    print("Bundles waiting in deep-space queue:", pending_bundles("earth_link"))
+
+    advance_clock(14 min)
+    print("Clock now at:", clock().to("min"))
+    print("First delivered (highest priority):", receive "earth_link")
+    print("Second delivered:", receive "earth_link")

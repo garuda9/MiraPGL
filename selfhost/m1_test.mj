@@ -1,0 +1,19 @@
+# MyraPGL Milestone 1 Test Program (compiled directly to raw x86-64 ELF64!)
+print("=== MyraPGL Selfhost v0.2.0 (Raw x86-64 Machine Code) ===")
+let a = 12
+let b = 30
+let sum = a + b
+print("12 + 30 =")
+print(sum)
+let diff = sum - 7
+print("42 - 7 =")
+print(diff)
+let prod = diff * 3
+print("35 * 3 =")
+print(prod)
+let quot = prod / 5
+print("105 / 5 =")
+print(quot)
+let neg = 10 - 25
+print("10 - 25 =")
+print(neg)

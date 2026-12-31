@@ -1,0 +1,1776 @@
+{
+  "schema_version": "1.0.0",
+  "language": "MyraPGL",
+  "file_extension": ".mj",
+  "summary": "Authoritative machine-readable specification for writing zero-error MyraPGL programs on the first try.",
+  "generation_rules": [
+    "Declare every new variable with `let name = expr` or `const NAME = expr` (colloquial `create variable` / `create constant` also supported).",
+    "Use lowercase booleans and null: `true`, `false`, `none` (never True, False, None, null, undefined).",
+    "Define functions with `fn name(p1, p2):` or typed `fn name(p1: m, p2: s) -> m/s:` using 4-space indentation (no curly braces `{}` for blocks, no semicolons `;`).",
+    "Attach physical units directly to numeric literals: `899 kg`, `3.72 m/s2`, `14 min`, `12 V`, `2.5 A`, `100 kPa`, `25 degC`.",
+    "Never add/subtract or compare incompatible physical dimensions; use `.to(\"unit\")` to convert compatible units.",
+    "Use `tmr(val, \"label\")` + `read(x)` for radiation-hardened state, `val +- tol` for sensor uncertainty, `require` / `ensure` for contracts, and `budget energy=..., steps=...:` for bounded loops.",
+    "Use `try: ... catch err: ...` for recoverable errors (never catches `BudgetError`); `err.message`, `err.code`, `err.category`, `err.line` are available.",
+    "Use `use astro`, `use dtn-bpv7 as dtn`, `use tensor`, `use web`, `use crypto` for built-in packages (`use pkg` is allowed in sandbox; filesystem `import \"path\"` is blocked in sandbox).",
+    "Contextual keywords `test`, `use`, `struct`, `catch`, `finally` only act as keywords in statement header position and remain valid variable names elsewhere.",
+    "Guard divisors with `require divisor != 0` or `try/catch` to avoid runtime MathError."
+  ],
+  "keywords": {
+    "core": [
+      "and",
+      "as",
+      "break",
+      "budget",
+      "const",
+      "constant",
+      "continue",
+      "create",
+      "elif",
+      "else",
+      "elseif",
+      "ensure",
+      "fail",
+      "false",
+      "fn",
+      "for",
+      "if",
+      "import",
+      "in",
+      "let",
+      "match",
+      "mission",
+      "none",
+      "not",
+      "or",
+      "receive",
+      "require",
+      "return",
+      "send",
+      "show",
+      "true",
+      "try",
+      "update",
+      "variable",
+      "while"
+    ],
+    "contextual": [
+      "struct",
+      "use",
+      "test",
+      "catch",
+      "finally"
+    ],
+    "colloquial_aliases": {
+      "create variable x = v": "let x = v",
+      "create constant C = v": "const C = v",
+      "update x = v": "x = v",
+      "show x": "print(x)",
+      "elseif cond:": "elif cond:",
+      "else if cond:": "elif cond:"
+    }
+  },
+  "operators": {
+    "arithmetic": [
+      "+",
+      "-",
+      "*",
+      "/",
+      "//",
+      "%",
+      "**"
+    ],
+    "compound_assignment": [
+      "+=",
+      "-=",
+      "*=",
+      "/="
+    ],
+    "comparison": [
+      "==",
+      "!=",
+      "<",
+      ">",
+      "<=",
+      ">="
+    ],
+    "logical": [
+      "and",
+      "or",
+      "not"
+    ],
+    "membership": [
+      "in",
+      "not in"
+    ],
+    "uncertainty": [
+      "+-"
+    ],
+    "arrows": {
+      "dtn_send": "->",
+      "match_and_lambda": "=>"
+    },
+    "indexing_and_slicing": [
+      "x[i]",
+      "x[-1]",
+      "x[start:stop]",
+      "x[start:stop:step]"
+    ],
+    "precedence_high_to_low": [
+      "postfix (call, index, slice, member)",
+      "power (** right-associative, tighter than unary -)",
+      "unary (-, +)",
+      "uncertain (+-)",
+      "multiplicative (*, /, //, %)",
+      "additive (+, -)",
+      "comparison (==, !=, <, >, <=, >=, in, not in)",
+      "logical not",
+      "logical and",
+      "logical or"
+    ]
+  },
+  "grammar_rules": {
+    "program": "sequence of statements separated by newlines",
+    "block": "optional `:` + newline + 4-space indented statements",
+    "let_const": "let IDENT [: Type] = expr | const IDENT [: Type] = expr",
+    "assign": "target (= | += | -= | *= | /=) expr",
+    "fn_def": "[@decorator] fn IDENT(p1 [: Type], ...) [-> Type]: block",
+    "lambda": "fn(p1, ...): expr | (p1, ...) => expr",
+    "if": "if expr: block (elif expr: block | else if expr: block)* [else: block]",
+    "while": "while expr: block",
+    "for": "for IDENT in iterable: block (iterable can be list, range, str, or dict)",
+    "match": "match expr:\n    pattern => stmt_or_block\n    _ => stmt_or_block",
+    "try_catch": "try: block [catch [IDENT]: block] [finally: block]",
+    "struct": "struct Name:\n    field[: Type][= default]",
+    "use_import": "use <pkg> [as alias] | import \"path.mj\" [as alias]",
+    "test": "test \"name\": block",
+    "contracts": "require cond[, msg] | ensure cond[, msg]",
+    "budget": "budget [energy=qty] [steps=int]: block",
+    "mission": "mission \"name\": block",
+    "dtn_send": "send payload -> channel [priority=int] [ttl=time_qty]",
+    "dtn_receive": "receive channel",
+    "fstring": "f\"text {expr[:fmt]} ...\" (escape literal braces with {{ and }})"
+  },
+  "dimensions_5d": {
+    "order": [
+      "L (m)",
+      "T (s)",
+      "M (kg)",
+      "K (K)",
+      "I (A)"
+    ],
+    "units": {
+      "m": [
+        1.0,
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "cm": [
+        0.01,
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "mm": [
+        0.001,
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "km": [
+        1000.0,
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "au": [
+        149597870700.0,
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "ft": [
+        0.3048,
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "mi": [
+        1609.344,
+        [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "s": [
+        1.0,
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "ms": [
+        0.001,
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "min": [
+        60.0,
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "hr": [
+        3600.0,
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "sol": [
+        88775.244,
+        [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "kg": [
+        1.0,
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "g": [
+        0.001,
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "t": [
+        1000.0,
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "lb": [
+        0.45359237,
+        [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "K": [
+        1.0,
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        0.0
+      ],
+      "degC": [
+        1.0,
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        273.15
+      ],
+      "mps": [
+        1.0,
+        [
+          1,
+          -1,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "kmh": [
+        0.2777777777777778,
+        [
+          1,
+          -1,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "mps2": [
+        1.0,
+        [
+          1,
+          -2,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "N": [
+        1.0,
+        [
+          1,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "kN": [
+        1000.0,
+        [
+          1,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "lbf": [
+        4.4482216152605,
+        [
+          1,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "J": [
+        1.0,
+        [
+          2,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "kJ": [
+        1000.0,
+        [
+          2,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "MJ": [
+        1000000.0,
+        [
+          2,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "Wh": [
+        3600.0,
+        [
+          2,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "kWh": [
+        3600000.0,
+        [
+          2,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "W": [
+        1.0,
+        [
+          2,
+          -3,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "kW": [
+        1000.0,
+        [
+          2,
+          -3,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "Pa": [
+        1.0,
+        [
+          -1,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "kPa": [
+        1000.0,
+        [
+          -1,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "MPa": [
+        1000000.0,
+        [
+          -1,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "bar": [
+        100000.0,
+        [
+          -1,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "atm": [
+        101325.0,
+        [
+          -1,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "psi": [
+        6894.757293168361,
+        [
+          -1,
+          -2,
+          1,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "Hz": [
+        1.0,
+        [
+          0,
+          -1,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "kHz": [
+        1000.0,
+        [
+          0,
+          -1,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "MHz": [
+        1000000.0,
+        [
+          0,
+          -1,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "rpm": [
+        0.016666666666666666,
+        [
+          0,
+          -1,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "V": [
+        1.0,
+        [
+          2,
+          -3,
+          1,
+          0,
+          -1
+        ],
+        0.0
+      ],
+      "mV": [
+        0.001,
+        [
+          2,
+          -3,
+          1,
+          0,
+          -1
+        ],
+        0.0
+      ],
+      "A": [
+        1.0,
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        0.0
+      ],
+      "mA": [
+        0.001,
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        0.0
+      ],
+      "ohm": [
+        1.0,
+        [
+          2,
+          -3,
+          1,
+          0,
+          -2
+        ],
+        0.0
+      ],
+      "B": [
+        1.0,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "KB": [
+        1024.0,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "MB": [
+        1048576.0,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "GB": [
+        1073741824.0,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "pct": [
+        0.01,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "rad": [
+        1.0,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ],
+      "deg": [
+        0.017453292519943295,
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        0.0
+      ]
+    },
+    "aliases": {
+      "meter": "m",
+      "meters": "m",
+      "centimeter": "cm",
+      "centimeters": "cm",
+      "millimeter": "mm",
+      "millimeters": "mm",
+      "kms": "km",
+      "kilometer": "km",
+      "kilometers": "km",
+      "foot": "ft",
+      "feet": "ft",
+      "mile": "mi",
+      "miles": "mi",
+      "sec": "s",
+      "secs": "s",
+      "second": "s",
+      "seconds": "s",
+      "millisecond": "ms",
+      "milliseconds": "ms",
+      "mins": "min",
+      "minute": "min",
+      "minutes": "min",
+      "hrs": "hr",
+      "hour": "hr",
+      "hours": "hr",
+      "sols": "sol",
+      "kgs": "kg",
+      "kilogram": "kg",
+      "kilograms": "kg",
+      "gram": "g",
+      "grams": "g",
+      "ton": "t",
+      "tons": "t",
+      "tonne": "t",
+      "tonnes": "t",
+      "pound": "lb",
+      "pounds": "lb",
+      "kelvin": "K",
+      "kelvins": "K",
+      "celsius": "degC",
+      "kmph": "kmh",
+      "newton": "N",
+      "newtons": "N",
+      "kilonewton": "kN",
+      "kilonewtons": "kN",
+      "pound_force": "lbf",
+      "joule": "J",
+      "joules": "J",
+      "kilojoule": "kJ",
+      "kilojoules": "kJ",
+      "megajoule": "MJ",
+      "megajoules": "MJ",
+      "watt_hour": "Wh",
+      "watt_hours": "Wh",
+      "kilowatt_hour": "kWh",
+      "kilowatt_hours": "kWh",
+      "watt": "W",
+      "watts": "W",
+      "kilowatt": "kW",
+      "kilowatts": "kW",
+      "pascal": "Pa",
+      "pascals": "Pa",
+      "kilopascal": "kPa",
+      "kilopascals": "kPa",
+      "megapascal": "MPa",
+      "megapascals": "MPa",
+      "bars": "bar",
+      "hertz": "Hz",
+      "kilohertz": "kHz",
+      "megahertz": "MHz",
+      "volt": "V",
+      "volts": "V",
+      "millivolt": "mV",
+      "millivolts": "mV",
+      "amp": "A",
+      "amps": "A",
+      "ampere": "A",
+      "amperes": "A",
+      "milliamp": "mA",
+      "milliamps": "mA",
+      "milliampere": "mA",
+      "milliamperes": "mA",
+      "ohms": "ohm",
+      "byte": "B",
+      "bytes": "B",
+      "kilobyte": "KB",
+      "kilobytes": "KB",
+      "megabyte": "MB",
+      "megabytes": "MB",
+      "gigabyte": "GB",
+      "gigabytes": "GB",
+      "percent": "pct",
+      "radian": "rad",
+      "radians": "rad",
+      "degree": "deg",
+      "degrees": "deg"
+    },
+    "compound_literals": [
+      "m/s",
+      "m/s2",
+      "km/h"
+    ],
+    "quantity_methods_and_props": [
+      ".to(\"unit\")",
+      ".si",
+      ".value",
+      ".unit"
+    ]
+  },
+  "builtins": {
+    "print": {
+      "params": [
+        "*args"
+      ],
+      "kind": "fn",
+      "category": "core",
+      "doc": "Print values to output"
+    },
+    "show": {
+      "params": [
+        "*args"
+      ],
+      "kind": "fn",
+      "category": "core",
+      "doc": "Colloquial alias for print"
+    },
+    "len": {
+      "params": [
+        "obj"
+      ],
+      "kind": "fn",
+      "category": "core",
+      "doc": "Length of sequence, dict, or string"
+    },
+    "range": {
+      "params": [
+        "start",
+        "stop?",
+        "step?"
+      ],
+      "kind": "fn",
+      "category": "core",
+      "doc": "Generate integer range list"
+    },
+    "str": {
+      "params": [
+        "val"
+      ],
+      "kind": "fn",
+      "category": "core",
+      "doc": "Convert value to string"
+    },
+    "int": {
+      "params": [
+        "val"
+      ],
+      "kind": "fn",
+      "category": "core",
+      "doc": "Convert value to integer"
+    },
+    "float": {
+      "params": [
+        "val"
+      ],
+      "kind": "fn",
+      "category": "core",
+      "doc": "Convert value to float"
+    },
+    "abs": {
+      "params": [
+        "x"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Absolute value (preserves Quantity units)"
+    },
+    "round": {
+      "params": [
+        "x",
+        "digits?"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Round number or Quantity to digits"
+    },
+    "append": {
+      "params": [
+        "list",
+        "item"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "Append item to list"
+    },
+    "pop": {
+      "params": [
+        "list",
+        "index?"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "Pop item from list or dict"
+    },
+    "extend": {
+      "params": [
+        "list",
+        "other"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "Extend list with items"
+    },
+    "move": {
+      "params": [
+        "val"
+      ],
+      "kind": "fn",
+      "category": "ownership",
+      "doc": "Linear ownership transfer"
+    },
+    "tmr": {
+      "params": [
+        "val",
+        "label?"
+      ],
+      "kind": "fn",
+      "category": "tmr",
+      "doc": "Create Triple Modular Redundant value"
+    },
+    "inject_fault": {
+      "params": [
+        "tmr_val",
+        "slot",
+        "bad_val"
+      ],
+      "kind": "fn",
+      "category": "tmr",
+      "doc": "Inject radiation fault into TMR slot 0..2"
+    },
+    "read": {
+      "params": [
+        "tmr_val"
+      ],
+      "kind": "fn",
+      "category": "tmr",
+      "doc": "Majority-vote and scrub TMR value"
+    },
+    "uncertain": {
+      "params": [
+        "val",
+        "tol"
+      ],
+      "kind": "fn",
+      "category": "uncertain",
+      "doc": "Create UncertainValue (val +- tol)"
+    },
+    "link_delay": {
+      "params": [
+        "channel",
+        "delay"
+      ],
+      "kind": "fn",
+      "category": "dtn",
+      "doc": "Configure DTN link light-time delay"
+    },
+    "advance_clock": {
+      "params": [
+        "duration"
+      ],
+      "kind": "fn",
+      "category": "dtn",
+      "doc": "Advance DTN simulation clock"
+    },
+    "clock": {
+      "params": [],
+      "kind": "fn",
+      "category": "dtn",
+      "doc": "Return current DTN simulation clock"
+    },
+    "spend": {
+      "params": [
+        "energy"
+      ],
+      "kind": "fn",
+      "category": "budget",
+      "doc": "Consume energy from active budget"
+    },
+    "pending_bundles": {
+      "params": [
+        "channel"
+      ],
+      "kind": "fn",
+      "category": "dtn",
+      "doc": "Count queued DTN bundles on channel"
+    },
+    "dropped_bundles": {
+      "params": [],
+      "kind": "fn",
+      "category": "dtn",
+      "doc": "Count expired DTN bundles"
+    },
+    "quantity": {
+      "params": [
+        "val",
+        "unit"
+      ],
+      "kind": "fn",
+      "category": "units",
+      "doc": "Construct Quantity from value and unit name"
+    },
+    "define_unit": {
+      "params": [
+        "name",
+        "scale_qty"
+      ],
+      "kind": "fn",
+      "category": "units",
+      "doc": "Register custom unit relative to Quantity"
+    },
+    "set_seed": {
+      "params": [
+        "seed"
+      ],
+      "kind": "fn",
+      "category": "rng",
+      "doc": "Seed isolated deterministic PRNG"
+    },
+    "rand": {
+      "params": [],
+      "kind": "fn",
+      "category": "rng",
+      "doc": "Deterministic float in [0.0, 1.0)"
+    },
+    "rand_range": {
+      "params": [
+        "lo",
+        "hi"
+      ],
+      "kind": "fn",
+      "category": "rng",
+      "doc": "Deterministic random int or float in [lo, hi]"
+    },
+    "math_sin": {
+      "params": [
+        "x"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Sine of angle in radians"
+    },
+    "math_cos": {
+      "params": [
+        "x"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Cosine of angle in radians"
+    },
+    "math_tan": {
+      "params": [
+        "x"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Tangent of angle in radians"
+    },
+    "math_asin": {
+      "params": [
+        "x"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Arcsine in [-1, 1]"
+    },
+    "math_acos": {
+      "params": [
+        "x"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Arccosine in [-1, 1]"
+    },
+    "math_atan2": {
+      "params": [
+        "y",
+        "x"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Two-argument arctangent"
+    },
+    "math_sqrt": {
+      "params": [
+        "x"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Square root (x >= 0)"
+    },
+    "math_pow": {
+      "params": [
+        "x",
+        "y"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Power x^y"
+    },
+    "math_exp": {
+      "params": [
+        "x"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Exponential e^x"
+    },
+    "math_log": {
+      "params": [
+        "x",
+        "base?"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Logarithm (x > 0)"
+    },
+    "math_floor": {
+      "params": [
+        "x"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Floor integer"
+    },
+    "math_ceil": {
+      "params": [
+        "x"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Ceiling integer"
+    },
+    "math_pi": {
+      "params": [],
+      "kind": "const",
+      "category": "math",
+      "doc": "Constant pi"
+    },
+    "math_e": {
+      "params": [],
+      "kind": "const",
+      "category": "math",
+      "doc": "Constant e"
+    },
+    "clamp": {
+      "params": [
+        "x",
+        "lo",
+        "hi"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Clamp x to [lo, hi]"
+    },
+    "lerp": {
+      "params": [
+        "a",
+        "b",
+        "t"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Linear interpolation a + (b - a) * t"
+    },
+    "min": {
+      "params": [
+        "*args"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Minimum of args or iterable"
+    },
+    "max": {
+      "params": [
+        "*args"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Maximum of args or iterable"
+    },
+    "sum": {
+      "params": [
+        "iterable",
+        "start?"
+      ],
+      "kind": "fn",
+      "category": "math",
+      "doc": "Sum of iterable elements"
+    },
+    "vec_dot": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "kind": "fn",
+      "category": "vector",
+      "doc": "Dot product of two vectors"
+    },
+    "vec_norm": {
+      "params": [
+        "a"
+      ],
+      "kind": "fn",
+      "category": "vector",
+      "doc": "Euclidean L2 norm of vector"
+    },
+    "sorted": {
+      "params": [
+        "iterable",
+        "reverse?",
+        "key?"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "Return sorted list"
+    },
+    "reversed": {
+      "params": [
+        "iterable"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "Return reversed list"
+    },
+    "enumerate": {
+      "params": [
+        "iterable",
+        "start?"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "Return list of [index, value] pairs"
+    },
+    "zip": {
+      "params": [
+        "*iterables"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "Zip iterables into list of lists"
+    },
+    "map": {
+      "params": [
+        "fn",
+        "iterable"
+      ],
+      "kind": "fn",
+      "category": "functional",
+      "doc": "Apply fn to every element"
+    },
+    "filter": {
+      "params": [
+        "fn",
+        "iterable"
+      ],
+      "kind": "fn",
+      "category": "functional",
+      "doc": "Keep elements where fn(el) is truthy"
+    },
+    "reduce": {
+      "params": [
+        "fn",
+        "iterable",
+        "initial?"
+      ],
+      "kind": "fn",
+      "category": "functional",
+      "doc": "Fold iterable left with fn(acc, el)"
+    },
+    "any": {
+      "params": [
+        "iterable"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "True if any element is truthy"
+    },
+    "all": {
+      "params": [
+        "iterable"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "True if all elements are truthy"
+    },
+    "keys": {
+      "params": [
+        "dict"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "List of dict keys"
+    },
+    "values": {
+      "params": [
+        "dict"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "List of dict values"
+    },
+    "items": {
+      "params": [
+        "dict"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "List of [key, value] pairs"
+    },
+    "has_key": {
+      "params": [
+        "dict",
+        "key"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "True if key in dict"
+    },
+    "unique": {
+      "params": [
+        "iterable"
+      ],
+      "kind": "fn",
+      "category": "collection",
+      "doc": "Order-preserving deduplicated list"
+    },
+    "split": {
+      "params": [
+        "s",
+        "sep?"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Split string by separator"
+    },
+    "join": {
+      "params": [
+        "sep",
+        "items"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Join string list with separator"
+    },
+    "trim": {
+      "params": [
+        "s",
+        "chars?"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Strip leading/trailing whitespace"
+    },
+    "upper": {
+      "params": [
+        "s"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Uppercase string"
+    },
+    "lower": {
+      "params": [
+        "s"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Lowercase string"
+    },
+    "replace": {
+      "params": [
+        "s",
+        "old",
+        "new"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Replace substring occurrences"
+    },
+    "contains": {
+      "params": [
+        "haystack",
+        "needle"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Check if needle is in haystack"
+    },
+    "starts_with": {
+      "params": [
+        "s",
+        "prefix"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Check prefix"
+    },
+    "ends_with": {
+      "params": [
+        "s",
+        "suffix"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Check suffix"
+    },
+    "ord": {
+      "params": [
+        "ch"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Unicode code point of single char"
+    },
+    "chr": {
+      "params": [
+        "code"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Character for Unicode code point"
+    },
+    "substr": {
+      "params": [
+        "s",
+        "start",
+        "length?"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Substring from start"
+    },
+    "fmt": {
+      "params": [
+        "template",
+        "*args"
+      ],
+      "kind": "fn",
+      "category": "string",
+      "doc": "Format template string"
+    },
+    "json_encode": {
+      "params": [
+        "obj"
+      ],
+      "kind": "fn",
+      "category": "data",
+      "doc": "Serialize value to JSON string"
+    },
+    "json_decode": {
+      "params": [
+        "s"
+      ],
+      "kind": "fn",
+      "category": "data",
+      "doc": "Parse JSON string"
+    },
+    "csv_parse": {
+      "params": [
+        "text"
+      ],
+      "kind": "fn",
+      "category": "data",
+      "doc": "Parse CSV text into rows"
+    },
+    "csv_encode": {
+      "params": [
+        "rows"
+      ],
+      "kind": "fn",
+      "category": "data",
+      "doc": "Encode rows into CSV text"
+    },
+    "sha256_hash": {
+      "params": [
+        "s"
+      ],
+      "kind": "fn",
+      "category": "crypto",
+      "doc": "Hex SHA-256 digest"
+    },
+    "hmac_sha256": {
+      "params": [
+        "key",
+        "msg"
+      ],
+      "kind": "fn",
+      "category": "crypto",
+      "doc": "Hex HMAC-SHA256 digest"
+    },
+    "utc_now": {
+      "params": [],
+      "kind": "fn",
+      "category": "time",
+      "doc": "Current UTC ISO-8601 timestamp"
+    },
+    "bit_and": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "kind": "fn",
+      "category": "bitwise",
+      "doc": "Bitwise AND"
+    },
+    "bit_or": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "kind": "fn",
+      "category": "bitwise",
+      "doc": "Bitwise OR"
+    },
+    "bit_xor": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "kind": "fn",
+      "category": "bitwise",
+      "doc": "Bitwise XOR"
+    },
+    "bit_shl": {
+      "params": [
+        "a",
+        "shift"
+      ],
+      "kind": "fn",
+      "category": "bitwise",
+      "doc": "Bitwise left shift"
+    },
+    "bit_shr": {
+      "params": [
+        "a",
+        "shift"
+      ],
+      "kind": "fn",
+      "category": "bitwise",
+      "doc": "Bitwise right shift"
+    },
+    "read_file": {
+      "params": [
+        "path"
+      ],
+      "kind": "fn",
+      "category": "io",
+      "doc": "Read UTF-8 file contents (blocked in sandbox)"
+    },
+    "write_file": {
+      "params": [
+        "path",
+        "content"
+      ],
+      "kind": "fn",
+      "category": "io",
+      "doc": "Write UTF-8 file (blocked in sandbox)"
+    },
+    "append_file": {
+      "params": [
+        "path",
+        "content"
+      ],
+      "kind": "fn",
+      "category": "io",
+      "doc": "Append UTF-8 text to file (blocked in sandbox)"
+    },
+    "file_exists": {
+      "params": [
+        "path"
+      ],
+      "kind": "fn",
+      "category": "io",
+      "doc": "Check if file exists (blocked in sandbox)"
+    },
+    "write_bytes": {
+      "params": [
+        "path",
+        "data"
+      ],
+      "kind": "fn",
+      "category": "io",
+      "doc": "Write raw bytes to file (blocked in sandbox)"
+    },
+    "ffi_call": {
+      "params": [
+        "module",
+        "func",
+        "*args"
+      ],
+      "kind": "fn",
+      "category": "ffi",
+      "doc": "Invoke Python module function (blocked in sandbox)"
+    }
+  },
+  "builtin_packages": {
+    "astro": [
+      "G0",
+      "MARS_G",
+      "AU",
+      "MU_EARTH",
+      "MU_MARS",
+      "MU_SUN",
+      "hohmann_delta_v(r1, r2, mu?)",
+      "orbital_velocity(r, mu?)",
+      "escape_velocity(r, mu?)",
+      "vis_viva(r, a, mu?)"
+    ],
+    "dtn-bpv7": [
+      "PRIORITIES",
+      "create_bundle(payload, dst, priority?, ttl_s?)",
+      "validate_bundle(bundle)",
+      "bundle_hash(bundle)"
+    ],
+    "tensor": [
+      "dot(a, b)",
+      "norm(a)",
+      "add(a, b)",
+      "sub(a, b)",
+      "scale(a, s)",
+      "matmul(A, B)",
+      "zeros(n, cols?)",
+      "argmax(a)",
+      "softmax(a)",
+      "relu(x)",
+      "sigmoid(x)"
+    ],
+    "web": [
+      "response(status, body, headers?)",
+      "json_response(data, status?)",
+      "ok(data)",
+      "bad_request(msg?)",
+      "not_found(msg?)"
+    ],
+    "crypto": [
+      "sha256(s)",
+      "hmac_sha256(key, msg)",
+      "sign_envelope(payload, secret)",
+      "verify_envelope(envelope, secret)"
+    ]
+  },
+  "error_codes": {
+    "UNIT": "PYR-ERR-0001",
+    "OWNERSHIP": "PYR-ERR-0002",
+    "CONST": "PYR-ERR-0003",
+    "SCOPE": "PYR-ERR-0004",
+    "ARITY": "PYR-ERR-0005",
+    "NESTED_LOOP": "PYR-ERR-0006",
+    "PARALLEL_LOOP": "PYR-ERR-0007",
+    "RAM": "PYR-ERR-0008",
+    "SYNTAX": "PYR-ERR-0010",
+    "PARSE": "PYR-ERR-0011",
+    "CONTRACT": "PYR-ERR-0012",
+    "BUDGET": "PYR-ERR-0013",
+    "RADIATION": "PYR-ERR-0014",
+    "MATH": "PYR-ERR-0015",
+    "BOUNDS": "PYR-ERR-0016",
+    "TYPE": "PYR-ERR-0017",
+    "IO": "PYR-ERR-0018",
+    "IMPORT": "PYR-ERR-0019",
+    "MISSION": "PYR-ERR-0020",
+    "RUNTIME": "PYR-ERR-0021",
+    "LINT": "PYR-ERR-0022"
+  },
+  "canonical_idioms": {
+    "physics_and_electrical": "let p = 12 V * 2.5 A\nprint(p.to(\"W\"))",
+    "uncertainty": "let s = (10.0 m +- 0.2 m) + (5.0 m +- 0.1 m)\nrequire s.within(14.5 m, 15.5 m), \"out of bounds\"",
+    "tmr_fault_healing": "let bat = tmr(100 Wh, \"bat\")\ninject_fault(bat, 1, -1 Wh)\nprint(read(bat), bat.healed)",
+    "dtn_messaging": "link_delay(\"earth\", 14 min)\nsend \"OK\" -> \"earth\" priority=10, ttl=1 sol\nadvance_clock(14 min)\nlet msg = receive \"earth\"",
+    "contracts_and_budget": "fn safe_div(a, b):\n    require b != 0, \"zero divisor\"\n    return a / b\nbudget energy=50 Wh, steps=1000:\n    spend(5 Wh)\n    print(safe_div(10, 2))",
+    "struct_and_fstring": "struct Rover:\n    name: str\n    battery: Wh = 400 Wh\nlet r = Rover(name=\"Ares\")\nprint(f\"{r.name}: {r.battery}\")",
+    "try_catch": "try:\n    fail \"recoverable sensor timeout\"\ncatch err:\n    print(f\"Handled {err.code}: {err.message}\")"
+  },
+  "anti_patterns": [
+    {
+      "wrong": "def f(x):",
+      "correct": "fn f(x):",
+      "reason": "Functions use fn, not Python def."
+    },
+    {
+      "wrong": "True / False / None / null",
+      "correct": "true / false / none",
+      "reason": "Literals are lowercase."
+    },
+    {
+      "wrong": "x = 10 (undeclared)",
+      "correct": "let x = 10",
+      "reason": "Variables must be declared with let or const."
+    },
+    {
+      "wrong": "100 km + 20 s",
+      "correct": "Convert or use compatible dimensions",
+      "reason": "Incompatible physical dimensions raise UnitError."
+    },
+    {
+      "wrong": "x === y / x !== y / && / ||",
+      "correct": "x == y / x != y / and / or",
+      "reason": "Use standard MyraPGL comparison and logical operators."
+    },
+    {
+      "wrong": "if x > 0 { print(x); }",
+      "correct": "if x > 0:\n    print(x)",
+      "reason": "Blocks use 4-space indentation, never braces or semicolons."
+    },
+    {
+      "wrong": "const arr = [1, 2]; arr[0] = 9",
+      "correct": "let arr = [1, 2]; arr[0] = 9",
+      "reason": "const containers cannot be mutated."
+    },
+    {
+      "wrong": "let a = move(b); print(b)",
+      "correct": "let a = move(b); print(a)",
+      "reason": "Reading a variable after move() violates linear ownership (PYR-ERR-0002)."
+    },
+    {
+      "wrong": "read_file(\"x\") in sandbox",
+      "correct": "Pass data directly or use non-sandbox CLI for host I/O",
+      "reason": "File I/O and ffi_call are blocked in sandbox mode."
+    }
+  ]
+}

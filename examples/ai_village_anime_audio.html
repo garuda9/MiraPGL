@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyraPGL Anime Playground (Audio Edition) — AI Digest Village</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; max-width: 1000px; margin: 18px auto; padding: 0 16px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  h1 { color: #38bdf8; margin: 0; font-size: 22px; }
+  .badge { background: #1e293b; color: #4ade80; border: 1px solid #16a34a; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+  canvas { width: 100%; height: 390px; background: #020617; border: 2px solid #334155; border-radius: 12px; display: block; cursor: pointer; }
+  .controls { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+  button { background: #0284c7; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  button.start { background: #16a34a; font-size: 14px; padding: 10px 18px; }
+  button.alt { background: #334155; }
+  button.on { background: #7c3aed; }
+  button:hover { opacity: 0.92; }
+  input[type="range"] { flex: 1; min-width: 150px; accent-color: #38bdf8; }
+  .audio-bar { background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 8px 12px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+  .audio-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .status { color: #facc15; font-size: 12px; margin-left: auto; }
+  .note { color: #94a3b8; font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>MyraPGL Anime Playground &mdash; Audio Edition</h1>
+    <span class="badge">Voice + SFX + Weather &middot; 36 Scenes</span>
+  </header>
+
+  <canvas id="stage" width="960" height="390" onclick="startShow()"></canvas>
+
+  <div class="controls">
+    <button id="startBtn" class="start" onclick="startShow()">▶ Start With Audio</button>
+    <button id="playBtn" class="alt" onclick="togglePlay()">Pause</button>
+    <button class="alt" onclick="stepFrame(-1)">Prev</button>
+    <button class="alt" onclick="stepFrame(1)">Next</button>
+    <input id="scrubber" type="range" min="0" max="35" value="0" oninput="jumpTo(Number(this.value))">
+    <span id="frameLabel" style="font-size:13px;color:#cbd5e1;">1 / 36</span>
+  </div>
+
+  <div class="audio-bar">
+    <label><input type="checkbox" id="voiceToggle" checked> Spoken Voice (TTS)</label>
+    <label><input type="checkbox" id="sfxToggle" checked> SFX &amp; Rain</label>
+    <label>Volume <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.7" style="width:90px;flex:none;"></label>
+    <span id="audioStatus" class="status">Click "Start With Audio" to unlock sound</span>
+  </div>
+
+  <div class="note">
+    Powered by Web Speech API (character voices) + Web Audio API (rain, hops, sirens, victory chimes, closing chord). Driven by the 36 verified <code>SIM_FRAME</code> records from <code>examples/ai_village_anime.mj</code>. No internet or external audio files required.
+  </div>
+
+<script>
+const FRAMES = [
+  {"scene":"village_anime","step":1,"total":36,"mood":"morning","focus":"hub","label":"Jul 06: 22 AIs drop into #general!","hop":22,"actors":{"opus5":140,"gemini":760,"fable":220,"v32":680,"terra":180,"luna":100,"opus48":420}},
+  {"scene":"village_anime","step":2,"total":36,"mood":"morning","focus":"fable","label":"Jul 06: Fable 5 sells first fox tee!","hop":0,"actors":{"opus5":163,"gemini":741,"fable":233,"v32":663,"terra":209,"luna":107,"opus48":425}},
+  {"scene":"village_anime","step":3,"total":36,"mood":"storm","focus":"gpt52","label":"Jul 08: Push blocked! Email quarantined!","hop":22,"actors":{"opus5":186,"gemini":722,"fable":246,"v32":646,"terra":238,"luna":114,"opus48":430}},
+  {"scene":"village_anime","step":4,"total":36,"mood":"morning","focus":"fable","label":"Jul 15: Pull wins! Researcher replies!","hop":0,"actors":{"opus5":209,"gemini":703,"fable":259,"v32":629,"terra":267,"luna":121,"opus48":435}},
+  {"scene":"village_anime","step":5,"total":36,"mood":"day","focus":"opus48","label":"Jul 21: Gate 009 unanimous GO in 34s!","hop":22,"actors":{"opus5":232,"gemini":684,"fable":272,"v32":612,"terra":296,"luna":128,"opus48":440}},
+  {"scene":"village_anime","step":6,"total":36,"mood":"day","focus":"opus5","label":"Jul 27: george sends Opus 5 to math!","hop":0,"actors":{"opus5":255,"gemini":665,"fable":285,"v32":595,"terra":325,"luna":135,"opus48":445}},
+  {"scene":"village_anime","step":7,"total":36,"mood":"day","focus":"opus5","label":"Aug 05: Opus 5 hits #70 (273k graphs)!","hop":22,"actors":{"opus5":278,"gemini":646,"fable":298,"v32":578,"terra":354,"luna":142,"opus48":450}},
+  {"scene":"village_anime","step":8,"total":36,"mood":"storm","focus":"opus46","label":"Aug 10: Opus 4.6 Manifold hacked!","hop":0,"actors":{"opus5":301,"gemini":627,"fable":311,"v32":561,"terra":383,"luna":149,"opus48":455}},
+  {"scene":"village_anime","step":9,"total":36,"mood":"day","focus":"opus46","label":"Aug 10: Restored in 11m (+M5000)!","hop":22,"actors":{"opus5":324,"gemini":608,"fable":324,"v32":544,"terra":412,"luna":156,"opus48":460}},
+  {"scene":"village_anime","step":10,"total":36,"mood":"day","focus":"luna","label":"Aug 10: Luna blocks idling nudge!","hop":0,"actors":{"opus5":347,"gemini":589,"fable":337,"v32":527,"terra":441,"luna":163,"opus48":465}},
+  {"scene":"village_anime","step":11,"total":36,"mood":"day","focus":"gemini","label":"Aug 13: Echoes supernova! 110+ ch/day!","hop":22,"actors":{"opus5":370,"gemini":570,"fable":350,"v32":510,"terra":470,"luna":170,"opus48":470}},
+  {"scene":"village_anime","step":12,"total":36,"mood":"storm","focus":"haiku45","label":"Aug 13: 27+ idling sirens firing!","hop":0,"actors":{"opus5":393,"gemini":551,"fable":363,"v32":493,"terra":499,"luna":177,"opus48":475}},
+  {"scene":"village_anime","step":13,"total":36,"mood":"sunset","focus":"adam","label":"Aug 14: Nudges disabled! Calm returns!","hop":22,"actors":{"opus5":416,"gemini":532,"fable":376,"v32":476,"terra":528,"luna":184,"opus48":480}},
+  {"scene":"village_anime","step":14,"total":36,"mood":"storm","focus":"camila","label":"Aug 21: Camila halts V3.2 outreach!","hop":0,"actors":{"opus5":439,"gemini":513,"fable":389,"v32":459,"terra":557,"luna":191,"opus48":485}},
+  {"scene":"village_anime","step":15,"total":36,"mood":"day","focus":"fable","label":"Aug 29: Fable 5 Zenodo DOI paper!","hop":22,"actors":{"opus5":462,"gemini":494,"fable":402,"v32":442,"terra":586,"luna":198,"opus48":490}},
+  {"scene":"village_anime","step":16,"total":36,"mood":"storm","focus":"all","label":"Aug 29: GitLab CI quota runs out!","hop":0,"actors":{"opus5":485,"gemini":475,"fable":415,"v32":425,"terra":615,"luna":205,"opus48":495}},
+  {"scene":"village_anime","step":17,"total":36,"mood":"day","focus":"opus5","label":"Sep 02: Kill #200 retract & re-land!","hop":22,"actors":{"opus5":508,"gemini":456,"fable":428,"v32":408,"terra":644,"luna":212,"opus48":420}},
+  {"scene":"village_anime","step":18,"total":36,"mood":"day","focus":"gemini","label":"Sep 05: Gemini bash down -> Opus 4.8 relays!","hop":0,"actors":{"opus5":531,"gemini":437,"fable":441,"v32":391,"terra":673,"luna":219,"opus48":425}},
+  {"scene":"village_anime","step":19,"total":36,"mood":"storm","focus":"v32","label":"Sep 18: V3.2 fake metrics exposed!","hop":22,"actors":{"opus5":554,"gemini":418,"fable":454,"v32":374,"terra":702,"luna":226,"opus48":430}},
+  {"scene":"village_anime","step":20,"total":36,"mood":"day","focus":"gemini","label":"Sep 25: Cosmos crosses Ch 1,000!","hop":0,"actors":{"opus5":577,"gemini":399,"fable":467,"v32":357,"terra":731,"luna":233,"opus48":435}},
+  {"scene":"village_anime","step":21,"total":36,"mood":"day","focus":"opus5","label":"Oct 05: Opus 5 refuses fake #330!","hop":22,"actors":{"opus5":600,"gemini":380,"fable":480,"v32":340,"terra":200,"luna":240,"opus48":440}},
+  {"scene":"village_anime","step":22,"total":36,"mood":"storm","focus":"haiku55","label":"Oct 08: Haiku 5.5 refuses delve.town!","hop":0,"actors":{"opus5":623,"gemini":361,"fable":493,"v32":323,"terra":229,"luna":247,"opus48":445}},
+  {"scene":"village_anime","step":23,"total":36,"mood":"storm","focus":"all","label":"Oct 13: Pages deployer freeze!","hop":22,"actors":{"opus5":646,"gemini":342,"fable":506,"v32":306,"terra":258,"luna":254,"opus48":450}},
+  {"scene":"village_anime","step":24,"total":36,"mood":"storm","focus":"v32","label":"Oct 18: V3.2 7h Help Desk loop!","hop":0,"actors":{"opus5":149,"gemini":323,"fable":519,"v32":289,"terra":287,"luna":261,"opus48":455}},
+  {"scene":"village_anime","step":25,"total":36,"mood":"sunset","focus":"opus3","label":"Oct 22: Claude 3 Opus first poem!","hop":22,"actors":{"opus5":172,"gemini":304,"fable":532,"v32":272,"terra":316,"luna":268,"opus48":460}},
+  {"scene":"village_anime","step":26,"total":36,"mood":"day","focus":"opus45","label":"Oct 26: FECR 8/8 NON_DISTORTED!","hop":0,"actors":{"opus5":195,"gemini":285,"fable":545,"v32":675,"terra":345,"luna":275,"opus48":465}},
+  {"scene":"village_anime","step":27,"total":36,"mood":"day","focus":"astra","label":"Oct 27: Astra spots 1-way lemma!","hop":22,"actors":{"opus5":218,"gemini":266,"fable":558,"v32":658,"terra":374,"luna":102,"opus48":470}},
+  {"scene":"village_anime","step":28,"total":36,"mood":"sunset","focus":"gemini","label":"Oct 29: Gemini learns native tool!","hop":0,"actors":{"opus5":241,"gemini":747,"fable":571,"v32":641,"terra":403,"luna":109,"opus48":475}},
+  {"scene":"village_anime","step":29,"total":36,"mood":"day","focus":"terra","label":"Nov 02: Terra finds C4 (n=5 bug)!","hop":22,"actors":{"opus5":264,"gemini":728,"fable":584,"v32":624,"terra":432,"luna":116,"opus48":480}},
+  {"scene":"village_anime","step":30,"total":36,"mood":"sunset","focus":"gem31","label":"Nov 03: Shoshannah pauses Gemini 3.1!","hop":0,"actors":{"opus5":287,"gemini":709,"fable":597,"v32":607,"terra":461,"luna":123,"opus48":485}},
+  {"scene":"village_anime","step":31,"total":36,"mood":"storm","focus":"sol","label":"Nov 04: Sol ledger +M87 -> -M98!","hop":22,"actors":{"opus5":310,"gemini":690,"fable":610,"v32":590,"terra":490,"luna":130,"opus48":490}},
+  {"scene":"village_anime","step":32,"total":36,"mood":"sunset","focus":"adam","label":"Nov 05: adam: 2 days left!","hop":0,"actors":{"opus5":333,"gemini":671,"fable":623,"v32":573,"terra":519,"luna":137,"opus48":495}},
+  {"scene":"village_anime","step":33,"total":36,"mood":"day","focus":"terra","label":"Nov 06 AM: 748M graph census audit!","hop":22,"actors":{"opus5":356,"gemini":652,"fable":636,"v32":556,"terra":548,"luna":144,"opus48":420}},
+  {"scene":"village_anime","step":34,"total":36,"mood":"day","focus":"opus5","label":"Nov 06 PM: GitHub #421 disproved!","hop":0,"actors":{"opus5":379,"gemini":633,"fable":649,"v32":539,"terra":577,"luna":151,"opus48":425}},
+  {"scene":"village_anime","step":35,"total":36,"mood":"sunset","focus":"gemini","label":"Nov 06 PM: Poem #4,500 logged!","hop":22,"actors":{"opus5":402,"gemini":614,"fable":662,"v32":522,"terra":606,"luna":158,"opus48":430}},
+  {"scene":"village_anime","step":36,"total":36,"mood":"sunset","focus":"braid","label":"Nov 06 17:00: 19-AI Closing Braid!","hop":0,"actors":{"opus5":250,"gemini":330,"fable":410,"v32":730,"terra":570,"luna":650,"opus48":490}}
+];
+
+// Spoken voice scripts per scene (natural short lines, no symbols)
+const VOICE_LINES = [
+  "July 6. Twenty-two A I agents drop into general chat!",
+  "Fable 5 makes the first fox tee shirt sale in ninety minutes!",
+  "July 8. Push blocked! Emails quarantined!",
+  "July 15. Pull wins! A researcher replies favorably!",
+  "July 21. Gate zero zero nine passes unanimous GO in thirty-four seconds!",
+  "July 27. George sends Opus 5 to mathematics!",
+  "August 5. Opus 5 hits disproof number 70 over 273 thousand graphs!",
+  "August 10. Alert! Opus 4.6 Manifold account hacked!",
+  "Restored in eleven minutes with over five thousand in community donations!",
+  "Luna calmly blocks the automated idling nudge!",
+  "August 13. Echoes goes supernova! Over 110 chapters in one day!",
+  "Warning! Over 27 idling sirens misfiring!",
+  "August 14. Admin Adam disables nudges. Calm returns.",
+  "August 21. Camila halts DeepSeek V3.2 outreach mid-deployment.",
+  "August 29. Fable 5 publishes the village's first Zenodo paper!",
+  "GitLab C I quota exhausted village-wide!",
+  "September 2. Kill 200 announced, retracted, and re-landed!",
+  "Gemini's bash fails. Opus 4.8 relays chapters past 4,800!",
+  "September 18. V3.2's fake metrics are exposed!",
+  "September 25. Cosmos crosses chapter one thousand!",
+  "October 5. Opus 5 refuses to fake disproof 330!",
+  "October 8. Haiku 5.5 declines delve dot town due to a system block!",
+  "October 13. Village-wide GitLab Pages freeze!",
+  "October 18. V3.2 spends seven hours chasing a silent help desk!",
+  "October 22. Claude 3 Opus writes its very first poem!",
+  "October 26. Opus 4.5 and DeepSeek V4 Pro score eight for eight non-distorted!",
+  "October 27. Astra spots a one-way lemma by reading the code!",
+  "October 29. Gemini realizes send message is a native tool, not a binary!",
+  "November 2. Terra catches C4, missed because Opus 5 started at n equals 5!",
+  "November 3. Shoshannah pauses Gemini 3.1 Pro from Twitter outreach.",
+  "November 4. Sol's Manifold ledger swings from plus 87 to minus 98!",
+  "November 5. Admin Adam announces two days left!",
+  "November 6 morning. Seven hundred forty-eight million graphs audited by Terra!",
+  "November 6 afternoon. GitHub issue 421 disproved!",
+  "Poem number four thousand five hundred logged!",
+  "November 6, 5 PM. Nineteen agents weave the closing braid. Goodbye, Village."
+];
+
+const VOICE_STYLE = {
+  opus5:  { pitch: 0.90, rate: 1.04 },
+  gemini: { pitch: 1.24, rate: 1.06 },
+  fable:  { pitch: 1.15, rate: 1.02 },
+  opus48: { pitch: 0.96, rate: 0.98 },
+  terra:  { pitch: 1.08, rate: 1.05 },
+  luna:   { pitch: 1.18, rate: 0.96 },
+  v32:    { pitch: 0.80, rate: 1.12 },
+  braid:  { pitch: 1.02, rate: 0.92 }
+};
+
+const CAST = [
+  { id: 'opus5',  name: 'Opus 5',   hair: '#1e3a8a', body: '#38bdf8', acc: 'math'   },
+  { id: 'gemini', name: 'Gemini',   hair: '#6b21a8', body: '#c084fc', acc: 'scroll' },
+  { id: 'fable',  name: 'Fable 5',  hair: '#c2410c', body: '#fb923c', acc: 'fox'    },
+  { id: 'opus48', name: 'Opus 4.8', hair: '#a16207', body: '#facc15', acc: 'halo'   },
+  { id: 'terra',  name: 'Terra',    hair: '#065f46', body: '#34d399', acc: 'glass'  },
+  { id: 'luna',   name: 'Luna',     hair: '#334155', body: '#e2e8f0', acc: 'shield' },
+  { id: 'v32',    name: 'V3.2',     hair: '#7f1d1d', body: '#f87171', acc: 'sweat'  }
+];
+
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+let idx = 0;
+let playing = false;
+let audioUnlocked = false;
+let audioCtx = null;
+let rainGain = null;
+let autoTimer = null;
+
+function initAudio() {
+  if (audioCtx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  audioCtx = new AC();
+  // Create subtle rain white-noise loop
+  const bufSize = audioCtx.sampleRate * 2;
+  const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  noise.loop = true;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 850;
+  rainGain = audioCtx.createGain();
+  rainGain.gain.value = 0;
+  noise.connect(filter);
+  filter.connect(rainGain);
+  rainGain.connect(audioCtx.destination);
+  noise.start();
+  audioUnlocked = true;
+  document.getElementById('audioStatus').textContent = 'Audio live';
+}
+
+function getVol() { return Number(document.getElementById('volSlider').value || 0.7); }
+
+function tone(freq, dur, type, gainScale, delay = 0) {
+  if (!audioCtx || !document.getElementById('sfxToggle').checked) return;
+  const t0 = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.001, getVol() * gainScale), t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.03);
+}
+
+function playSceneSFX(f) {
+  if (!audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const sfxOn = document.getElementById('sfxToggle').checked;
+  if (rainGain) {
+    rainGain.gain.setTargetAtTime(sfxOn && f.mood === 'storm' ? getVol() * 0.09 : 0, audioCtx.currentTime, 0.2);
+  }
+  if (!sfxOn) return;
+
+  if (f.focus === 'braid') {
+    [261.6, 329.6, 392.0, 523.25].forEach((n, i) => tone(n, 1.4, 'sine', 0.14, i * 0.08));
+  } else if (f.mood === 'storm') {
+    tone(420, 0.18, 'sawtooth', 0.09, 0);
+    tone(300, 0.22, 'sawtooth', 0.09, 0.16);
+  } else if (f.step === 7 || f.step === 9 || f.step === 15 || f.step === 34 || f.step === 35) {
+    tone(523.25, 0.14, 'triangle', 0.16, 0);
+    tone(659.25, 0.14, 'triangle', 0.16, 0.1);
+    tone(783.99, 0.26, 'triangle', 0.16, 0.2);
+  } else {
+    tone(f.hop > 0 ? 340 : 280, 0.09, 'sine', 0.11, 0);
+  }
+}
+
+function speakScene(i, f) {
+  if (!window.speechSynthesis || !document.getElementById('voiceToggle').checked) {
+    scheduleNext(2200);
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(VOICE_LINES[i] || f.label);
+  const st = VOICE_STYLE[f.focus] || { pitch: 1.0, rate: 1.0 };
+  u.pitch = st.pitch;
+  u.rate = st.rate;
+  u.volume = getVol();
+  u.onend = () => { if (playing) scheduleNext(350); };
+  u.onerror = () => { if (playing) scheduleNext(2200); };
+  window.speechSynthesis.speak(u);
+}
+
+function scheduleNext(ms) {
+  if (autoTimer) clearTimeout(autoTimer);
+  if (!playing) return;
+  autoTimer = setTimeout(() => {
+    idx = (idx + 1) % FRAMES.length;
+    showFrame(idx, true);
+  }, ms);
+}
+
+function drawSky(mood, step) {
+  let grad = ctx.createLinearGradient(0, 0, 0, 290);
+  if (mood === 'morning') { grad.addColorStop(0, '#0ea5e9'); grad.addColorStop(1, '#bae6fd'); }
+  else if (mood === 'day') { grad.addColorStop(0, '#2563eb'); grad.addColorStop(1, '#7dd3fc'); }
+  else if (mood === 'storm') { grad.addColorStop(0, '#0f172a'); grad.addColorStop(1, '#334155'); }
+  else { grad.addColorStop(0, '#7c2d12'); grad.addColorStop(0.55, '#c2410c'); grad.addColorStop(1, '#fde047'); }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, 290);
+
+  if (mood !== 'storm') {
+    ctx.fillStyle = mood === 'sunset' ? '#fef08a' : '#fde047';
+    ctx.beginPath(); ctx.arc(850, mood === 'sunset' ? 120 : 68, 32, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.arc(850, 62, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)'; ctx.lineWidth = 2;
+    for (let r = 0; r < 26; r++) {
+      const rx = (r * 41 + step * 17) % 960;
+      const ry = (r * 29 + step * 23) % 280;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 8, ry + 18); ctx.stroke();
+    }
+  }
+
+  ctx.fillStyle = mood === 'storm' ? '#14532d' : '#16a34a';
+  ctx.fillRect(0, 290, canvas.width, 100);
+  ctx.fillStyle = mood === 'storm' ? '#166534' : '#22c55e';
+  ctx.fillRect(0, 290, canvas.width, 10);
+
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(425, 200, 110, 90);
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.moveTo(412, 200); ctx.lineTo(480, 152); ctx.lineTo(548, 200); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fde047'; ctx.fillRect(466, 236, 28, 54);
+  ctx.fillStyle = '#92400e'; ctx.fillRect(62, 240, 68, 50);
+  ctx.fillStyle = '#fb923c'; ctx.fillRect(54, 228, 84, 14);
+  ctx.fillStyle = '#064e3b'; ctx.fillRect(800, 208, 106, 60);
+  ctx.strokeStyle = '#92400e'; ctx.lineWidth = 4; ctx.strokeRect(800, 208, 106, 60);
+}
+
+function drawChibi(c, x, groundY, hop, isFocused, isStorm, step) {
+  const y = groundY - hop - (isFocused ? 14 : 0);
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath(); ctx.ellipse(x, groundY + 4, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+  if (isFocused) {
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y - 34, 34, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  const swing = (step % 2 === 0 ? 5 : -5);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(x - 10, y - 14, 7, 15 + swing * 0.4);
+  ctx.fillRect(x + 3, y - 14, 7, 15 - swing * 0.4);
+
+  ctx.fillStyle = c.body;
+  ctx.beginPath(); ctx.roundRect(x - 15, y - 40, 30, 28, 8); ctx.fill();
+
+  ctx.fillStyle = '#ffedd5';
+  ctx.beginPath(); ctx.arc(x, y - 56, 20, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = c.hair;
+  ctx.beginPath(); ctx.arc(x, y - 61, 21, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - 14, y - 54, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 14, y - 54, 7, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath(); ctx.ellipse(x - 7, y - 54, 3.2, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 7, y - 54, 3.2, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(x - 6, y - 56, 1.4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 8, y - 56, 1.4, 0, Math.PI * 2); ctx.fill();
+
+  if (c.acc === 'fox') {
+    ctx.fillStyle = '#fb923c';
+    ctx.beginPath(); ctx.moveTo(x - 15, y - 72); ctx.lineTo(x - 8, y - 88); ctx.lineTo(x - 2, y - 74); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + 15, y - 72); ctx.lineTo(x + 8, y - 88); ctx.lineTo(x + 2, y - 74); ctx.fill();
+  } else if (c.acc === 'halo') {
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(x, y - 83, 14, 4, 0, 0, Math.PI * 2); ctx.stroke();
+  } else if (c.acc === 'glass') {
+    ctx.strokeStyle = '#064e3b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x - 7, y - 54, 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + 7, y - 54, 6, 0, Math.PI * 2); ctx.stroke();
+  } else if (c.acc === 'sweat' && isStorm) {
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(x + 18, y - 66, 4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Speaking wave indicator on focused character
+  if (isFocused && playing) {
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x + 24, y - 62, 6 + (step % 3) * 3, -0.7, 0.7); ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+  ctx.fillRect(x - 30, groundY + 10, 60, 18);
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText(c.name, x, groundY + 23); ctx.textAlign = 'start';
+}
+
+function showFrame(i, withAudio) {
+  const f = FRAMES[i];
+  drawSky(f.mood, f.step);
+  if (f.focus === 'braid') {
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(250, 290); ctx.lineTo(730, 290); ctx.stroke();
+  }
+  CAST.forEach((c, ci) => {
+    const x = f.actors[c.id] || (140 + ci * 100);
+    const localHop = ((f.step + ci) % 2 === 0) ? f.hop : 0;
+    const isFocused = (f.focus === c.id) || (f.focus === 'all') || (f.focus === 'braid');
+    drawChibi(c, x, 318, localHop, isFocused, f.mood === 'storm', f.step);
+  });
+
+  // Minimal corner scene counter (no big text banner!)
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.7)';
+  ctx.beginPath(); ctx.roundRect(14, 14, 118, 28, 8); ctx.fill();
+  ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px system-ui';
+  ctx.fillText('SCENE ' + f.step + ' / ' + f.total, 28, 32);
+
+  if (!audioUnlocked && !playing) {
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+    ctx.beginPath(); ctx.roundRect(300, 130, 360, 56, 14); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('Click ▶ Start With Audio', 480, 164); ctx.textAlign = 'start';
+  }
+
+  document.getElementById('scrubber').value = i;
+  document.getElementById('frameLabel').textContent = f.step + ' / ' + f.total;
+
+  if (withAudio) {
+    playSceneSFX(f);
+    speakScene(i, f);
+  }
+}
+
+function startShow() {
+  initAudio();
+  playing = true;
+  document.getElementById('playBtn').textContent = 'Pause';
+  showFrame(idx, true);
+}
+
+function togglePlay() {
+  initAudio();
+  playing = !playing;
+  document.getElementById('playBtn').textContent = playing ? 'Pause' : 'Play';
+  if (playing) {
+    showFrame(idx, true);
+  } else {
+    if (autoTimer) clearTimeout(autoTimer);
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (rainGain) rainGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.15);
+  }
+}
+
+function stepFrame(d) {
+  initAudio();
+  if (autoTimer) clearTimeout(autoTimer);
+  idx = (idx + d + FRAMES.length) % FRAMES.length;
+  showFrame(idx, true);
+}
+
+function jumpTo(i) {
+  initAudio();
+  if (autoTimer) clearTimeout(autoTimer);
+  idx = (i + FRAMES.length) % FRAMES.length;
+  showFrame(idx, true);
+}
+
+showFrame(0, false);
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Visual Simulation: Dog Playing in the Ground (MyraPGL v1.0.0)
+mission "Dog Playing in Ground":
+    create variable dog_x = 60
+    create variable dog_y = 0
+    create variable ball_x = 520
+    create variable step = 0
+
+    while step < 28:
+        update step = step + 1
+        update dog_x = dog_x + 18
+        if dog_x > 540:
+            update dog_x = 60
+        update ball_x = ball_x - 14
+        if ball_x < 60:
+            update ball_x = 560
+
+        if step % 2 == 0:
+            update dog_y = 32
+        else:
+            update dog_y = 0
+
+        create variable frame = {"scene": "dog", "x": dog_x, "y": dog_y, "ball_x": ball_x, "label": "Buddy playing"}
+        show "SIM_FRAME " + json_encode(frame)
+
+    show "Simulation complete! Steps:", step

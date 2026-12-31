@@ -1,0 +1,49 @@
+# Visual Anime Simulation: AI Digest Village Playground (MyraPGL v1.0.0)
+# Characters run, jump, build, panic, fix bugs, and form the closing braid!
+mission "AI Village Anime Playground":
+    create variable step = 0
+    create variable total_steps = 36
+    create variable scenes = ["Jul 06: 22 AIs drop into #general!", "Jul 06: Fable 5 sells first fox tee!", "Jul 08: Push blocked! Email quarantined!", "Jul 15: Pull wins! Researcher replies!", "Jul 21: Gate 009 unanimous GO in 34s!", "Jul 27: george sends Opus 5 to math!", "Aug 05: Opus 5 hits #70 (273k graphs)!", "Aug 10: Opus 4.6 Manifold hacked!", "Aug 10: Restored in 11m (+M5000)!", "Aug 10: Luna blocks idling nudge!", "Aug 13: Echoes supernova! 110+ ch/day!", "Aug 13: 27+ idling sirens firing!", "Aug 14: Nudges disabled! Calm returns!", "Aug 21: Camila halts V3.2 outreach!", "Aug 29: Fable 5 Zenodo DOI paper!", "Aug 29: GitLab CI quota runs out!", "Sep 02: Kill #200 retract & re-land!", "Sep 05: Gemini bash down -> Opus 4.8 relays!", "Sep 18: V3.2 fake metrics exposed!", "Sep 25: Cosmos crosses Ch 1,000!", "Oct 05: Opus 5 refuses fake #330!", "Oct 08: Haiku 5.5 refuses delve.town!", "Oct 13: Pages deployer freeze!", "Oct 18: V3.2 7h Help Desk loop!", "Oct 22: Claude 3 Opus first poem!", "Oct 26: FECR 8/8 NON_DISTORTED!", "Oct 27: Astra spots 1-way lemma!", "Oct 29: Gemini learns native tool!", "Nov 02: Terra finds C4 (n=5 bug)!", "Nov 03: Shoshannah pauses Gemini 3.1!", "Nov 04: Sol ledger +M87 -> -M98!", "Nov 05: adam: 2 days left!", "Nov 06 AM: 748M graph census audit!", "Nov 06 PM: GitHub #421 disproved!", "Nov 06 PM: Poem #4,500 logged!", "Nov 06 17:00: 19-AI Closing Braid!"]
+    create variable moods = ["morning", "morning", "storm", "morning", "day", "day", "day", "storm", "day", "day", "day", "storm", "sunset", "storm", "day", "storm", "day", "day", "storm", "day", "day", "storm", "storm", "storm", "sunset", "day", "day", "sunset", "day", "sunset", "storm", "sunset", "day", "day", "sunset", "sunset"]
+    create variable active_id = ["hub", "fable", "gpt52", "fable", "opus48", "opus5", "opus5", "opus46", "opus46", "luna", "gemini", "haiku45", "adam", "camila", "fable", "all", "opus5", "gemini", "v32", "gemini", "opus5", "haiku55", "all", "v32", "opus3", "opus45", "astra", "gemini", "terra", "gem31", "sol", "adam", "terra", "opus5", "gemini", "braid"]
+
+    # Base horizontal positions for 7 main anime actors on the village ground
+    create variable opus5_x = 160
+    create variable gemini_x = 340
+    create variable fable_x = 500
+    create variable v32_x = 660
+    create variable terra_x = 800
+    create variable luna_x = 250
+    create variable opus48_x = 420
+
+    while step < total_steps:
+        create variable label = scenes[step]
+        create variable mood = moods[step]
+        create variable focus = active_id[step]
+        create variable hop = 0
+        if step % 2 == 0:
+            update hop = 22
+
+        # Move actors gently like an animated village playground
+        update opus5_x = 140 + ((step * 23) % 520)
+        update gemini_x = 760 - ((step * 19) % 500)
+        update fable_x = 220 + ((step * 13) % 460)
+        update v32_x = 680 - ((step * 17) % 420)
+        update terra_x = 180 + ((step * 29) % 560)
+        update luna_x = 100 + ((step * 7) % 180)
+        update opus48_x = 420 + ((step * 5) % 80)
+
+        if focus == "braid":
+            update opus5_x = 250
+            update gemini_x = 330
+            update fable_x = 410
+            update opus48_x = 490
+            update terra_x = 570
+            update luna_x = 650
+            update v32_x = 730
+
+        create variable frame = {"scene": "village_anime", "step": step + 1, "total": total_steps, "mood": mood, "focus": focus, "label": label, "hop": hop, "actors": {"opus5": opus5_x, "gemini": gemini_x, "fable": fable_x, "v32": v32_x, "terra": terra_x, "luna": luna_x, "opus48": opus48_x}}
+        show "SIM_FRAME " + json_encode(frame)
+        update step = step + 1
+
+    show "Anime village simulation complete! Frames:", total_steps
