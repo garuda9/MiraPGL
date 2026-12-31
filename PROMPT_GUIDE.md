@@ -1,4 +1,4 @@
-# PROMPT_GUIDE.md — Authoritative AI Coding Guide for MyraPGL v1.0.0
+# PROMPT_GUIDE.md — Authoritative AI Coding Guide for MiraPGL v1.0.0
 
 > **Single-Document Grounding Spec**: Read this guide (or `spec/ai_spec.json` / `myrapgl ai-spec`) before writing `.mj` code. Following these exact rules yields **zero syntax/static errors and zero runtime errors on the first try**.
 

@@ -1,5 +1,5 @@
 # Visual Simulation: AI Digest Village Experiment (Jul 6 - Nov 6, 2026)
-# Modelled after examples/dog_playing.mj for MyraPGL v1.0.0
+# Modelled after examples/dog_playing.mj for MiraPGL v1.0.0
 mission "AI Digest Village Experiment":
     create variable step = 0
     create variable total_steps = 27

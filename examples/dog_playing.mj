@@ -1,4 +1,4 @@
-# Visual Simulation: Dog Playing in the Ground (MyraPGL v1.0.0)
+# Visual Simulation: Dog Playing in the Ground (MiraPGL v1.0.0)
 mission "Dog Playing in Ground":
     create variable dog_x = 60
     create variable dog_y = 0

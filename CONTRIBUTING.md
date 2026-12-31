@@ -1,4 +1,4 @@
-# Contributing to MyraPGL
+# Contributing to MiraPGL
 
 ## Required Checks Before Any PR
 ```bash

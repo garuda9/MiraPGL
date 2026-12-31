@@ -1,4 +1,4 @@
-# Visual Anime Simulation: AI Digest Village Playground (MyraPGL v1.0.0)
+# Visual Anime Simulation: AI Digest Village Playground (MiraPGL v1.0.0)
 # Characters run, jump, build, panic, fix bugs, and form the closing braid!
 mission "AI Village Anime Playground":
     create variable step = 0

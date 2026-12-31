@@ -1,5 +1,5 @@
-# MyraPGL Calculator App v1.0
-# Paste into the MyraPGL Compiler Playground and click "Run Sandbox" or "Check Safety"!
+# MiraPGL Calculator App v1.0
+# Paste into the MiraPGL Compiler Playground and click "Run Sandbox" or "Check Safety"!
 
 fn calc(op, a, b):
     if op == "+":
@@ -17,7 +17,7 @@ fn calc(op, a, b):
     else:
         fail "Unknown operator"
 
-mission "MyraPGL Safe Calculator":
+mission "MiraPGL Safe Calculator":
     # 1. Standard arithmetic
     print("12 + 30 =", calc("+", 12, 30))
     print("100 - 37 =", calc("-", 100, 37))
@@ -25,7 +25,7 @@ mission "MyraPGL Safe Calculator":
     print("84 / 4 =", calc("/", 84, 4))
     print("17 % 5 =", calc("%", 17, 5))
 
-    # 2. Physics-unit calculator (built into MyraPGL!)
+    # 2. Physics-unit calculator (built into MiraPGL!)
     let distance = 150 km
     let time = 2.5 hr
     let speed = calc("/", distance, time)

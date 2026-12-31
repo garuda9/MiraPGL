@@ -1,4 +1,4 @@
-# Visual Simulation: Mars Lander Powered Descent (MyraPGL v1.0.0)
+# Visual Simulation: Mars Lander Powered Descent (MiraPGL v1.0.0)
 mission "Mars Descent Visual":
     create variable alt = 120
     create variable step = 0

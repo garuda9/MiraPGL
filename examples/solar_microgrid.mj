@@ -1,4 +1,4 @@
-# MyraPGL v1.0.0 Sample Program — Autonomous Solar Microgrid Controller
+# MiraPGL v1.0.0 Sample Program — Autonomous Solar Microgrid Controller
 # Demonstrates 5D electrical units, uncertainty bounds, TMR auto-healing,
 # formal contracts, hard energy/step budgets, DTN telemetry, crypto, and tests.
 
