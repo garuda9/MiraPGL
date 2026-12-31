@@ -109,6 +109,67 @@ if lidar.min < 1 m:
 else:
     print("CLEAR")''',"STOP")
 
+add("algorithms","Use binary search to find the zero-based index of 23 in a sorted list.",'''fn locate(items, target):
+    let lo = 0
+    let hi = len(items) - 1
+    while lo <= hi:
+        let mid = int((lo + hi) / 2)
+        if items[mid] == target:
+            return mid
+        if items[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+print(locate([3, 7, 11, 17, 23, 29], 23))''',4)
+add("business","Calculate sales tax and the total invoice in cents for a 1500 cent purchase at 8 percent.",'''let subtotal = 1500
+let tax = int((subtotal * 8 + 50) / 100)
+print(tax, subtotal + tax)''',"120 1620")
+add("agents","Enforce an agent retry budget and stop at the first successful response.",'''budget steps=300:
+    let results = [503, 429, 200, 500]
+    let attempts = 0
+    let done = false
+    while attempts < 3 and done == false:
+        done = results[attempts] == 200
+        attempts = attempts + 1
+    print(attempts)''',3)
+add("inventory","Compute a warehouse inventory reorder quantity in whole cartons of 12 to bring 17 available units up to 55.",'''fn cartons(stock, target, size):
+    require size > 0, "Empty carton"
+    if stock >= target:
+        return 0
+    return int((target - stock + size - 1) / size)
+print(cartons(17, 55, 12))''',4)
+add("sensors","Apply sensor fusion to two uncertain distance readings and report the lowest plausible average.",'''let left = 4 m +- 1 m
+let right = 8 m +- 1 m
+let fused = (left + right) / 2
+print(fused.min)''',"5 m")
+add("reliability","Demonstrate fault tolerance with triple modular redundancy and verify one battery repair.",'''let pack = tmr(200 Wh, "battery")
+inject_fault(pack, 2, 0 Wh)
+let charge = read(pack)
+require pack.healed == 1, "Repair missing"
+print(charge)''',"200 Wh")
+add("robotics","Use a robotics motor speed limit to cap the commanded velocity.",'''fn clamp(speed, limit):
+    require speed >= 0 m/s, "Reverse disabled"
+    if speed > limit:
+        return limit
+    return speed
+print(clamp(5 m/s, 2 m/s))''',"2 m/s")
+add("iot","Calculate energy from voltage, current and time for an IoT node.",'''let watts = 12 V * 2 A
+let consumption = watts * 3 hr
+print(consumption.to("Wh"))''',"72 Wh")
+add("collections","Remove adjacent duplicate events from a sorted stream and count unique events.",'''let events = [1, 1, 2, 5, 5, 8]
+let count = 0
+let previous = 0
+for event in events:
+    if count == 0 or previous != event:
+        count = count + 1
+    previous = event
+print(count)''',4)
+add("telemetry","Send a priority alert over a delayed link and retrieve it before expiry.",'''link_delay("ops", 5 s)
+send "LOW POWER" -> "ops" priority=9, ttl=20 s
+advance_clock(5 s)
+print(receive "ops")''',"LOW POWER")
+
 if __name__ == "__main__":
     assert len(set(r["code"] for r in rows)) == len(rows)
     out = ROOT/"examples"/"library"

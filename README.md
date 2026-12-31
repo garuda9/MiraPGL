@@ -4,7 +4,7 @@
 
 # MiraPGL (`.mj`)
 
-[Editor setup](docs/developers.md) · [AI assistants and MCP](AI_COOKBOOK.md) · [220 exercises](examples/library) · [Language reference](MIRAPGL.md) · [Wiki](https://github.com/garuda9/MiraPGL/wiki)
+[Editor setup](docs/developers.md) · [AI assistants and MCP](AI_COOKBOOK.md) · [230 exercises](examples/library) · [Language reference](MIRAPGL.md) · [Wiki](https://github.com/garuda9/MiraPGL/wiki)
 
 ### Try the 1.1 developer tools from source
 

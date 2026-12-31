@@ -33,7 +33,9 @@ tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{backgro
 <main><aside><details open><summary>On this page</summary><input type="search" placeholder="Filter headings" aria-label="Filter headings">"""+md.toc+"""</details></aside><article>"""+article+"""</article></main>
 <script>document.querySelector('input').oninput=e=>document.querySelectorAll('aside li').forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(e.target.value.toLowerCase()))</script>"""+mermaid+"</html>"
     (dest/(key+".html")).write_text(page,"utf8")
-for file in ("llms.txt","llms-full.txt","mirapgl/knowledge/examples.jsonl","LICENSE"):
+for file in ("llms.txt","llms-full.txt","mirapgl/knowledge/examples.jsonl","LICENSE",
+             "MIRAPGL.md","AI_COOKBOOK.md","COOKBOOK.md","docs/ARCHITECTURE.md",
+             "docs/gpt-instructions.txt"):
     shutil.copy(root/file,dest)
 artifacts = ["MiraPGL-Setup.exe","MiraPGL-Windows.zip","org.mirapgl_1.1.0.jar",
              "MiraPGL-IntelliJ.jar","mirapgl.vsix","mirapgl-1.1.0-py3-none-any.whl"]

@@ -10,7 +10,7 @@
 > - Cross-linking (I19): every Frontend row names the Application Layer ID(s) triggered by each control; every Application Layer row that reads or writes data cites at least one Backend ID.
 > - Every row is verified against the actual current build in `c:\Users\Girish\MiraPGL` before appending.
 
-**Version:** `6.1.0.0.0.0.0.0.0`
+**Version:** `7.1.0.0.0.0.0.0.0`
 
 <details>
 <summary><strong>Table of Contents (Branches)</strong></summary>
@@ -118,12 +118,23 @@
 | E07 | 31122026-200526 | V5 | Backend: E06 bundle also includes install.py, welcome.mj and the IntelliJ JAR. The AnyCPU setup executable embeds the ZIP. The Pages build copies all six preview files with SHA256SUMS.txt. | New | — |
 | H10 | 31122026-200527 | V5 | Application Layer: Setup.cs finds Python 3.10+ or requests WinGet and extracts E07 in a unique temporary folder. install.py creates E06 and runs welcome.mj before updating PATH and detected editors. Smoke mode skips persistent integration. Wizard and CLI dispatch retain E05, G03, F03 and H03. | Modified → H09 | Windows PowerShell blocked the script during the executable test. The replacement uses the Python runtime directly. |
 | L06 | 31122026-200528 | V5 | Frontend: Windows Setup and the Python-dependent Install.cmd invoke H10. Eclipse and IntelliJ project, check, run and debug controls retain L05 behavior via H10 and H03. VS Code saves dirty source before CLI runs. | Modified → L05 | Standalone setup handles Python discovery and includes all three editor packages. |
+| E08 | 31122026-201245 | V6 | Backend: examples/library and the MIT request, code and expected output JSONL contain 230 verified programs. The wheel stores the consolidated guide and dataset in mirapgl/knowledge. The site exports eight AI resources including docs/gpt-instructions.txt. Evaluation answers remain in benchmarks/reference. | Modified → E05 | Requests for binary search, sales tax and other common tasks lacked matching recipes. The published index also needed links independent of main. |
+| H11 | 31122026-201246 | V6 | Application Layer: H08 tool dispatch now ranks E08 recipes by request, topic and source matches with weights 3, 2 and 1. No match yields a tool error for generation and example retrieval. Documentation search reports a missing section. CLI execution retains J04 and H06 limits and diagnostics. | Modified → H08 | Zero-overlap generation previously returned an unrelated first program. |
+| A09 | 31122026-201247 | V6 | Frontend: the eight A08 stdio tools invoke H11. The AI assistants page links downloadable author instructions, the language guide and dataset generated from E08 by scripts/site.py. The warehouse conversation starter asks for the threshold decision and tests. | Modified → A08 | Developers need reusable GPT setup materials and explicit feedback on missing examples. |
 
 ---
 
 ## Workflow Diagrams (Inline)
 
 ### Workflow: H08 assisted development and H09 editor execution
+
+```mermaid
+flowchart LR
+    Query["A09 recipe request"] --> Rank["H11 score E08 recipes"]
+    Rank --> Match{"Positive score?"}
+    Match -->|Yes| Return["Return ranked source to the assistant"]
+    Match -->|No| Error["Report missing recipe and suggest a refined query"]
+```
 
 ```mermaid
 flowchart TD

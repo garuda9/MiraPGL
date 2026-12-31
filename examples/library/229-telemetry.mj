@@ -1,0 +1,6 @@
+# Send a priority alert over a delayed link and retrieve it before expiry.
+# Expected: LOW POWER
+link_delay("ops", 5 s)
+send "LOW POWER" -> "ops" priority=9, ttl=20 s
+advance_clock(5 s)
+print(receive "ops")

@@ -1,0 +1,7 @@
+# Demonstrate fault tolerance with triple modular redundancy and verify one battery repair.
+# Expected: 200 Wh
+let pack = tmr(200 Wh, "battery")
+inject_fault(pack, 2, 0 Wh)
+let charge = read(pack)
+require pack.healed == 1, "Repair missing"
+print(charge)

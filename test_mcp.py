@@ -22,6 +22,13 @@ class Integration(unittest.TestCase):
                 self.assertEqual(len(rpc("tools/list")["tools"]),8)
                 self.assertIn("warehouse",call("docs",query="warehouse controller"))
                 self.assertIn("factorial",call("examples",query="factorial recursion"))
+                self.assertIn("No matching",call("generate",True,query="unknownxyz"))
+                for query, fragment in [("binary search","fn locate"), ("inventory reorder","fn cartons"),
+                                        ("sales tax","subtotal"), ("agent retry budget","attempts"),
+                                        ("sensor fusion","fused"), ("fault tolerance","inject_fault")]:
+                    program = call("generate",query=query)
+                    self.assertIn(fragment,program)
+                    self.assertTrue(json.loads(call("run",source=program))["passed"])
                 self.assertIn("let x = 1",call("format",source="let x=1"))
                 code=call("generate",query="warehouse automation")
                 error=call("check",True,source="print(1 m + 1 s)")

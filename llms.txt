@@ -3,10 +3,11 @@
 > A language for physical measurements, uncertain inputs and bounded execution.
 
 ## Learn
-- [MIRAPGL.md](https://raw.githubusercontent.com/garuda9/MiraPGL/main/MIRAPGL.md)
-- [AI_COOKBOOK.md](https://raw.githubusercontent.com/garuda9/MiraPGL/main/AI_COOKBOOK.md)
-- [COOKBOOK.md](https://raw.githubusercontent.com/garuda9/MiraPGL/main/COOKBOOK.md)
-- [docs/ARCHITECTURE.md](https://raw.githubusercontent.com/garuda9/MiraPGL/main/docs/ARCHITECTURE.md)
-- [llms-full.txt](https://raw.githubusercontent.com/garuda9/MiraPGL/main/llms-full.txt)
-- [mirapgl/knowledge/examples.jsonl](https://raw.githubusercontent.com/garuda9/MiraPGL/main/mirapgl/knowledge/examples.jsonl)
-- [LICENSE](https://raw.githubusercontent.com/garuda9/MiraPGL/main/LICENSE)
+- [MIRAPGL.md](https://garuda9.github.io/MiraPGL/MIRAPGL.md)
+- [AI_COOKBOOK.md](https://garuda9.github.io/MiraPGL/AI_COOKBOOK.md)
+- [COOKBOOK.md](https://garuda9.github.io/MiraPGL/COOKBOOK.md)
+- [docs/ARCHITECTURE.md](https://garuda9.github.io/MiraPGL/ARCHITECTURE.md)
+- [llms-full.txt](https://garuda9.github.io/MiraPGL/llms-full.txt)
+- [mirapgl/knowledge/examples.jsonl](https://garuda9.github.io/MiraPGL/examples.jsonl)
+- [LICENSE](https://garuda9.github.io/MiraPGL/LICENSE)
+- [GPT instructions](https://garuda9.github.io/MiraPGL/gpt-instructions.txt)

@@ -1,12 +1,12 @@
-# MIRAPGL.md — MiraPGL v1.0.0 Architecture, Language Spec & AI Context
+# MiraPGL 1.1 developer preview
 
-> **Upload this file (or `PROMPT_GUIDE.md` / `spec/ai_spec.json`) to any AI or coding agent** so it can write zero-error `.mj` code on the first try and understand MiraPGL's complete toolchain.
+Use this reference to draft `.mj` programs. Check generated code with the installed runtime and compare the output with independently chosen tests.
 
 ---
 
-## 1. Identity & Release (`v1.0.0`)
+## 1. Language and runtime
 
-**MiraPGL** is an open-source, production-grade, safety-critical engineering programming language, verifier, bytecode VM, zero-GC Rust compiler backend, and IDE/Studio suite. It treats **5D physical & electrical dimensional correctness, radiation-hardened TMR memory, interval uncertainty propagation, delay-tolerant networking (DTN), formal contracts, hard energy/step budgets, and SHA-256 Sandbox → Live deployment** as first-class language primitives.
+MiraPGL is an open-source programming language with an interpreter, bytecode VM and Rust code generator. Its language features include physical units, uncertainty intervals, contracts, execution budgets and replicated state. The examples simulate devices and faults. A successful simulation does not establish hardware reliability or certify a controller for real-world use.
 
 Run `python mirapgl.py version` to inspect live component versions loaded from `spec/versions.json`.
 
@@ -170,9 +170,14 @@ Expected output is 3. Try five iterations to exceed the declared energy allowanc
 
 ## Connecting an assistant
 
+For a custom GPT named **MiraPGL Workshop**, use the [instruction text](https://garuda9.github.io/MiraPGL/gpt-instructions.txt) and attach the [language guide](https://garuda9.github.io/MiraPGL/llms-full.txt) and [example dataset](https://garuda9.github.io/MiraPGL/examples.jsonl) as knowledge. Try this conversation starter.
+
+> Write a warehouse automation program in MiraPGL. Compare a 1.1 m sensor reading with a 1 m stopping threshold. Show how ±0.15 m uncertainty affects the decision. Add a passing case and a failing case.
+
+The expected decision is STOP. A hosted assistant needs an authenticated remote connection to execute local tools. Keep the stdio process private.
+
 Install the package with pip install . in an activated virtual environment. Restart the editor with that environment on PATH. The repository supplies stdio settings for Claude Code, Gemini CLI, Cursor and VS Code. Review the server before enabling it. For Codex use `codex mcp add mirapgl -- mirapgl-mcp`. For a local model, retrieve the closest three requests with mirapgl_examples and include those examples in the model context.
 
-In a custom GPT, use AGENTS.md as instructions, llms-full.txt and mirapgl/knowledge/examples.jsonl as knowledge, and the warehouse request as a conversation starter. A hosted client needs a separately authenticated remote bridge for local execution. Never expose the local process directly to the internet.
 
 The server accepts source strings, never file paths. Use mirapgl_generate, mirapgl_docs and mirapgl_examples with query, mirapgl_explain_error with diagnostic, and mirapgl_check, mirapgl_format, mirapgl_run and mirapgl_test with source. Run uses a 10,000-step language sandbox. Tests use the test runner. Both have a six-second process timeout. Run on an isolated host for untrusted submissions because these limits do not isolate operating system resources.
 

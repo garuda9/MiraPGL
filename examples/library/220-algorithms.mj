@@ -1,0 +1,15 @@
+# Use binary search to find the zero-based index of 23 in a sorted list.
+# Expected: 4
+fn locate(items, target):
+    let lo = 0
+    let hi = len(items) - 1
+    while lo <= hi:
+        let mid = int((lo + hi) / 2)
+        if items[mid] == target:
+            return mid
+        if items[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+print(locate([3, 7, 11, 17, 23, 29], 23))

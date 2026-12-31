@@ -27,20 +27,36 @@ def catalog():
             "properties": {field: {"type": "string", "minLength": 1, "maxLength": 32000}}})
 
 
-def search(query, entries):
+def search(query, entries, *, recipes=False):
     def tokens(text):
-        return set(re.findall(r"\w+", text.lower())) - {"a","an","in","the","for","to","write","program"}
+        return set(re.findall(r"\w+", text.lower())) - {
+            "a","an","in","the","for","to","write","program","mirapgl","of","and",
+            "code","print","with","example","show","me","calculate","using","use","how","do","i"
+        }
     words = tokens(query)
-    return sorted(entries, key=lambda row: len(words & tokens(row)), reverse=True)
+    matches = []
+    for row in entries:
+        if recipes:
+            record = json.loads(row)
+            description = tokens(record["request"])
+            score = (3 * len(words & description) + 2 * len(words & tokens(record["topic"]))
+                     + len(words & tokens(record["code"])))
+        else:
+            score = len(words & tokens(row))
+        if score:
+            matches.append((score, row))
+    return [row for _, row in sorted(matches,key=lambda hit:hit[0],reverse=True)]
 
 
 def invoke(name, value):
     if name == "docs":
         sections = re.split(r"(?m)(?=^## )", (DATA/"llms-full.txt").read_text("utf8"))
-        return "\n".join(x[:3500] for x in search(value, sections)[:3])
+        return "\n".join(x[:3500] for x in search(value, sections)[:3]) or "No matching reference section."
     if name in ("examples", "generate"):
         rows = (DATA/"examples.jsonl").read_text("utf8").splitlines()
-        hits = search(value, rows)
+        hits = search(value, rows, recipes=True)
+        if not hits:
+            raise ValueError("No matching verified recipe. Try a more specific topic or use mirapgl_docs.")
         return json.loads(hits[0])["code"] if name == "generate" else "\n".join(hits[:3])
     if name == "explain_error":
         for pattern, hint in [
