@@ -673,6 +673,30 @@ tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{backgro
 <td>New</td>
 <td>—</td>
 </tr>
+<tr>
+<td>E07</td>
+<td>31122026-200526</td>
+<td>V5</td>
+<td>Backend: E06 bundle also includes install.py, welcome.mj and the IntelliJ JAR. The AnyCPU setup executable embeds the ZIP. The Pages build copies all six preview files with SHA256SUMS.txt.</td>
+<td>New</td>
+<td>—</td>
+</tr>
+<tr>
+<td>H10</td>
+<td>31122026-200527</td>
+<td>V5</td>
+<td>Application Layer: Setup.cs finds Python 3.10+ or requests WinGet and extracts E07 in a unique temporary folder. install.py creates E06 and runs welcome.mj before updating PATH and detected editors. Smoke mode skips persistent integration. Wizard and CLI dispatch retain E05, G03, F03 and H03.</td>
+<td>Modified → H09</td>
+<td>Windows PowerShell blocked the script during the executable test. The replacement uses the Python runtime directly.</td>
+</tr>
+<tr>
+<td>L06</td>
+<td>31122026-200528</td>
+<td>V5</td>
+<td>Frontend: Windows Setup and the Python-dependent Install.cmd invoke H10. Eclipse and IntelliJ project, check, run and debug controls retain L05 behavior via H10 and H03. VS Code saves dirty source before CLI runs.</td>
+<td>Modified → L05</td>
+<td>Standalone setup handles Python discovery and includes all three editor packages.</td>
+</tr>
 </tbody>
 </table>
 <hr />

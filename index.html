@@ -14,6 +14,7 @@ tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{backgro
 <main><aside><details open><summary>On this page</summary><input type="search" placeholder="Filter headings" aria-label="Filter headings"><div class="toc">
 <ul>
 <li><a href="#your-first-mirapgl-project">Your first MiraPGL project</a><ul>
+<li><a href="#preview-downloads">Preview downloads</a></li>
 <li><a href="#hello-world">Hello World</a></li>
 <li><a href="#choose-an-editor">Choose an editor</a></li>
 <li><a href="#inspect-an-incorrect-result">Inspect an incorrect result</a></li>
@@ -25,7 +26,14 @@ tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{backgro
 </ul>
 </div>
 </details></aside><article><h1 id="your-first-mirapgl-project">Your first MiraPGL project</h1>
-<p>Install Python 3.10 or newer and run <code>python -m pip install .</code> from a trusted source checkout. On Windows, extract the Windows distribution and double-click Install.cmd. It uses an existing Python installation or requests Python through WinGet. It installs a private environment and adds its Scripts folder to the user PATH. Restart your IDE.</p>
+<p>Install Python 3.10 or newer and run <code>python -m pip install .</code> from a trusted source checkout. On Windows the preview installer uses an existing Python installation or requests Python through WinGet. It installs a private environment, adds its Scripts folder to the user PATH and installs plugins in detected VS Code and Eclipse installations. Restart your IDE. The ZIP alternative requires Python on PATH.</p>
+<h2 id="preview-downloads">Preview downloads</h2>
+<p>These are unsigned development builds. Check the <a href="https://garuda9.github.io/MiraPGL/SHA256SUMS.txt">SHA-256 checksums</a> before use. The IDE packages are awaiting live editor testing.</p>
+<ul>
+<li><a href="https://garuda9.github.io/MiraPGL/MiraPGL-Setup.exe">Windows setup</a> or <a href="https://garuda9.github.io/MiraPGL/MiraPGL-Windows.zip">ZIP bundle</a></li>
+<li><a href="https://garuda9.github.io/MiraPGL/org.mirapgl_1.1.0.jar">Eclipse</a> · <a href="https://garuda9.github.io/MiraPGL/mirapgl.vsix">VS Code</a> · <a href="https://garuda9.github.io/MiraPGL/MiraPGL-IntelliJ.jar">IntelliJ</a></li>
+<li><a href="https://garuda9.github.io/MiraPGL/mirapgl-1.1.0-py3-none-any.whl">Python wheel</a> · <a href="https://garuda9.github.io/MiraPGL/examples.jsonl">MIT dataset</a></li>
+</ul>
 <h2 id="hello-world">Hello World</h2>
 <p>Save this file as main.mj.</p>
 <pre><code class="language-text">let message = &quot;Hello, World!&quot;
