@@ -1,6 +1,7 @@
 # Multi-stage Dockerfile for MiraPGL (.mj) — published to ghcr.io/garuda9/mirapgl
 FROM rust:1.83-slim AS rust-builder
 WORKDIR /src
+COPY spec ./spec
 COPY native/mirapgl-rs ./native/mirapgl-rs
 RUN cargo build --release --manifest-path native/mirapgl-rs/Cargo.toml
 
