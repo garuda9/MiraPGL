@@ -61,3 +61,16 @@ Workloads measured:
 - **Choose MiraPGL** when you want a compact, readable language with built-in execution budgets, unit safety, and sandbox-to-live gating for AI agents, chatbot policies, robotics controllers, or edge automation.
 - **Choose Python** when you need deep ML/LLM libraries (PyTorch, Transformers, FastAPI, pandas) and broad team familiarity.
 - **Choose Rust** when you need maximum low-level performance, fine-grained memory control, and production systems libraries.
+## 4. Qwen4-Max High Audit (v1.0.2 Snapshot)
+
+An automated verification and stress-test audit was executed with Qwen4-Max High against commit `ae49fb8` (`v1.0.2`) on `linux-x86_64` (CPython `3.13.13`, `rustc 1.85.0`, official `mirapgl-v1.0.2-linux-x86_64` binary). Commissioned by the maintainer; not a third-party security review.
+
+- **Full Audit Report & Findings Tracker (`F1`–`F9`):** [`benchmarks/qwen_audit/QWEN4_MAX_AUDIT_v1.0.2.md`](../benchmarks/qwen_audit/QWEN4_MAX_AUDIT_v1.0.2.md)
+- **Portable 3-Workload Benchmark Runner:** [`benchmarks/qwen_audit/benchmark_runner.py`](../benchmarks/qwen_audit/benchmark_runner.py)
+- **Recorded `v1.0.2` Timings:** [`benchmarks/qwen_audit/benchmark_results_v1.0.2.txt`](../benchmarks/qwen_audit/benchmark_results_v1.0.2.txt)
+
+| Workload | Rust (`rustc -O`) | MiraPGL Native (`v1.0.2`) | Python 3.13 (subproc / in-proc) | MiraPGL VM (subproc / in-proc) | MiraPGL Interp (subproc / in-proc) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `sum_loop(20000)` | 1.15 ms | 7.25 ms | 11.46 / 1.41 ms | 228.34 / 127.15 ms | 281.56 / 182.28 ms |
+| `fib(25)` | 1.30 ms | 302.24 ms | 23.11 / 13.18 ms | 2081.06 / 1983.37 ms | 3240.93 / 3121.27 ms |
+| `unit_safety(2000)` | 0.85 ms | 4.59 ms | 11.74 / 0.85 ms | 149.70 / 52.66 ms | 166.38 / 63.93 ms |
