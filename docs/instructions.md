@@ -10,7 +10,7 @@
 > - Cross-linking (I19): every Frontend row names the Application Layer ID(s) triggered by each control; every Application Layer row that reads or writes data cites at least one Backend ID.
 > - Every row is verified against the actual current build in `c:\Users\Girish\MiraPGL` before appending.
 
-**Version:** `15.3.0.0.0.0.0.0.0`
+**Version:** `16.3.0.0.0.0.0.0.0`
 
 <details>
 <summary><strong>Table of Contents (Branches)</strong></summary>
@@ -767,3 +767,4 @@ flowchart TD
 | E61 | 01012027-201106 | V16 | Backend: Added opencode.json to .gitignore to keep local paths untracked, bumped release version to 1.2.0 across pyproject.toml, spec/versions.json, editors/vscode/package.json, editors/intellij/plugin.xml, editors/eclipse/MANIFEST.MF, scripts/site.py, and CHANGELOG.md, and added v1.2.0 release metadata. | New | — |
 | N17 | 01012027-201106 | V16 | Application Layer: Hardened blueprints/_shared/http_service.py to force clean connection closure (close=True) on HTTP 413 oversized bodies, preventing Windows loopback WinError 10053 resets. Reads P01 and P02. | New | — |
 | H22 | 01012027-201106 | V16 | Application Layer: Full v1.2.0 release verification passed against real build files (mirapgl/dry_check.py 15/15 PASS with 2,791 unique IDs, core test suites, 52/52 tests with 1 skipped, test_storefront.py 9/9 OK, blueprints/verify_all.py 4/4 PASS, and python -m build / twine check dist/*). Reads B01, B02, E09, E46, E61, P01, P02, and S01. | Modified → H21 | Updates release verification workflow from v1.1.0 to verified v1.2.0 build. |
+| E62 | 01012027-202441 | V17 | Backend: Updated GHCR container image namespace from garuda9/mirapgl to mirapgl/mirapgl in .github/workflows/release.yml so GitHub Actions pushes under the mirapgl org token without permission_denied. | New | — |

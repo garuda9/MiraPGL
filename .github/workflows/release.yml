@@ -129,8 +129,8 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/garuda9/mirapgl:latest
-            ghcr.io/garuda9/mirapgl:${{ github.ref_name }}
+            ghcr.io/mirapgl/mirapgl:latest
+            ghcr.io/mirapgl/mirapgl:${{ github.ref_name }}
 
   publish-release:
     name: Publish GitHub Release
