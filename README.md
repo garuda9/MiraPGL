@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/mirapgl-banner.svg" alt="MiraPGL (.mj) - Safe Execution for Software, AI, Chatbots & Robotics" width="100%"/>
+ <img src="https://raw.githubusercontent.com/mirapgl/.github/main/mirapgl-banner.png" alt="MiraPGL" width="100%">
 </p>
 
 # MiraPGL (`.mj`)
