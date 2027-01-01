@@ -4,7 +4,7 @@
 
 # MiraPGL (`.mj`)
 
-[Editor setup](docs/developers.md) · [AI assistants and MCP](AI_COOKBOOK.md) · [230 exercises](examples/library) · [Language reference](MIRAPGL.md) · [Wiki](https://github.com/garuda9/MiraPGL/wiki)
+[Editor setup](docs/developers.md) · [AI assistants and MCP](AI_COOKBOOK.md) · [230 exercises](examples/library) · [Language reference](MIRAPGL.md) · [Wiki](https://github.com/mirapgl/MiraPGL/wiki)
 
 ### Try the 1.1 developer tools from source
 
@@ -157,4 +157,12 @@ mission "AI Agent & Edge Bot Safety Controller":
 
 ## License
 
-MIT License (`LICENSE`) — Copyright (c) 2026 Girish Babu Boddu.
+MIT License (`LICENSE`) — Copyright (c) 2026-2027 MiraPGL.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) *(application submitted; pending review)*.
+
+- **Signed artifacts:** Windows release binaries (mirapgl.exe) built from public source via GitHub Actions in [mirapgl/MiraPGL](https://github.com/mirapgl/MiraPGL).
+- **Committers, reviewers & approvers:** Maintainers of the [mirapgl](https://github.com/mirapgl) GitHub organization approve each release signing request manually.
+- **Privacy & verification:** The MiraPGL CLI does not collect or transmit user data. Verify downloaded releases against SHA256SUMS.txt on [GitHub Releases](https://github.com/mirapgl/MiraPGL/releases).

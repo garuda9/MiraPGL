@@ -1,7 +1,7 @@
 <idea-plugin>
   <id>org.mirapgl.tools</id>
   <name>MiraPGL Developer Tools</name>
-  <vendor>Girish Babu Boddu</vendor>
+  <vendor email="admin@mirapgl.com" url="https://mirapgl.com">MiraPGL</vendor>
   <version>1.1.0</version>
   <description>Start a MiraPGL project, check units, run scripts and debug from the caret.</description>
   <idea-version since-build="243"/>

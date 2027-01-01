@@ -16,7 +16,7 @@ from .runtime import (
     BoundsError,
     MissionFault,
     MyraErrorValue,
-    MiraIOError,
+    MiraIOError, SandboxError,
     MyraImportError,
     MiraPGLError,
     MyraStructDef,
@@ -531,7 +531,7 @@ class Interpreter:
             result = None
             try:
                 result = self.exec_block(node.try_body, env)
-            except BudgetError:
+            except (BudgetError, SandboxError):
                 raise
             except MiraPGLError as err:
                 if node.catch_body is None:
@@ -1068,6 +1068,9 @@ class Interpreter:
             if op == "+":
                 if isinstance(left, bool) or isinstance(right, bool):
                     raise MyraTypeError(f"Line {line}: Cannot '+' with bool", line=line)
+                if isinstance(left, (str, list)) and isinstance(right, (str, list)):
+                    if len(left) + len(right) > 10_000_000:
+                        raise BudgetError(f"Line {line}: Sequence concatenation size exceeds limit (10,000,000)", line=line)
                 return left + right
             if op == "-":
                 if isinstance(left, bool) or isinstance(right, bool):

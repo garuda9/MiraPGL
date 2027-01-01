@@ -1,6 +1,6 @@
 # MiraPGL Documentation
 
-Version 1.0.0 | Source extension: `.mj` | License: MIT (`Girish Babu Boddu`)
+Version 1.0.0 | Source extension: `.mj` | License: MIT (`MiraPGL`)
 
 MiraPGL is a programming language and toolchain for robotics, aerospace, embedded control, and AI-assisted coding workflows. It runs on the Python standard library with zero external runtime dependencies, and ships with a bytecode VM, a static safety checker, a Rust code generator, a standalone Rust runtime, a local web IDE, and a VS Code extension.
 
@@ -336,7 +336,7 @@ GitHub Actions (`.github/workflows/mirapgl-ci.yml`) runs the Python 3.11 test su
 
 ## 11. License and Credits
 
-Licensed under the [MIT License](../LICENSE) — Copyright (c) 2026 **Girish Babu Boddu**.
+Licensed under the [MIT License](../LICENSE) — Copyright (c) 2026-2027 **MiraPGL**.
 
-- **Author / Creator:** Girish Babu Boddu
+- **Maintainer / Contact:** MiraPGL (`admin@mirapgl.com` ? `bugs@mirapgl.com`)
 - **Companion Skill:** [mira-one-stop-skills](https://github.com/garuda9/mira-one-stop-skills) (MIT License)

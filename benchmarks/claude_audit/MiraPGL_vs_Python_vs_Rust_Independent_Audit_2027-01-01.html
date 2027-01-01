@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiraPGL vs Python vs Rust — Independent Audit</title>
+<style>
+:root{
+  --bg:#f6f7f9; --pane:#ffffff; --ink:#1b1f24; --ink-dim:#5b6472;
+  --border:#dde1e6; --accent:#2159c7; --accent-ink:#ffffff;
+  --code-bg:#0f1117; --code-ink:#d8dee9; --pass:#1a7f37; --fail:#c0341d;
+  --warn:#9a6700; --chip-bg:#eef1f5;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15171c; --pane:#1b1e24; --ink:#e7e9ec; --ink-dim:#9aa3b2;
+    --border:#2b2f38; --accent:#6ea2ff; --accent-ink:#0b1020;
+    --code-bg:#0a0c10; --code-ink:#d8dee9; --pass:#4fcf6e; --fail:#ff6b57;
+    --warn:#e0a829; --chip-bg:#242830;
+  }
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:15.5px; line-height:1.6;
+}
+a{color:var(--accent);}
+code, pre{font-family:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;}
+code{background:var(--chip-bg); padding:0.1em 0.4em; border-radius:4px; font-size:0.88em;}
+pre{background:var(--code-bg); color:var(--code-ink); padding:14px 16px; border-radius:8px;
+  overflow-x:auto; font-size:13.5px; line-height:1.55;}
+pre code{background:none; padding:0; color:inherit;}
+
+.shell{display:flex; height:100vh;}
+
+/* Sidebar */
+.sidebar{
+  width:300px; flex:0 0 300px; background:var(--pane); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; height:100vh;
+}
+.sidebar-head{padding:16px 16px 10px; border-bottom:1px solid var(--border);}
+.sidebar-head .title{font-weight:700; font-size:15px;}
+.sidebar-head .sub{color:var(--ink-dim); font-size:12px; margin-top:2px;}
+.search-wrap{padding:10px 12px; border-bottom:1px solid var(--border);}
+#search{
+  width:100%; padding:8px 10px; border-radius:7px; border:1px solid var(--border);
+  background:var(--bg); color:var(--ink); font-size:13.5px;
+}
+.tree{overflow-y:auto; padding:8px 6px 20px; flex:1;}
+.tree details{margin-bottom:2px;}
+.tree summary{
+  cursor:pointer; list-style:none; padding:7px 10px; border-radius:6px; font-weight:600;
+  font-size:13.5px; color:var(--ink-dim); user-select:none;
+}
+.tree summary::-webkit-details-marker{display:none;}
+.tree summary::before{content:"▸"; display:inline-block; width:1em; transition:transform .15s;}
+.tree details[open] > summary::before{transform:rotate(90deg);}
+.tree summary:hover{background:var(--chip-bg);}
+.tree ul{list-style:none; margin:2px 0 6px; padding-left:22px;}
+.tree li{margin:1px 0;}
+.tree button.topic-link{
+  display:block; width:100%; text-align:left; background:none; border:none; cursor:pointer;
+  padding:6px 10px; border-radius:6px; color:var(--ink); font-size:13.5px;
+}
+.tree button.topic-link:hover{background:var(--chip-bg);}
+.tree button.topic-link.active{background:var(--accent); color:var(--accent-ink); font-weight:600;}
+.tree li.hidden-item, .tree details.hidden-group{display:none;}
+
+/* Main */
+.main{flex:1; display:flex; flex-direction:column; min-width:0; height:100vh;}
+.topbar{
+  display:flex; align-items:center; gap:10px; padding:10px 18px; border-bottom:1px solid var(--border);
+  background:var(--pane); position:sticky; top:0; z-index:5;
+}
+.topbar .crumb{font-size:12.5px; color:var(--ink-dim); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.navbtn{
+  border:1px solid var(--border); background:var(--pane); color:var(--ink); padding:6px 12px;
+  border-radius:7px; cursor:pointer; font-size:13px; white-space:nowrap;
+}
+.navbtn:disabled{opacity:.35; cursor:default;}
+.navbtn:not(:disabled):hover{border-color:var(--accent); color:var(--accent);}
+#hamburger{display:none;}
+.content{flex:1; overflow-y:auto; padding:28px 36px 80px;}
+.content-inner{max-width:880px; margin:0 auto;}
+article{display:none;}
+article.active{display:block; animation:fade .12s ease;}
+@keyframes fade{from{opacity:0;} to{opacity:1;}}
+article h1{font-size:23px; margin:0 0 4px;}
+article .stamp{color:var(--ink-dim); font-size:12.5px; margin-bottom:22px;}
+article h2{font-size:17px; margin:28px 0 10px; border-top:1px solid var(--border); padding-top:18px;}
+article h2:first-of-type{border-top:none; padding-top:0;}
+article p{margin:0 0 12px;}
+article ul, article ol{margin:0 0 14px; padding-left:22px;}
+article li{margin:4px 0;}
+
+table{width:100%; border-collapse:collapse; margin:10px 0 18px; font-size:13.5px;}
+th,td{border:1px solid var(--border); padding:7px 10px; text-align:left; vertical-align:top;}
+th{background:var(--chip-bg); font-weight:600;}
+td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
+
+.tag{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:700;
+  letter-spacing:.02em;}
+.tag.pass{background:color-mix(in srgb, var(--pass) 18%, transparent); color:var(--pass);}
+.tag.fail{background:color-mix(in srgb, var(--fail) 18%, transparent); color:var(--fail);}
+.tag.warn{background:color-mix(in srgb, var(--warn) 18%, transparent); color:var(--warn);}
+
+.callout{border-left:4px solid var(--accent); background:var(--chip-bg); padding:10px 14px; border-radius:0 8px 8px 0; margin:14px 0;}
+.callout.bad{border-left-color:var(--fail);}
+.callout.good{border-left-color:var(--pass);}
+.callout.warn-c{border-left-color:var(--warn);}
+.callout p:last-child{margin-bottom:0;}
+
+.mermaid{background:var(--pane); border:1px solid var(--border); border-radius:8px; padding:12px;}
+
+footer.nextprev{display:flex; justify-content:space-between; gap:12px; margin-top:34px; padding-top:18px; border-top:1px solid var(--border);}
+footer.nextprev .navbtn{padding:10px 16px;}
+
+/* Mobile */
+.backdrop{display:none;}
+@media (max-width:860px){
+  .sidebar{
+    position:fixed; left:0; top:0; bottom:0; z-index:20; transform:translateX(-100%);
+    transition:transform .18s ease; box-shadow:2px 0 18px rgba(0,0,0,.25);
+  }
+  body.drawer-open .sidebar{transform:translateX(0);}
+  body.drawer-open .backdrop{display:block; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:15;}
+  #hamburger{display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; font-size:18px;}
+  .content{padding:20px 16px 60px;}
+}
+</style>
+</head>
+<body>
+<div class="backdrop" onclick="document.body.classList.remove('drawer-open')"></div>
+<div class="shell">
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="title">MiraPGL vs Python vs Rust</div>
+      <div class="sub">Independent Audit — 1 Jan 2027</div>
+    </div>
+    <div class="search-wrap">
+      <input id="search" type="text" placeholder="Search topics…" autocomplete="off">
+    </div>
+    <div class="tree" id="tree">
+
+      <ul style="padding-left:6px;">
+        <li><button class="topic-link" data-topic="exec-summary">Executive Summary &amp; Verdict</button></li>
+        <li><button class="topic-link" data-topic="methodology">Methodology &amp; Environment</button></li>
+        <li><button class="topic-link" data-topic="comparison">Head-to-Head Comparison</button></li>
+      </ul>
+
+      <details open>
+        <summary>Benchmarks</summary>
+        <ul>
+          <li><button class="topic-link" data-topic="bench-official">Official Script, Reproduced</button></li>
+          <li><button class="topic-link" data-topic="bench-independent">Independent Throughput Benchmark</button></li>
+          <li><button class="topic-link" data-topic="bench-vm-anomaly">VM-vs-Interpreter Anomaly</button></li>
+        </ul>
+      </details>
+
+      <ul style="padding-left:6px;">
+        <li><button class="topic-link" data-topic="safety-verification">Safety Primitives — Live Verification</button></li>
+      </ul>
+
+      <details open>
+        <summary>Findings</summary>
+        <ul>
+          <li><button class="topic-link" data-topic="bug-oracle">Benchmark Crashes</button></li>
+          <li><button class="topic-link" data-topic="bug-test-gap">Fixed: Rust AOT Compile</button></li>
+          <li><button class="topic-link" data-topic="bug-doc-mismatch">Smaller Observations</button></li>
+        </ul>
+      </details>
+
+      <ul style="padding-left:6px;">
+        <li><button class="topic-link" data-topic="verdict">Final Verdict</button></li>
+        <li><button class="topic-link" data-topic="appendix">Appendix — Commands &amp; Versions</button></li>
+      </ul>
+
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <button id="hamburger" class="navbtn" onclick="document.body.classList.toggle('drawer-open')">☰</button>
+      <button class="navbtn" id="prevBtn">◂ Prev</button>
+      <div class="crumb" id="crumb">Executive Summary &amp; Verdict</div>
+      <button class="navbtn" id="nextBtn">Next ▸</button>
+    </div>
+
+    <div class="content">
+      <div class="content-inner">
+
+        <article id="exec-summary">
+<h1>Executive Summary &amp; Verdict</h1>
+<div class="stamp">1 January 2027 · MiraPGL v1.1.0 · commit <code>036e36a</code></div>
+<div class="callout good"><p><strong>Holds up:</strong> unit checking, TMR healing, non-catchable step budgets, DTN priority/TTL, the SHA-256 transport gate, and (new in v1.1.0) Rust AOT compilation.</p></div>
+<div class="callout bad"><p><strong>Broken:</strong> the official benchmark, run with its default arguments, crashes because its expected knapsack answer is wrong. See <a data-jump="bug-oracle">Findings</a>.</p></div>
+<p><strong>Speed:</strong> on <code>fib(27)</code> the Python-hosted interpreter and VM are 215-240 times slower than Python, and the native runtime (process startup included) about 39 times slower. The AOT-compiled binary is far faster (about 26 ms on the same program, including startup). The VM is slower than the interpreter on the two large workloads.</p>
+<p><strong>Bottom line:</strong> the safety model works as tested. Use AOT compile where speed matters; do not expect the VM to help.</p>
+</article>
+
+        <article id="methodology">
+<h1>Methodology &amp; Environment</h1>
+<p>Cloned from GitHub and executed in a Linux sandbox. The first pass used commit <code>ae49fb8</code>; the repository then moved to v1.1.0 (<code>036e36a</code>), and the tests, benchmarks, compile and safety checks were re-run there.</p><table><tr><th>Component</th><th>Version</th></tr><tr><td>MiraPGL</td><td>1.1.0</td></tr><tr><td>Python</td><td>3.13.18</td></tr><tr><td>Node.js</td><td>22.24.0</td></tr><tr><td>rustc</td><td>1.100.1</td></tr></table><p>Timings come from a shared virtual CPU: compare engines within a run, not absolute milliseconds. This review was requested by the author of MiraPGL and was done by an AI model. It is not a third-party security certification.</p>
+<p><strong>Not checked:</strong> Windows and macOS, editor plugins, MCP server beyond its unit tests, the 230 example programs, release downloads, GitHub CI run status.</p>
+</article>
+
+        <article id="comparison">
+<h1>Head-to-Head Comparison</h1><table><tr><th>Criterion</th><th>MiraPGL</th><th>Python 3</th><th>Rust</th><th>Checked here</th></tr><tr><td>Physical units</td><td>Built in</td><td>Library (pint)</td><td>Crate (uom)</td><td>Yes</td></tr><tr><td>Non-catchable step budget</td><td>Built in</td><td>Not built in</td><td>Custom</td><td>Yes: run, vm, native</td></tr><tr><td>Interval uncertainty</td><td>Built in</td><td>Library</td><td>Crate</td><td>Yes</td></tr><tr><td>TMR state</td><td>Built in</td><td>Manual</td><td>Manual</td><td>Yes</td></tr><tr><td>Sandbox to live gate</td><td>Built in</td><td>CI/CD tooling</td><td>CI/CD tooling</td><td>Tamper block only</td></tr><tr><td>Timed priority queues</td><td>Built in</td><td>Library</td><td>Library</td><td>Yes</td></tr><tr><td>Native binary</td><td>AOT compile to Rust</td><td>Not by default</td><td>Yes</td><td>Yes: hello, fib</td></tr><tr><td>Compile-time memory safety</td><td>Not claimed</td><td>No</td><td>Yes</td><td>Not tested</td></tr><tr><td>Ecosystem</td><td>Small built-in set</td><td>Very large (PyPI)</td><td>Large (crates.io)</td><td>Not measured</td></tr></table>
+</article>
+
+        <article id="bench-official">
+<h1>Official Benchmark, Reproduced</h1><p><code>benchmarks/compare_mirapgl_python_rust.py</code>, median of 3 runs, knapsack left out (it crashes). Python, VM and interpreter show subprocess / in-process times.</p><table><tr><th>Workload (ms)</th><th>Rust -O</th><th>Native</th><th>Python</th><th>VM</th><th>Interpreter</th></tr><tr><td>sum_loop(20000)</td><td>1.16</td><td>5.86</td><td>10.8 / 0.58</td><td>185.4 / 110.4</td><td>151.3 / 74.1</td></tr><tr><td>fib(25)</td><td>1.45</td><td>236.72</td><td>16.9 / 6.21</td><td>1557.2 / 1487.9</td><td>1365.5 / 1281.0</td></tr><tr><td>unit_safety(2000)</td><td>1.07</td><td>4.24</td><td>10.8 / 0.18</td><td>119.2 / 40.7</td><td>105.4 / 28.2</td></tr><tr><td>startup (empty)</td><td>1.08</td><td>1.09</td><td>10.3 / 0.00</td><td>76.3 / 0.1</td><td>77.0 / 0.1</td></tr></table>
+</article>
+
+        <article id="bench-independent">
+<h1>Independent Throughput Benchmark</h1><p>My own larger workloads on v1.1.0. MiraPGL interpreter/VM and Python are timed in-process. All engines returned the same results.</p><table><tr><th>Engine</th><th>Loop 2,000,000 (ms)</th><th>fib(27) (ms)</th></tr><tr><td>MiraPGL interpreter</td><td>7212</td><td>3475</td></tr><tr><td>MiraPGL VM</td><td>11035</td><td>3876</td></tr><tr><td>MiraPGL native runtime (with process startup)</td><td>not run</td><td>625</td></tr><tr><td>MiraPGL AOT compile (with process startup)</td><td>not run</td><td>26</td></tr><tr><td>Python</td><td>72</td><td>16.1</td></tr><tr><td>Node.js</td><td>14.9</td><td>2.2</td></tr><tr><td>Rust -O</td><td>optimised away</td><td>0.44</td></tr></table>
+</article>
+
+        <article id="bench-vm-anomaly">
+<h1>VM Slower Than Interpreter</h1><p>Loop: VM 11,035 ms against interpreter 7,212 ms (1.53 times slower). fib(27): 3,876 against 3,475 ms (1.12 times slower). The official harness shows the same on its three compute workloads. Why was not investigated; profile the VM dispatch loop before advertising it as a fast path.</p>
+</article>
+
+        <article id="safety-verification">
+<h1>Safety Primitives, Live Verification</h1><table><tr><th>Check</th><th>Observed in MiraPGL</th></tr><tr><td>120 km + 45 s</td><td>UnitError raised</td></tr><tr><td>Corrupted TMR replica</td><td>Recovered 420 Wh, healed=1</td></tr><tr><td>Infinite loop under a 1,000-step cap</td><td>BudgetError</td></tr><tr><td>try/catch around an exhausted budget</td><td>Not caught on run, vm or native</td></tr><tr><td>14-minute delay with priority and TTL</td><td>High priority first, 1 stale bundle dropped</td></tr><tr><td>Edited bundle before promotion</td><td>Promotion blocked by SHA-256 check</td></tr></table><p>Python and Node.js do not provide these as language features; libraries or custom code are needed.</p>
+</article>
+
+        <article id="bug-oracle">
+<h1>Critical Finding: Benchmark Crashes</h1>
+<div class="callout bad"><p>The default command <code>python benchmarks/compare_mirapgl_python_rust.py</code> stops with <code>Output oracle mismatch on knapsack_n14 (python): expected '56' in '50'</code>.</p></div>
+<p>A brute force over all 16,384 item subsets gives <strong>50</strong> for the costs, values and capacity 520 used by the script. The engine is right; the hard-coded expected value is wrong.</p>
+<p><strong>Fix:</strong> in that script, change <code>"expected": "56"</code> to <code>"50"</code> and the header comment to match. Then run the full command in CI.</p>
+</article>
+
+        <article id="bug-test-gap">
+<h1>Fixed in v1.1.0: Rust AOT Compile</h1>
+<div class="callout good"><p>At <code>ae49fb8</code>, even <code>print("Hello, Mars!")</code> failed with 17 <code>rustc</code> errors. At <code>036e36a</code> it compiles and runs.</p></div>
+<pre class="mermaid">
+flowchart LR
+  src["RUST_RUNTIME_PRELUDE<br/>plain Python string"] --> lost["Backslashes consumed"] --> fail(["rustc fails"])
+  src --> fix["v1.1.0: raw string"] --> ok(["Compiles"])
+</pre>
+<p>The changelog also says CI now compiles generated code, which closes the gap that let the bug ship.</p>
+</article>
+
+        <article id="bug-doc-mismatch">
+<h1>Smaller Observations</h1><ul>
+<li><code>python3 tests/test_engine_parity.py</code> run directly fails to import <code>mirapgl</code>; <code>python3 -m unittest discover -s tests</code> passes (52 tests).</li>
+<li>The repository's own audit documents say they are maintainer-commissioned, not third-party. Keep that wording.</li></ul>
+</article>
+
+        <article id="verdict">
+<h1>Final Verdict</h1><table><tr><th>Choose</th><th>When</th></tr><tr><td>MiraPGL</td><td>Bounded automation or controllers needing units, budgets, TMR and gating; AOT compile when speed matters</td></tr><tr><td>Python</td><td>Library ecosystem and quick development</td></tr><tr><td>Rust</td><td>Maximum performance and compile-time memory safety</td></tr></table><p>First fix: the benchmark expected value. Second: profile the VM.</p>
+</article>
+
+        <article id="appendix">
+<h1>Appendix: Commands</h1><pre><code>git clone https://github.com/garuda9/MiraPGL.git &amp;&amp; cd MiraPGL   # 036e36a
+(cd native/mirapgl-rs &amp;&amp; cargo build --release)
+python3 -m unittest discover -s tests
+python3 test_mirapgl.py; python3 test_v03.py; python3 test_environment.py; python3 test_mcp.py
+python3 mirapgl/dry_check.py
+python3 benchmarks/compare_mirapgl_python_rust.py                 # crashes on knapsack
+python3 benchmarks/compare_mirapgl_python_rust.py --kernels sum_loop,fib,unit_safety
+python3 benchmarks/compare_mirapgl_python_rust.py --kernels startup
+python3 benchmarks/simulate_comparison.py
+python3 mirapgl.py compile hello.mj -o hello</code></pre>
+</article>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+try{ if(window.mermaid){ mermaid.initialize({startOnLoad:false, theme:'default', securityLevel:'loose'}); } }catch(e){}
+
+const order = ["exec-summary","methodology","comparison","bench-official","bench-independent",
+  "bench-vm-anomaly","safety-verification","bug-oracle","bug-test-gap","bug-doc-mismatch",
+  "verdict","appendix"];
+const titles = {};
+document.querySelectorAll('.topic-link').forEach(b=>{ titles[b.dataset.topic]=b.textContent; });
+
+let current = "exec-summary";
+
+function show(id){
+  if(!titles[id]) return;
+  document.querySelectorAll('article').forEach(a=>a.classList.remove('active'));
+  const art = document.getElementById(id);
+  if(art) art.classList.add('active');
+  document.querySelectorAll('.topic-link').forEach(b=>b.classList.toggle('active', b.dataset.topic===id));
+  document.getElementById('crumb').textContent = titles[id] || '';
+  current = id;
+  const idx = order.indexOf(id);
+  document.getElementById('prevBtn').disabled = idx<=0;
+  document.getElementById('nextBtn').disabled = idx>=order.length-1;
+  document.querySelector('.content').scrollTop = 0;
+  document.body.classList.remove('drawer-open');
+  try{
+    if(window.mermaid && art){
+      const nodes = art.querySelectorAll('.mermaid:not([data-rendered])');
+      nodes.forEach(n=>n.setAttribute('data-rendered','1'));
+      if(nodes.length) mermaid.run({ nodes: Array.from(nodes) });
+    }
+  }catch(e){}
+}
+
+document.getElementById('tree').addEventListener('click', e=>{
+  const btn = e.target.closest('.topic-link');
+  if(btn) show(btn.dataset.topic);
+});
+document.addEventListener('click', e=>{
+  const jump = e.target.closest('[data-jump]');
+  if(jump){ e.preventDefault(); show(jump.dataset.jump); }
+});
+document.getElementById('prevBtn').addEventListener('click', ()=>{
+  const idx = order.indexOf(current); if(idx>0) show(order[idx-1]);
+});
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  const idx = order.indexOf(current); if(idx<order.length-1) show(order[idx+1]);
+});
+
+document.getElementById('search').addEventListener('input', e=>{
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.tree > ul > li, details ul li').forEach(li=>{
+    const btn = li.querySelector('.topic-link');
+    if(!btn) return;
+    const art = document.getElementById(btn.dataset.topic);
+    const text = (btn.textContent + ' ' + (art? art.textContent : '')).toLowerCase();
+    li.classList.toggle('hidden-item', q.length>0 && !text.includes(q));
+  });
+  document.querySelectorAll('.tree details').forEach(det=>{
+    const anyVisible = Array.from(det.querySelectorAll('li')).some(li=>!li.classList.contains('hidden-item'));
+    det.classList.toggle('hidden-group', q.length>0 && !anyVisible);
+    if(q.length>0 && anyVisible) det.open = true;
+  });
+});
+
+show('exec-summary');
+</script>
+</body>
+</html>

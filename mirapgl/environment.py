@@ -1,3 +1,4 @@
+import re
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 import hashlib
@@ -364,7 +365,13 @@ class EnvironmentManager:
             return bundles
 
     def _find_queued_path(self, bundle_id: Optional[str] = None) -> str:
-        queued = sorted(f for f in os.listdir(self.transport_queue) if f.endswith(".json"))
+        def _bundle_sort_key(fname: str):
+            m = re.search(r"-v(\d+)(?:-|\.json)", fname)
+            return (int(m.group(1)) if m else -1, fname)
+        queued = sorted(
+            (f for f in os.listdir(self.transport_queue) if f.endswith(".json")),
+            key=_bundle_sort_key,
+        )
         if not queued:
             raise MiraPGLError("Transport queue is empty — no verified bundles awaiting promotion")
         if bundle_id is None:
@@ -452,7 +459,7 @@ class EnvironmentManager:
             meta["history_count"] = len(history_files)
             return meta
 
-    def run_live(self, output_fn: Optional[Callable[[str], None]] = None) -> List[str]:
+    def run_live(self, output_fn: Optional[Callable[[str], None]] = None, *, sandbox_mode: bool = True) -> List[str]:
         with self._lock:
             if not os.path.exists(self.live_current):
                 raise MiraPGLError("No active Live program deployed yet — promote a bundle first")
@@ -464,7 +471,7 @@ class EnvironmentManager:
 
         captured: List[str] = []
         sink = output_fn or captured.append
-        interp = Interpreter(output_fn=sink)
+        interp = Interpreter(output_fn=sink, sandbox_mode=sandbox_mode)
         interp.run_source(source)
         with self._lock:
             self._log("LIVE_RUN_OK", {"version": meta.get("version"), "bundle_id": meta.get("bundle_id")})

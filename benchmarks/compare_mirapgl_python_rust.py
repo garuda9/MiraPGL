@@ -158,7 +158,7 @@ fn main() {
     },
     "knapsack_n14": {
         "label": "knapsack_n14",
-        "expected": "56",
+        "expected": "50",
         "mj": """
 let COSTS = [120, 150, 140, 100, 90, 80, 110, 70, 60, 130, 50, 40, 95, 85]
 let VALUES = [10, 14, 12, 9, 8, 7, 11, 6, 5, 13, 4, 3, 9, 8]

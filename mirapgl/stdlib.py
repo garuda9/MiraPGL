@@ -22,7 +22,7 @@ from .runtime import (
     ExecutionContext,
     MathError,
     MyraErrorValue,
-    MiraIOError,
+    MiraIOError, SandboxError,
     MyraImportError,
     MiraPGLError,
     MyraStructInstance,
@@ -239,7 +239,7 @@ def _json_default(obj: Any) -> Any:
 
 def _check_io_allowed(ctx: Optional[ExecutionContext], op: str) -> None:
     if (ctx is not None and ctx.sandbox_mode) or os.environ.get("MIRAPGL_NO_FILE_IO") == "1":
-        raise MiraIOError(
+        raise SandboxError(
             f"{op}() is disabled in sandbox mode",
             hint="File I/O is disallowed in sandboxed execution.",
         )

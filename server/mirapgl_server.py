@@ -836,6 +836,20 @@ class MiraPGLServerHandler(BaseHTTPRequestHandler):
             _json_response(self, 400, {"passed": False, "error": f"Request error: {type(err).__name__}"})
 
     def do_POST(self):
+        from urllib.parse import urlparse as _urlparse
+        _allowed_hosts = {"localhost", "127.0.0.1", "::1"}
+        _host_hdr = (self.headers.get("Host") or "").strip().lower()
+        if _host_hdr:
+            _parsed_host = _urlparse(f"http://{_host_hdr}").hostname or ""
+            if _parsed_host not in _allowed_hosts:
+                _json_response(self, 403, {"passed": False, "error": "Forbidden Host header"})
+                return
+        _origin_hdr = (self.headers.get("Origin") or "").strip()
+        if _origin_hdr:
+            _origin_host = (_urlparse(_origin_hdr).hostname or "").lower()
+            if _origin_host not in _allowed_hosts:
+                _json_response(self, 403, {"passed": False, "error": "Forbidden Origin header"})
+                return
         path = self.path.split("?", 1)[0]
         try:
             data = _read_json(self)
@@ -844,6 +858,11 @@ class MiraPGLServerHandler(BaseHTTPRequestHandler):
             return
         except Exception:
             _json_response(self, 400, {"passed": False, "error": "Malformed HTTP request"})
+            return
+
+        _ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+        if _ctype != "application/json":
+            _json_response(self, 415, {"passed": False, "error": "Content-Type must be application/json"})
             return
 
         code = data.get("code", "")

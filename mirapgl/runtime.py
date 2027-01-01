@@ -96,6 +96,10 @@ class MiraIOError(MiraPGLError):
     default_category = "IO"
 
 
+
+
+class SandboxError(MiraIOError):
+    """Uncatchable error raised when sandboxed execution attempts forbidden I/O or FFI."""
 class MyraImportError(MiraPGLError):
     default_code = "PYR-ERR-0019"
     default_category = "IMPORT"

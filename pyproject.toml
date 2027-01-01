@@ -9,7 +9,7 @@ description = "MiraPGL — Safety-Critical Domain Engineering Language, Verifier
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Girish Babu Boddu" }]
+authors = [{ name = "MiraPGL", email = "admin@mirapgl.com" }]
 requires-python = ">=3.10"
 dependencies = []
 keywords = ["aerospace", "dsl", "units", "static-analysis", "dtn", "tmr", "rust", "lsp"]

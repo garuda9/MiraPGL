@@ -19,7 +19,7 @@ from .parser import Parser
 from .runtime import (
     BoundsError,
     BudgetContext,
-    BudgetError,
+    BudgetError, SandboxError,
     ContractError,
     DIM_NONE,
     DTNNetwork,
@@ -1451,6 +1451,9 @@ class MiraPGLVM:
             if op == "+":
                 if isinstance(left, bool) or isinstance(right, bool):
                     raise MyraTypeError(f"Line {line}: Cannot '+' with bool", line=line)
+                if isinstance(left, (str, list)) and isinstance(right, (str, list)):
+                    if len(left) + len(right) > 10_000_000:
+                        raise BudgetError(f"Line {line}: Sequence concatenation size exceeds limit (10,000,000)", line=line)
                 return left + right
             if op == "-":
                 if isinstance(left, bool) or isinstance(right, bool):
@@ -2255,7 +2258,7 @@ class MiraPGLVM:
                             self.budget_stack.pop()
 
                         # BudgetError is NEVER caught by user catch blocks, only finally / cleanup handlers
-                        if catch_ip != -1 and not isinstance(exc, BudgetError):
+                        if catch_ip != -1 and not isinstance(exc, (BudgetError, SandboxError)):
                             if catch_var_slot is not None:
                                 slots[catch_var_slot] = MyraErrorValue(exc)
                             ip = catch_ip
