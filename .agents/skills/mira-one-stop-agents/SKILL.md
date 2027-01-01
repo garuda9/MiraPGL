@@ -193,6 +193,7 @@ I19 Frontend control -> cites triggered App Layer ID(s); App Layer R/W -> cites 
 I20 depth(ReuseID) + suffixLen <= 9
 I21 Disposition with "→" MUST include oldID immediately after "→" (no bare arrows)
 I22 SPEC_FILE is reporting-only; NEVER confirms code/runtime validation
+I23 privacy_hygiene: NEVER log personal emails, secrets/tokens, or local absolute paths (e.g. C:\Users\..., /home/...); use repo-relative paths and role/domain labels
 ```
 
 ## 8. Derived State
@@ -240,6 +241,7 @@ before_handoff     -> (1) verify Mermaid syntax (note if visual render was not e
                       (3) verify I19, I21, and no orphaned children (I6)
                       (4) never regenerate SPEC_FILE from scratch
                       (5) state plainly what was validated directly vs. what requires running the real app
+                      (6) verify I23: no personal emails, secrets/tokens, or local absolute paths in appended rows or tracked files
 ```
 
 ## 12. MiraPGL (`.mj`) Implementation Rule
