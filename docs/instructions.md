@@ -205,3 +205,7 @@ flowchart TD
 | K20 | 01012027-183900 | V10 | Wiki: Published mirapgl/MiraPGL.wiki (Home, _Sidebar, Getting-Started, Benchmarks-and-Audits with all 7 reports, Code-Signing-Policy) using mirapgl org URLs and verified audit tables. | New | Completes R2 GitHub Wiki documentation hub. |
 
 | E14 | 01012027-184800 | V10 | Templates: Created 3 ready-made deployable starter templates under templates/ (ai-agent-guard, robotics-controller, sim-starter) with READMEs and templates/README.md index. | New | Completes R3 onboarding templates for immediate check/run/vm/sandbox deployment. |
+
+| E16 | 01012027-185200 | V10 | Demos: Created Safe Checkout e-commerce demo under demos/safe-checkout/ (main.mj + README.md) using contracts, dimensional mass units (kg), ETA intervals (hr), and budgets. | New | Completes R5 e-commerce showcase demo on MiraPGL. |
+
+| E17 | 01012027-185200 | V10 | Docs: Created neutral docs/PRESS_KIT.md fact sheet (official links, primitives, contact info, Wikipedia COI/notability guidance). | New | Completes R6 press/fact sheet pending independent third-party coverage for Wikipedia. |

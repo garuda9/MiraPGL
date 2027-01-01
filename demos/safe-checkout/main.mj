@@ -1,0 +1,27 @@
+fn line_total(price_cents, qty):
+    require price_cents >= 0
+    require qty > 0
+    require qty <= 100
+    let total = price_cents * qty
+    ensure total >= 0
+    return total
+
+fn shipping_mass(unit_mass, qty):
+    require qty > 0
+    return unit_mass * qty
+
+mission "MiraPGL Safe Checkout Demo":
+    budget steps=5000, energy=50 Wh:
+        let item_price_cents = 1999
+        let qty = 3
+        let item_mass = 0.45 kg
+        let max_parcel_mass = 5.0 kg
+        let delivery_hours = 48 hr +- 6 hr
+
+        let subtotal = line_total(item_price_cents, qty)
+        let parcel_mass = shipping_mass(item_mass, qty)
+        let within_limit = parcel_mass <= max_parcel_mass
+
+        print(f"subtotal_cents={subtotal}")
+        print(f"parcel_mass={parcel_mass} | within_limit={within_limit}")
+        print(f"eta_min={delivery_hours.min} | eta_max={delivery_hours.max}")
