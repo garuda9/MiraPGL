@@ -199,3 +199,9 @@ flowchart TD
 | K15 | 01012027-170300 | V10 | Release & Signing: Submitted free OSS code-signing application to SignPath Foundation (signpath.org/apply.html) for MiraPGL using github.com/mirapgl/MiraPGL, https://mirapgl.com, GitHub Actions build system, and admin@mirapgl.com. | New | Initiates free HSM-backed Windows code signing to eliminate SmartScreen Unknown publisher warnings. |
 
 | E13 | 01012027-171000 | V10 | Examples Cleanup: Removed non-.mj assets (unrelated project HTML/MP4/Blender/TXT/PY files and empty asset directories) from examples/ while preserving all .mj files including examples/library/*.mj. | Delete | Keeps repository examples focused purely on MiraPGL (.mj) programs. |
+
+| K18 | 01012027-180800 | V10 | Analytics: Enabled cookie-free Cloudflare Web Analytics (automatic setup) for mirapgl.com to track visitor countries, pageviews, and referrers with zero CLI telemetry and no HTML changes. | New | Provides privacy-safe country usage visibility without affecting SignPath no-telemetry commitments. |
+
+| K20 | 01012027-183900 | V10 | Wiki: Published mirapgl/MiraPGL.wiki (Home, _Sidebar, Getting-Started, Benchmarks-and-Audits with all 7 reports, Code-Signing-Policy) using mirapgl org URLs and verified audit tables. | New | Completes R2 GitHub Wiki documentation hub. |
+
+| E14 | 01012027-184800 | V10 | Templates: Created 3 ready-made deployable starter templates under templates/ (ai-agent-guard, robotics-controller, sim-starter) with READMEs and templates/README.md index. | New | Completes R3 onboarding templates for immediate check/run/vm/sandbox deployment. |

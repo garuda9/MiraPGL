@@ -1,0 +1,9 @@
+mission "Robotics Controller Template":
+    budget steps=5000, energy=100 Wh:
+        let dist = 2.4 m +- 0.15 m
+        let safe_clearance = 2.0 m
+        let battery = tmr(88)
+        print(f"dist_min={dist.min}")
+        print(f"dist_max={dist.max}")
+        print(f"clear={dist.min >= safe_clearance}")
+        print(f"battery={battery}")

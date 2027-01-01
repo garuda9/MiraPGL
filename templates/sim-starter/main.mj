@@ -1,0 +1,12 @@
+fn step_speed(distance, duration):
+    require duration > 0 s
+    return distance / duration
+
+mission "Simulation Starter Template":
+    budget steps=10000, energy=200 Wh:
+        let speed = step_speed(10 m, 2 s)
+        let total = 0
+        for i in range(10):
+            let total = total + i
+        print(f"speed={speed}")
+        print(f"ticks_sum={total}")

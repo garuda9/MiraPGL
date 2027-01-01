@@ -1,0 +1,14 @@
+fn approve_action(risk_score, cost_wh):
+    require risk_score >= 0
+    require risk_score <= 10
+    require cost_wh >= 0 Wh
+    let allowed = (risk_score <= 5) and (cost_wh <= 10 Wh)
+    ensure (allowed == true) or (allowed == false)
+    return allowed
+
+mission "AI Agent Guard Template":
+    budget steps=5000, energy=50 Wh:
+        let ok = approve_action(3, 4 Wh)
+        let blocked = approve_action(8, 2 Wh)
+        print(f"safe_action_allowed={ok}")
+        print(f"high_risk_allowed={blocked}")
