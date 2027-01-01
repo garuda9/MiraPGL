@@ -209,3 +209,5 @@ flowchart TD
 | E16 | 01012027-185200 | V10 | Demos: Created Safe Checkout e-commerce demo under demos/safe-checkout/ (main.mj + README.md) using contracts, dimensional mass units (kg), ETA intervals (hr), and budgets. | New | Completes R5 e-commerce showcase demo on MiraPGL. |
 
 | E17 | 01012027-185200 | V10 | Docs: Created neutral docs/PRESS_KIT.md fact sheet (official links, primitives, contact info, Wikipedia COI/notability guidance). | New | Completes R6 press/fact sheet pending independent third-party coverage for Wikipedia. |
+
+| E15 | 01012027-185400 | V10 | Demos: Created Mars Rover Simulation demo under demos/mars-rover-sim/ (main.mj + README.md) using dimensional units, interval bounds, contracts, and budget block. | New | Completes R4 robotics/simulation showcase demo on MiraPGL. |

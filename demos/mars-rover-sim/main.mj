@@ -1,0 +1,24 @@
+print("[MISSION] MiraPGL Mars Rover Simulation")
+
+budget steps=100, energy=5000 J:
+    let battery_wh = 120 Wh
+    let drive_power = 40 W
+    let leg_dist = 18.5 m +- 0.8 m
+    let obstacle_dist = 24.0 m +- 0.5 m
+
+    fn leg_duration(distance, speed):
+        require speed > 0 m/s
+        let t = distance / speed
+        ensure t > 0 s
+        return t
+
+    let speed = 0.5 m/s
+    let min_clearance = obstacle_dist.min - leg_dist.max
+    let safe_to_drive = min_clearance > 2.0 m
+    let energy_ok = battery_wh > 20 Wh
+
+    print("leg_dist_min=" + str(leg_dist.min))
+    print("leg_dist_max=" + str(leg_dist.max))
+    print("min_clearance=" + str(min_clearance))
+    print("safe_to_drive=" + str(safe_to_drive))
+    print("energy_ok=" + str(energy_ok))
