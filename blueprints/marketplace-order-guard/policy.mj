@@ -1,27 +1,84 @@
-print("[MISSION] Marketplace Order Guard Policy v1")
+# marketplace-order-guard policy (static, reviewed, SHA-256 pinned)
+# Host validates JSON schema and passes normalized request dictionary as `req`.
 
-budget steps=250, energy=5000 J:
-    let subtotal_cents = 6796
-    let discount_cents = 500
-    let item_count = 4
-    let parcel_mass = 1.3 kg
-    let carrier_limit = 2.0 kg
-    let eta = 48 hr +- 6 hr
+fn evaluate(req):
+    budget steps=250, energy=5000 J:
+        let item_count = req["item_count"]
+        let subtotal_cents = req["subtotal_cents"]
+        let discount_cents = req["discount_cents"]
+        let refund_cents = req["refund_cents"]
+        let refund_cap_cents = req["refund_cap_cents"]
+        let min_net_total_cents = req["min_net_total_cents"]
 
-    fn verify_order(subtotal, discount, items, mass, limit):
-        require items > 0
-        require subtotal > 0
-        require discount >= 0
-        require discount <= subtotal
+        require item_count > 0
+        require subtotal_cents > 0
+        require discount_cents >= 0
+        require discount_cents <= subtotal_cents
+
+        let net_total_cents = subtotal_cents - discount_cents
+        ensure net_total_cents >= 0
+        require min_net_total_cents >= 0
+        require net_total_cents >= min_net_total_cents
+
+        require refund_cents >= 0
+        require refund_cap_cents >= 0
+        require refund_cap_cents <= subtotal_cents
+        require refund_cents <= refund_cap_cents
+        require refund_cents <= net_total_cents
+
+        let mass = quantity(req["parcel_mass_kg"], "kg")
+        let limit = quantity(req["carrier_limit_kg"], "kg")
         require mass > 0 kg
+        require limit > 0 kg
+        require limit <= 100 kg
         require mass <= limit
-        let net_total = subtotal - discount
-        ensure net_total >= 0
-        return net_total
 
-    let net_cents = verify_order(subtotal_cents, discount_cents, item_count, parcel_mass, carrier_limit)
-    print("net_cents=" + str(net_cents))
-    print("parcel_mass=" + str(parcel_mass))
-    print("eta_min=" + str(eta.min))
-    print("eta_max=" + str(eta.max))
-    print("approved=true")
+        require req["eta_uncertainty_hours"] >= 0.0
+        let eta = uncertain(quantity(req["eta_hours"], "hr"), quantity(req["eta_uncertainty_hours"], "hr"))
+        require eta.min > 0 hr
+        require eta.max <= 240 hr
+
+        return {
+            "subtotal_cents": subtotal_cents,
+            "discount_cents": discount_cents,
+            "net_total_cents": net_total_cents,
+            "item_count": item_count,
+            "refund_cents": refund_cents,
+            "parcel_mass_kg": mass.to("kg").value,
+            "eta_min_hr": eta.min.to("hr").value,
+            "eta_max_hr": eta.max.to("hr").value
+        }
+
+test "accepts canonical valid order":
+    let r = evaluate({
+        "subtotal_cents": 6796,
+        "discount_cents": 500,
+        "item_count": 4,
+        "refund_cents": 0,
+        "refund_cap_cents": 6796,
+        "min_net_total_cents": 0,
+        "parcel_mass_kg": 1.3,
+        "carrier_limit_kg": 2.0,
+        "eta_hours": 48.0,
+        "eta_uncertainty_hours": 6.0
+    })
+    require r["net_total_cents"] == 6296, "unexpected net total"
+    require r["eta_min_hr"] == 42.0, "unexpected eta min"
+    require r["eta_max_hr"] == 54.0, "unexpected eta max"
+
+test "accepts boundary mass equal to carrier limit":
+    let r = evaluate({
+        "subtotal_cents": 1000,
+        "discount_cents": 1000,
+        "item_count": 1,
+        "refund_cents": 0,
+        "refund_cap_cents": 1000,
+        "min_net_total_cents": 0,
+        "parcel_mass_kg": 2.0,
+        "carrier_limit_kg": 2.0,
+        "eta_hours": 10.0,
+        "eta_uncertainty_hours": 2.0
+    })
+    require r["net_total_cents"] == 0, "zero net total should remain valid with no refund"
+    require r["eta_min_hr"] == 8.0, "unexpected eta min"
+    require r["eta_max_hr"] == 12.0, "unexpected eta max"

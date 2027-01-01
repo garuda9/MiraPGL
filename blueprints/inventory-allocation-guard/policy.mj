@@ -1,0 +1,92 @@
+# inventory-allocation-guard policy (static, reviewed, SHA-256 pinned)
+# Host validates JSON schema and passes normalized request dictionary as `req`.
+
+fn evaluate(req):
+    budget steps=300, energy=5000 J:
+        let requested_units = req["requested_units"]
+        let on_hand_units = req["on_hand_units"]
+        let reserved_units = req["reserved_units"]
+        let reorder_point_units = req["reorder_point_units"]
+        let unit_price_cents = req["unit_price_cents"]
+        let unit_cost_cents = req["unit_cost_cents"]
+        let markdown_pct = req["markdown_pct"]
+        let warehouse_lead_time_hr = req["warehouse_lead_time_hr"]
+        let lead_time_uncertainty_hr = req["lead_time_uncertainty_hr"]
+
+        require requested_units > 0
+        require on_hand_units >= 0
+        require reserved_units >= 0
+        require reserved_units <= on_hand_units
+
+        let available_units = on_hand_units - reserved_units
+        ensure available_units >= 0
+        require requested_units <= available_units
+
+        let remaining_units = available_units - requested_units
+        ensure remaining_units >= 0
+        require reorder_point_units >= 0
+        let restock_required = remaining_units <= reorder_point_units
+
+        let price = float(unit_price_cents)
+        let cost = float(unit_cost_cents)
+        require price > 0.0
+        require cost > 0.0
+
+        let markdown = float(markdown_pct) / 100.0
+        require markdown >= 0.0
+        require markdown <= 0.9
+        let net_unit_price_cents = price * (1.0 - markdown)
+        ensure net_unit_price_cents > 0.0
+        require net_unit_price_cents >= cost
+
+        require lead_time_uncertainty_hr >= 0
+        let lead = uncertain(quantity(warehouse_lead_time_hr, "hr"), quantity(lead_time_uncertainty_hr, "hr"))
+        require lead.min >= 0 hr
+        require lead.max <= 168 hr
+
+        return {
+            "allocated_units": requested_units,
+            "available_units": available_units,
+            "remaining_units": remaining_units,
+            "restock_required": restock_required,
+            "unit_price_cents": unit_price_cents,
+            "unit_cost_cents": unit_cost_cents,
+            "net_unit_price_cents": net_unit_price_cents,
+            "warehouse_lead_time_min_hr": lead.min.to("hr").value,
+            "warehouse_lead_time_max_hr": lead.max.to("hr").value
+        }
+
+test "accepts canonical allocation and computes restock trigger":
+    let r = evaluate({
+        "requested_units": 3,
+        "on_hand_units": 10,
+        "reserved_units": 2,
+        "reorder_point_units": 5,
+        "unit_price_cents": 5000,
+        "unit_cost_cents": 3000,
+        "markdown_pct": 20.0,
+        "warehouse_lead_time_hr": 48.0,
+        "lead_time_uncertainty_hr": 6.0
+    })
+    require r["remaining_units"] == 5, "unexpected remaining units"
+    require r["restock_required"] == true, "restock threshold should trigger at equality"
+    require r["net_unit_price_cents"] == 4000.0, "unexpected net price"
+    require r["warehouse_lead_time_min_hr"] == 42.0, "unexpected lead min"
+    require r["warehouse_lead_time_max_hr"] == 54.0, "unexpected lead max"
+
+test "accepts zero remaining units and margin floor equality":
+    let r = evaluate({
+        "requested_units": 8,
+        "on_hand_units": 10,
+        "reserved_units": 2,
+        "reorder_point_units": 0,
+        "unit_price_cents": 5000,
+        "unit_cost_cents": 3000,
+        "markdown_pct": 40.0,
+        "warehouse_lead_time_hr": 160.0,
+        "lead_time_uncertainty_hr": 8.0
+    })
+    require r["remaining_units"] == 0, "unexpected remaining units"
+    require r["restock_required"] == true, "zero remaining must trigger restock"
+    require r["net_unit_price_cents"] == 3000.0, "unexpected margin-floor price"
+    require r["warehouse_lead_time_max_hr"] == 168.0, "unexpected lead max"

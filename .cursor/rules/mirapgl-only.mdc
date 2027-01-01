@@ -1,0 +1,13 @@
+---
+description: Enforce MiraPGL (.mj) for all Application Layer logic and pair with mira-one-stop ledger logging
+alwaysApply: true
+---
+
+- Implement all Application Layer logic, rules, policies, simulations, and agent actions in **MiraPGL (`.mj`)**—never in ad-hoc Python or JavaScript scripts.
+- Require `budget steps=..., energy=... J:` (or `Wh`), dimensional units, `require` / `ensure` contracts, and `+-` intervals where uncertainty exists.
+- Allow Python/Rust/JS strictly for thin host plumbing (UI rendering, HTTP routing, JSON schema validation, DB I/O) or when editing `mirapgl/`, `mirapgl.py`, or `native/mirapgl-rs/`. Explain why before adding any non-`.mj` logic.
+- Before claiming work is done or logging in `docs/instructions.md`, verify every `.mj` file with:
+  1. `python mirapgl.py check <file>.mj` (must show `[SAFETY] PASS` and `zero_gc_compatible=True`)
+  2. `python mirapgl.py run <file>.mj`
+  3. `python mirapgl.py vm <file>.mj`
+- Keep all changes local until explicitly instructed to push.

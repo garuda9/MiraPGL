@@ -20,3 +20,5 @@ examples/ai_village_mirapgl_video_only.mp4
 
 # Packaging build artifacts
 dist/
+
+opencode.json

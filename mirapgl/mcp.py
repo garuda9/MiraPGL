@@ -105,7 +105,7 @@ def reply(msg):
         version = params.get("protocolVersion")
         response["result"] = dict(protocolVersion=version if version in
             ("2024-11-05","2025-03-26","2025-06-18","2025-11-25") else "2025-06-18",
-            capabilities={"tools":{"listChanged":False}}, serverInfo={"name":"mirapgl","version":"1.1.0"})
+            capabilities={"tools":{"listChanged":False}}, serverInfo={"name":"mirapgl","version":"1.2.0"})
     elif method == "ping":
         response["result"] = {}
     elif method == "tools/list":

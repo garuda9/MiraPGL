@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mirapgl"
-version = "1.1.0"
+version = "1.2.0"
 description = "MiraPGL — Safety-Critical Domain Engineering Language, Verifier, VM, AOT Rust Compiler, and IDE Workbench"
 readme = "README.md"
 license = "MIT"

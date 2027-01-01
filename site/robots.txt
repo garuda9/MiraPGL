@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mirapgl.com/sitemap.xml

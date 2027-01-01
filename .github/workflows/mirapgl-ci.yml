@@ -23,6 +23,13 @@ jobs:
           python -m unittest discover -s tests -p "test_*.py"
       - name: Run DRY & Unique ID checks
         run: python mirapgl/dry_check.py
+      - name: Verify production blueprints
+        run: python blueprints/verify_all.py
+      - name: Verify safe-checkout-web static policy
+        run: |
+          python mirapgl.py check demos/safe-checkout-web/policy.mj
+          python mirapgl.py test demos/safe-checkout-web/policy.mj --json
+          python -m unittest demos/safe-checkout-web/tests/test_storefront.py
       - name: Build native Rust standalone binary (zero warnings)
         run: cargo build --release --manifest-path native/mirapgl-rs/Cargo.toml
       - name: Smoke test native binary

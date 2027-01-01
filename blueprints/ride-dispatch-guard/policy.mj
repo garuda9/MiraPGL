@@ -1,0 +1,79 @@
+# ride-dispatch-guard policy (static, reviewed, SHA-256 pinned)
+# Host validates JSON schema and passes normalized request dictionary as `req`.
+
+fn evaluate(req):
+    budget steps=300, energy=5000 J:
+        let pickup_eta_min = req["pickup_eta_min"]
+        let pickup_unc_min = req["pickup_eta_uncertainty_min"]
+        let surge_multiplier = req["surge_multiplier"]
+        let battery_pct = req["driver_battery_pct"]
+        let fare_cents = req["fare_cents"]
+        let cancellation_fee_cents = req["cancellation_fee_cents"]
+        let pickup_distance_km = req["pickup_distance_km"]
+
+        require pickup_unc_min >= 0
+        let eta = uncertain(quantity(pickup_eta_min, "min"), quantity(pickup_unc_min, "min"))
+        require eta.min >= 0 min
+        require eta.max <= 30 min
+
+        require surge_multiplier >= 1.0
+        require surge_multiplier <= 2.0
+
+        let battery = quantity(battery_pct, "pct")
+        require battery >= 20 pct
+        require battery <= 100 pct
+
+        require fare_cents > 0
+        require cancellation_fee_cents >= 0
+        require cancellation_fee_cents <= fare_cents
+
+        let distance = quantity(pickup_distance_km, "km")
+        require distance >= 0 km
+        require distance <= 30 km
+
+        let eta_worst_min = eta.max.to("min").value
+        let distance_val = distance.to("km").value
+        let battery_val = battery.value
+        let dispatch_score = (eta_worst_min * 2.0) + (surge_multiplier * 15.0) + (distance_val * 1.5) + ((100.0 - battery_val) * 0.2)
+        let effective_fare_cents = float(fare_cents) * surge_multiplier
+
+        return {
+            "dispatch_score": dispatch_score,
+            "eta_min_min": eta.min.to("min").value,
+            "eta_max_min": eta.max.to("min").value,
+            "surge_multiplier": surge_multiplier,
+            "driver_battery_pct": battery_val,
+            "effective_fare_cents": effective_fare_cents,
+            "cancellation_fee_cents": cancellation_fee_cents,
+            "cancel_fee_cap_cents": fare_cents,
+            "pickup_distance_km": distance_val
+        }
+
+test "accepts canonical ride request":
+    let r = evaluate({
+        "pickup_eta_min": 5.0,
+        "pickup_eta_uncertainty_min": 1.5,
+        "surge_multiplier": 1.4,
+        "driver_battery_pct": 80.0,
+        "fare_cents": 12000,
+        "cancellation_fee_cents": 500,
+        "pickup_distance_km": 3.2
+    })
+    require r["eta_min_min"] == 3.5, "unexpected eta min"
+    require r["eta_max_min"] == 6.5, "unexpected eta max"
+    require r["effective_fare_cents"] == 16800.0, "unexpected effective fare"
+    require r["dispatch_score"] > 0.0, "dispatch score must be positive"
+
+test "accepts hard boundary surge battery eta and distance":
+    let r = evaluate({
+        "pickup_eta_min": 28.0,
+        "pickup_eta_uncertainty_min": 2.0,
+        "surge_multiplier": 2.0,
+        "driver_battery_pct": 20.0,
+        "fare_cents": 1000,
+        "cancellation_fee_cents": 1000,
+        "pickup_distance_km": 30.0
+    })
+    require r["eta_max_min"] == 30.0, "unexpected boundary eta max"
+    require r["surge_multiplier"] == 2.0, "unexpected boundary surge"
+    require r["cancel_fee_cap_cents"] == 1000, "unexpected cancel fee cap"

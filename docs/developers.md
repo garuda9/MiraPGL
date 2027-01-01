@@ -7,8 +7,8 @@ Install Python 3.10 or newer and run `python -m pip install .` from a trusted so
 These are unsigned development builds. Check the [SHA-256 checksums](https://garuda9.github.io/MiraPGL/SHA256SUMS.txt) before use. The IDE packages are awaiting live editor testing.
 
 * [Windows setup](https://garuda9.github.io/MiraPGL/MiraPGL-Setup.exe) or [ZIP bundle](https://garuda9.github.io/MiraPGL/MiraPGL-Windows.zip)
-* [Eclipse](https://garuda9.github.io/MiraPGL/org.mirapgl_1.1.0.jar) · [VS Code](https://garuda9.github.io/MiraPGL/mirapgl.vsix) · [IntelliJ](https://garuda9.github.io/MiraPGL/MiraPGL-IntelliJ.jar)
-* [Python wheel](https://garuda9.github.io/MiraPGL/mirapgl-1.1.0-py3-none-any.whl) · [MIT dataset](https://garuda9.github.io/MiraPGL/examples.jsonl)
+* [Eclipse](https://garuda9.github.io/MiraPGL/org.mirapgl_1.2.0.jar) · [VS Code](https://garuda9.github.io/MiraPGL/mirapgl.vsix) · [IntelliJ](https://garuda9.github.io/MiraPGL/MiraPGL-IntelliJ.jar)
+* [Python wheel](https://garuda9.github.io/MiraPGL/mirapgl-1.2.0-py3-none-any.whl) · [MIT dataset](https://garuda9.github.io/MiraPGL/examples.jsonl)
 
 ## Hello World
 
@@ -23,7 +23,7 @@ Run `mirapgl run main.mj` in a new terminal. You should see Hello, World! Web St
 
 ## Choose an editor
 
-* Eclipse users can place org.mirapgl_1.1.0.jar in dropins and restart. Choose File → New → Other → MiraPGL Project. Use the MiraPGL menu to check, run or debug at the selected line. The Windows installer checks the standard user Eclipse folders.
+* Eclipse users can place org.mirapgl_1.2.0.jar in dropins and restart. Choose File → New → Other → MiraPGL Project. Use the MiraPGL menu to check, run or debug at the selected line. The Windows installer checks the standard user Eclipse folders.
 * VS Code users can install mirapgl.vsix with Extensions → Install from VSIX. Run MiraPGL: New Project. Set a breakpoint and press F5.
 * IntelliJ users can install MiraPGL-IntelliJ.jar via Settings → Plugins → Install Plugin from Disk. In an open project use Tools → MiraPGL → New Project. Choose Debug at Caret to stop on an executable line.
 

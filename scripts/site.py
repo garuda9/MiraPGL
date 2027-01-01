@@ -37,8 +37,8 @@ for file in ("llms.txt","llms-full.txt","mirapgl/knowledge/examples.jsonl","LICE
              "MIRAPGL.md","AI_COOKBOOK.md","COOKBOOK.md","docs/ARCHITECTURE.md",
              "docs/gpt-instructions.txt"):
     shutil.copy(root/file,dest)
-artifacts = ["MiraPGL-Setup.exe","MiraPGL-Windows.zip","org.mirapgl_1.1.0.jar",
-             "MiraPGL-IntelliJ.jar","mirapgl.vsix","mirapgl-1.1.0-py3-none-any.whl"]
+artifacts = ["MiraPGL-Setup.exe","MiraPGL-Windows.zip","org.mirapgl_1.2.0.jar",
+             "MiraPGL-IntelliJ.jar","mirapgl.vsix","mirapgl-1.2.0-py3-none-any.whl"]
 if all((dest.parent/name).is_file() for name in artifacts):
     hashes = []
     for name in artifacts:

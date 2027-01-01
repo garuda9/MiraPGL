@@ -2,7 +2,7 @@
   "name": "mirapgl-lang",
   "displayName": "MiraPGL Language Support & LSP",
   "description": "Zero-dependency LSP, syntax highlighting, snippets, safety checks, formatting, linting, and testing for MiraPGL (.mj).",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "repository": {"type":"git","url":"https://github.com/garuda9/MiraPGL.git"},
   "capabilities": {"untrustedWorkspaces": {"supported": false}},
   "publisher": "mirapgl-lang",

@@ -1,6 +1,6 @@
 # Safe Checkout Web Storefront Demo
 
-Runnable local storefront pairing a static HTML frontend with a zero-dependency Python HTTP server that executes real `mirapgl.py check` and `mirapgl.py run` validation on each checkout.
+Runnable local storefront pairing a static HTML frontend with a zero-dependency Python HTTP wrapper around the static, SHA-256-pinned `policy.mj` checkout contract (`policy.sha256`). Pricing, parcel mass, carrier weight limit, and ETA uncertainty live in `policy.mj` and are evaluated in-process by the MiraPGL runtime; no `.mj` source is generated per request.
 
 ## Run
 

@@ -1,32 +1,30 @@
+"""Local benchmark for marketplace-order-guard: interpreter vs VM vs native Rust (when available)."""
+
 import os
-import statistics
-import subprocess
 import sys
-import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-MIRAPGL = os.path.join(ROOT, "mirapgl.py")
-POLICY = os.path.join(HERE, "policy.mj")
+BLUEPRINTS = os.path.join(ROOT, "blueprints")
+for path in (ROOT, BLUEPRINTS, HERE):
+    if path not in sys.path:
+        sys.path.insert(0, path)
 
-def percentile(sorted_vals, pct):
-    idx = min(len(sorted_vals) - 1, int(round((pct / 100.0) * (len(sorted_vals) - 1))))
-    return sorted_vals[idx]
+import server
+from _shared.bench_support import run_benchmark_cli
 
-def run_bench(mode, n=10):
-    samples = []
-    for _ in range(n):
-        t0 = time.perf_counter()
-        res = subprocess.run([sys.executable, MIRAPGL, mode, POLICY],
-                             capture_output=True, text=True, timeout=15)
-        if res.returncode != 0:
-            raise RuntimeError(f"{mode} failed: {res.stderr}")
-        samples.append((time.perf_counter() - t0) * 1000.0)
-    samples.sort()
-    print(f"{mode:6s} | n={n} | p50={percentile(samples,50):.1f} ms | p95={percentile(samples,95):.1f} ms | p99={percentile(samples,99):.1f} ms | mean={statistics.mean(samples):.1f} ms")
+CANONICAL_REQUEST = {
+    "subtotal_cents": 6796,
+    "discount_cents": 500,
+    "item_count": 4,
+    "refund_cents": 0,
+    "refund_cap_cents": 6796,
+    "min_net_total_cents": 0,
+    "parcel_mass_kg": 1.3,
+    "carrier_limit_kg": 2.0,
+    "eta_hours": 48.0,
+    "eta_uncertainty_hours": 6.0,
+}
 
 if __name__ == "__main__":
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 10
-    print(f"Benchmarking subprocess latency for {POLICY} (includes Python startup):")
-    for mode in ("check", "run", "vm"):
-        run_bench(mode, n=n)
+    raise SystemExit(run_benchmark_cli(server.POLICY, CANONICAL_REQUEST, server.SERVICE_NAME))

@@ -3,6 +3,21 @@
 All notable changes to **MiraPGL** are documented in this file.
 For the authoritative, append-only functional and UI specification history, see `docs/instructions.md`.
 
+## [1.2.0] - 2027-01-02
+
+### Added
+- **Production Blueprints:** Added comprehensive production blueprints for `marketplace-order-guard`, `ride-dispatch-guard`, `inventory-allocation-guard`, and `device-ota-gate` under `blueprints/`. Each includes a static SHA-256 pinned policy, hardened stdlib-based HTTP service, unit tests, and performance benchmarks.
+- **Shared Blueprint Runtime:** Centralized blueprint logic into `blueprints/_shared/` with `PolicyRuntime` (SHA-256 integrity, static safety, cached parsing), `http_service` (hardened error mapping, connection management), and `bench_support`.
+- **Safe Checkout Storefront:** Added a runnable e-commerce storefront demo in `demos/safe-checkout-web/` with real-time policy evaluation and interactive UI.
+- **Blueprint Verification:** Added `blueprints/verify_all.py` to validate all production blueprints in a single pass, integrated into CI.
+
+### Fixed
+- **HTTP Robustness:** Hardened `blueprints/_shared/http_service.py` to force connection closure on HTTP 413 (Payload Too Large), preventing potential `WinError 10053` flakes on Windows during oversized body rejection.
+- **Local Privacy:** Added `opencode.json` to `.gitignore` to prevent accidental commitment of local path configurations.
+
+### Changed
+- **Version Bump:** Promoted release to v1.2.0 across all components, installers, and documentation.
+
 ## [1.1.0] - 2027-01-01
 
 ### Added

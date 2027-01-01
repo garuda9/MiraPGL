@@ -1,0 +1,91 @@
+# device-ota-gate policy (static, reviewed, SHA-256 pinned)
+# Host validates JSON schema and passes normalized request dictionary as `req`.
+
+fn evaluate(req):
+    budget steps=350, energy=5000 J:
+        let manifest = req["firmware_manifest"]
+        let staged = lower(req["staged_sha256"])
+
+        require len(manifest) > 0
+        require len(manifest) <= 512
+        require len(staged) == 64
+        let expected = sha256_hash(manifest)
+        require staged == expected
+
+        let battery = quantity(req["battery_energy_wh"], "Wh")
+        require battery >= 20 Wh
+
+        let charger = quantity(req["charger_power_w"], "W")
+        let load = quantity(req["ota_load_w"], "W")
+        require charger > 0 W
+        require load > 0 W
+        require charger <= 15 W
+        require load <= charger
+        let power_margin_w = charger.to("W").value - load.to("W").value
+
+        require req["voltage_uncertainty_v"] >= 0.0
+        let voltage = uncertain(quantity(req["voltage_v"], "V"), quantity(req["voltage_uncertainty_v"], "V"))
+        require voltage.min >= 3.0 V
+        require voltage.max <= 4.35 V
+
+        let temp_c = req["temperature_c"]
+        let temp_unc_c = req["temperature_uncertainty_c"]
+        require temp_unc_c >= 0.0
+        let temp_min_c = temp_c - temp_unc_c
+        let temp_max_c = temp_c + temp_unc_c
+        let temp_min = quantity(temp_min_c, "degC")
+        let temp_max = quantity(temp_max_c, "degC")
+        let temp_floor = quantity(-10.0, "degC")
+        let temp_ceiling = quantity(45.0, "degC")
+        require temp_min >= temp_floor
+        require temp_max <= temp_ceiling
+
+        return {
+            "allowed": true,
+            "staged_sha256": expected,
+            "battery_energy_wh": battery.to("Wh").value,
+            "charger_power_w": charger.to("W").value,
+            "ota_load_w": load.to("W").value,
+            "power_margin_w": power_margin_w,
+            "voltage_min_v": voltage.min.to("V").value,
+            "voltage_max_v": voltage.max.to("V").value,
+            "temperature_min_c": temp_min.to("degC").value,
+            "temperature_max_c": temp_max.to("degC").value
+        }
+
+test "accepts canonical staged OTA package":
+    let r = evaluate({
+        "firmware_manifest": "ota-firmware-v2.4.1",
+        "staged_sha256": "a9522dedc8e24059998ff99b28b92879343127b6e2336aed88db3b8e3f3d06ed",
+        "battery_energy_wh": 60.0,
+        "charger_power_w": 10.0,
+        "ota_load_w": 7.5,
+        "voltage_v": 3.8,
+        "voltage_uncertainty_v": 0.2,
+        "temperature_c": 30.0,
+        "temperature_uncertainty_c": 5.0
+    })
+    require r["allowed"] == true, "canonical package should be allowed"
+    require r["power_margin_w"] == 2.5, "unexpected power margin"
+    require r["voltage_min_v"] > 3.59, "unexpected voltage min"
+    require r["voltage_min_v"] < 3.61, "unexpected voltage min"
+    require r["voltage_max_v"] == 4.0, "unexpected voltage max"
+    require r["temperature_min_c"] == 25.0, "unexpected temperature min"
+    require r["temperature_max_c"] == 35.0, "unexpected temperature max"
+
+test "accepts envelope and battery boundaries":
+    let r = evaluate({
+        "firmware_manifest": "ota-firmware-v2.4.1",
+        "staged_sha256": "A9522DEDC8E24059998FF99B28B92879343127B6E2336AED88DB3B8E3F3D06ED",
+        "battery_energy_wh": 20.0,
+        "charger_power_w": 15.0,
+        "ota_load_w": 15.0,
+        "voltage_v": 3.2,
+        "voltage_uncertainty_v": 0.2,
+        "temperature_c": -5.0,
+        "temperature_uncertainty_c": 5.0
+    })
+    require r["allowed"] == true, "boundary package should be allowed"
+    require r["power_margin_w"] == 0.0, "unexpected power margin"
+    require r["voltage_min_v"] == 3.0, "unexpected voltage min"
+    require r["temperature_min_c"] == -10.0, "unexpected temperature min"

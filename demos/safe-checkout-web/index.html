@@ -23,7 +23,7 @@
 <body>
   <main>
     <h1>MiraPGL Safe Checkout Storefront</h1>
-    <p class="sub">Static HTML frontend validating every cart through real <code>mirapgl.py check</code> and <code>run</code> contracts.</p>
+    <p class="sub">Static HTML frontend validating every cart through the static, SHA-256-pinned <code>policy.mj</code> contract executed by the MiraPGL runtime.</p>
 
     <div class="card">
       <div class="row">
@@ -53,7 +53,7 @@
       <pre id="safetyOut"></pre>
       <h3>Runtime Output</h3>
       <pre id="runOut"></pre>
-      <h3>Generated <code>.mj</code> Contract</h3>
+      <h3>Static SHA-256-Pinned <code>.mj</code> Policy</h3>
       <pre id="mjCode"></pre>
     </div>
   </main>
@@ -74,11 +74,11 @@
       const data = await res.json();
       document.getElementById("resultCard").style.display = "block";
       document.getElementById("statusLine").innerHTML = data.ok
-        ? '<span class="pass">CHECKOUT APPROVED — MiraPGL check &amp; run passed</span>'
-        : '<span class="fail">CHECKOUT BLOCKED — MiraPGL contract or safety check failed</span>';
-      document.getElementById("safetyOut").textContent = data.safety_output;
-      document.getElementById("runOut").textContent = data.run_output;
-      document.getElementById("mjCode").textContent = data.generated_mj;
+        ? '<span class="pass">CHECKOUT APPROVED — static MiraPGL policy passed</span>'
+        : '<span class="fail">CHECKOUT BLOCKED — MiraPGL contract or schema check failed</span>';
+      document.getElementById("safetyOut").textContent = data.safety_output || "";
+      document.getElementById("runOut").textContent = data.run_output || data.message || "";
+      document.getElementById("mjCode").textContent = data.policy_mj || "";
     }
   </script>
 </body>

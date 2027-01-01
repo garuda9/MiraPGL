@@ -1,0 +1,74 @@
+# safe-checkout-web policy (static, reviewed, SHA-256 pinned)
+# Host validates JSON schema, normalizes numeric inputs, and passes `req`.
+# Pricing, parcel mass, weight limit, and ETA uncertainty live in MiraPGL.
+
+fn evaluate(req):
+    budget steps=200, energy=5000 J:
+        let q_sensor = req["sensor"]
+        let q_mount = req["mount"]
+        let q_cable = req["cable"]
+
+        require q_sensor >= 0
+        require q_sensor <= 50
+        require q_mount >= 0
+        require q_mount <= 50
+        require q_cable >= 0
+        require q_cable <= 50
+
+        let item_count = q_sensor + q_mount + q_cable
+        require item_count > 0
+
+        let subtotal_cents = (q_sensor * 2999) + (q_mount * 1499) + (q_cable * 799)
+        ensure subtotal_cents >= 0
+
+        let sensor_mass = quantity(q_sensor * 0.45, "kg")
+        let mount_mass = quantity(q_mount * 0.35, "kg")
+        let cable_mass = quantity(q_cable * 0.15, "kg")
+        let parcel_mass = sensor_mass + mount_mass + cable_mass
+        ensure parcel_mass >= 0 kg
+
+        let limit = quantity(req["limit_kg"], "kg")
+        require limit >= 0.5 kg
+        require limit <= 25.0 kg
+        require parcel_mass <= limit
+        let within_limit = parcel_mass <= limit
+        ensure within_limit
+
+        let eta = uncertain(quantity(48.0, "hr"), quantity(6.0, "hr"))
+        ensure eta.min > 0 hr
+        ensure eta.max <= 240 hr
+
+        return {
+            "subtotal_cents": subtotal_cents,
+            "item_count": item_count,
+            "parcel_mass_kg": parcel_mass.to("kg").value,
+            "within_limit": within_limit,
+            "eta_min_hr": eta.min.to("hr").value,
+            "eta_max_hr": eta.max.to("hr").value
+        }
+
+test "accepts canonical checkout and computes totals":
+    let r = evaluate({
+        "sensor": 1,
+        "mount": 2,
+        "cable": 1,
+        "limit_kg": 2.0
+    })
+    require r["subtotal_cents"] == 6796, "unexpected subtotal"
+    require r["item_count"] == 4, "unexpected item count"
+    require r["parcel_mass_kg"] > 1.29, "unexpected parcel mass"
+    require r["parcel_mass_kg"] < 1.31, "unexpected parcel mass"
+    require r["within_limit"] == true, "1.3 kg should fit 2.0 kg limit"
+    require r["eta_min_hr"] == 42.0, "unexpected eta min"
+    require r["eta_max_hr"] == 54.0, "unexpected eta max"
+
+test "accepts parcel mass equal to carrier limit":
+    let r = evaluate({
+        "sensor": 10,
+        "mount": 0,
+        "cable": 0,
+        "limit_kg": 4.5
+    })
+    require r["subtotal_cents"] == 29990, "unexpected subtotal"
+    require r["parcel_mass_kg"] == 4.5, "unexpected parcel mass"
+    require r["within_limit"] == true, "boundary mass should be accepted"

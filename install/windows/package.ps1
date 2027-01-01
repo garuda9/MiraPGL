@@ -5,11 +5,11 @@ New-Item -ItemType Directory -Force $payload | Out-Null
 foreach ($name in "Install.cmd","install.py","welcome.mj") {
     Copy-Item "$PSScriptRoot/$name" $payload
 }
-foreach ($name in "mirapgl-1.1.0-py3-none-any.whl","org.mirapgl_1.1.0.jar","mirapgl.vsix","MiraPGL-IntelliJ.jar") {
+foreach ($name in "mirapgl-1.2.0-py3-none-any.whl","org.mirapgl_1.2.0.jar","mirapgl.vsix","MiraPGL-IntelliJ.jar") {
     Copy-Item "$build/$name" $payload
 }
 Copy-Item "$PSScriptRoot/../../LICENSE" $payload
-$files = foreach ($name in "Install.cmd","install.py","welcome.mj","mirapgl-1.1.0-py3-none-any.whl","org.mirapgl_1.1.0.jar","mirapgl.vsix","MiraPGL-IntelliJ.jar","LICENSE") {Join-Path $payload $name}
+$files = foreach ($name in "Install.cmd","install.py","welcome.mj","mirapgl-1.2.0-py3-none-any.whl","org.mirapgl_1.2.0.jar","mirapgl.vsix","MiraPGL-IntelliJ.jar","LICENSE") {Join-Path $payload $name}
 Compress-Archive $files "$build/MiraPGL-Windows.zip" -Force
 & "$env:windir\Microsoft.NET\Framework\v4.0.30319\csc.exe" /nologo /platform:anycpu /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/resource:$build\MiraPGL-Windows.zip,payload" "/out:$build\MiraPGL-Setup.exe" "$PSScriptRoot\Setup.cs"
 if ($LASTEXITCODE) {throw "Setup compile failed"}

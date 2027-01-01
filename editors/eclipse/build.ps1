@@ -11,5 +11,5 @@ Set-Content "$dest/compiler.args" $arguments -Encoding ascii
 if ($LASTEXITCODE) { throw "Eclipse compile failed" }
 Copy-Item "$PSScriptRoot/plugin.xml" $dest
 Copy-Item "$PSScriptRoot/MANIFEST.MF" "$dest/META-INF"
-Compress-Archive -Path "$dest/META-INF","$dest/plugin.xml","$dest/org" -DestinationPath "$dest/../org.mirapgl_1.1.0.zip" -Force
-Copy-Item "$dest/../org.mirapgl_1.1.0.zip" "$dest/../org.mirapgl_1.1.0.jar" -Force
+Compress-Archive -Path "$dest/META-INF","$dest/plugin.xml","$dest/org" -DestinationPath "$dest/../org.mirapgl_1.2.0.zip" -Force
+Copy-Item "$dest/../org.mirapgl_1.2.0.zip" "$dest/../org.mirapgl_1.2.0.jar" -Force
