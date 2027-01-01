@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MiraPGL Storefront Demo</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #1c1412; color: #f5ebe6; }
+    main { max-width: 820px; margin: 2rem auto; padding: 1.5rem; }
+    h1 { color: #e87a4d; margin-bottom: 0.25rem; }
+    .sub { color: #cbb6ac; margin-top: 0; margin-bottom: 1.5rem; }
+    .card { background: #291e1b; border: 1px solid #4a352f; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid #3c2b26; }
+    .row:last-child { border-bottom: 0; }
+    input[type=number] { width: 70px; padding: 0.35rem; background: #1c1412; color: #f5ebe6; border: 1px solid #6b4b41; border-radius: 6px; }
+    button { background: #d9643a; color: #fff; border: 0; padding: 0.7rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #e87a4d; }
+    pre { background: #140f0e; border: 1px solid #3c2b26; border-radius: 8px; padding: 0.85rem; overflow-x: auto; font-size: 0.85rem; }
+    .pass { color: #7ee787; font-weight: 700; }
+    .fail { color: #ff7b72; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MiraPGL Safe Checkout Storefront</h1>
+    <p class="sub">Static HTML frontend validating every cart through real <code>mirapgl.py check</code> and <code>run</code> contracts.</p>
+
+    <div class="card">
+      <div class="row">
+        <div><strong>Proximity Sensor Kit</strong><br><small>$29.99 · 0.45 kg each</small></div>
+        <input id="sensor" type="number" min="0" max="50" value="1">
+      </div>
+      <div class="row">
+        <div><strong>Rover Mount Bracket</strong><br><small>$14.99 · 0.35 kg each</small></div>
+        <input id="mount" type="number" min="0" max="50" value="2">
+      </div>
+      <div class="row">
+        <div><strong>Shielded Harness Cable</strong><br><small>$7.99 · 0.15 kg each</small></div>
+        <input id="cable" type="number" min="0" max="50" value="1">
+      </div>
+      <div class="row">
+        <div><strong>Carrier Weight Limit (kg)</strong><br><small>Triggers contract failure if exceeded</small></div>
+        <input id="limit_kg" type="number" min="0.5" max="25" step="0.5" value="2.0">
+      </div>
+      <p style="margin-bottom:0">
+        <button onclick="validateOrder()">Validate Checkout with MiraPGL</button>
+      </p>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none">
+      <div id="statusLine"></div>
+      <h3>Safety Check Output</h3>
+      <pre id="safetyOut"></pre>
+      <h3>Runtime Output</h3>
+      <pre id="runOut"></pre>
+      <h3>Generated <code>.mj</code> Contract</h3>
+      <pre id="mjCode"></pre>
+    </div>
+  </main>
+
+  <script>
+    async function validateOrder() {
+      const payload = {
+        sensor: Number(document.getElementById("sensor").value || 0),
+        mount: Number(document.getElementById("mount").value || 0),
+        cable: Number(document.getElementById("cable").value || 0),
+        limit_kg: Number(document.getElementById("limit_kg").value || 2.0)
+      };
+      const res = await fetch("/api/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById("resultCard").style.display = "block";
+      document.getElementById("statusLine").innerHTML = data.ok
+        ? '<span class="pass">CHECKOUT APPROVED — MiraPGL check &amp; run passed</span>'
+        : '<span class="fail">CHECKOUT BLOCKED — MiraPGL contract or safety check failed</span>';
+      document.getElementById("safetyOut").textContent = data.safety_output;
+      document.getElementById("runOut").textContent = data.run_output;
+      document.getElementById("mjCode").textContent = data.generated_mj;
+    }
+  </script>
+</body>
+</html>

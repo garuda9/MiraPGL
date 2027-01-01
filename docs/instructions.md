@@ -211,3 +211,5 @@ flowchart TD
 | E17 | 01012027-185200 | V10 | Docs: Created neutral docs/PRESS_KIT.md fact sheet (official links, primitives, contact info, Wikipedia COI/notability guidance). | New | Completes R6 press/fact sheet pending independent third-party coverage for Wikipedia. |
 
 | E15 | 01012027-185400 | V10 | Demos: Created Mars Rover Simulation demo under demos/mars-rover-sim/ (main.mj + README.md) using dimensional units, interval bounds, contracts, and budget block. | New | Completes R4 robotics/simulation showcase demo on MiraPGL. |
+
+| E18 | 01012027-190000 | V10 | Demos: Created runnable Safe Checkout Web Storefront under demos/safe-checkout-web/ (server.py + index.html + README.md) calling real mirapgl.py check/run on generated .mj checkout contracts. | New | Completes interactive e-commerce showcase backed by MiraPGL validation. |
