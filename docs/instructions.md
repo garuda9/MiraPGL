@@ -213,3 +213,5 @@ flowchart TD
 | E15 | 01012027-185400 | V10 | Demos: Created Mars Rover Simulation demo under demos/mars-rover-sim/ (main.mj + README.md) using dimensional units, interval bounds, contracts, and budget block. | New | Completes R4 robotics/simulation showcase demo on MiraPGL. |
 
 | E18 | 01012027-190000 | V10 | Demos: Created runnable Safe Checkout Web Storefront under demos/safe-checkout-web/ (server.py + index.html + README.md) calling real mirapgl.py check/run on generated .mj checkout contracts. | New | Completes interactive e-commerce showcase backed by MiraPGL validation. |
+
+| E19 | 01012027-191200 | V10 | Blueprints: Created production-pattern blueprints/marketplace-order-guard/ (static SHA-256-pinned policy.mj, server.py with /health + strict schema validation, tests/test_policy.py, bench.py p50/p95/p99, Dockerfile, README.md). | New | Establishes Stage 1 production policy-service blueprint with honest architecture boundaries. |

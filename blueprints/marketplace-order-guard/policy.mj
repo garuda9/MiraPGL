@@ -1,0 +1,27 @@
+print("[MISSION] Marketplace Order Guard Policy v1")
+
+budget steps=250, energy=5000 J:
+    let subtotal_cents = 6796
+    let discount_cents = 500
+    let item_count = 4
+    let parcel_mass = 1.3 kg
+    let carrier_limit = 2.0 kg
+    let eta = 48 hr +- 6 hr
+
+    fn verify_order(subtotal, discount, items, mass, limit):
+        require items > 0
+        require subtotal > 0
+        require discount >= 0
+        require discount <= subtotal
+        require mass > 0 kg
+        require mass <= limit
+        let net_total = subtotal - discount
+        ensure net_total >= 0
+        return net_total
+
+    let net_cents = verify_order(subtotal_cents, discount_cents, item_count, parcel_mass, carrier_limit)
+    print("net_cents=" + str(net_cents))
+    print("parcel_mass=" + str(parcel_mass))
+    print("eta_min=" + str(eta.min))
+    print("eta_max=" + str(eta.max))
+    print("approved=true")
