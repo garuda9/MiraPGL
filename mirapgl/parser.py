@@ -578,8 +578,50 @@ class Parser:
             return ast.UncertainExpr(line=tok.line, col=tok.col, value=left, tolerance=right)
         return left
 
+    def _parse_signed_number_literal(self) -> ast.NumberLit:
+        """Parse ``NUMBER [UNIT]`` into a NumberLit (unit attachment shared with parse_primary)."""
+        tok = self.expect(TokenType.NUMBER, "Expected number literal")
+        unit = None
+        # Check for trailing physical unit literal: 9.8 mps2, 100 km, 500 ms, 42 W, 10 m/s2
+        if self.current().type == TokenType.IDENT and self.current().value in UNIT_TOKENS:
+            u = self.current().value
+            # Special compound form: m/s, m/s2, km/h
+            if u == "m" and self.peek().type == TokenType.SLASH and self.peek(2).type == TokenType.IDENT:
+                denom = self.peek(2).value
+                if denom in ("s", "s2"):
+                    self.advance()
+                    self.advance()
+                    self.advance()
+                    unit = "mps" if denom == "s" else "mps2"
+                else:
+                    unit = self.advance().value
+            elif u == "km" and self.peek().type == TokenType.SLASH and self.peek(2).type == TokenType.IDENT and self.peek(2).value == "h":
+                self.advance()
+                self.advance()
+                self.advance()
+                unit = "kmh"
+            else:
+                unit = self.advance().value
+        return ast.NumberLit(line=tok.line, col=tok.col, value=tok.value, unit=unit)
+
     def parse_unary(self) -> ast.Node:
         if tok := self.match(TokenType.MINUS):
+            # Negative unit literal: -10 degC == quantity(-10, "degC"), NOT -(10 degC).
+            # Negating after unit conversion would corrupt offset units (degC/degF).
+            if self.current().type == TokenType.NUMBER:
+                start = self.pos
+                lit = self._parse_signed_number_literal()
+                neg = ast.NumberLit(line=tok.line, col=tok.col, value=-lit.value, unit=lit.unit)
+                follow = self.current().type
+                if follow not in (TokenType.POW, TokenType.DOT, TokenType.LBRACKET, TokenType.LPAREN):
+                    return neg
+                if lit.unit is not None and follow == TokenType.DOT:
+                    # -10 degC.to("K") converts the reading -10 degC (263.15 K).
+                    expr = self.parse_postfix(neg)
+                    if self.current().type != TokenType.POW:
+                        return expr
+                # `**` binds tighter than unary minus: -2 ** 2 == -(2 ** 2) == -4.
+                self.pos = start
             return ast.UnaryOp(line=tok.line, col=tok.col, op="-", operand=self.parse_unary())
         if self.match(TokenType.PLUS):
             return self.parse_unary()
@@ -592,8 +634,8 @@ class Parser:
             return ast.BinaryOp(line=tok.line, col=tok.col, left=left, op="**", right=right)
         return left
 
-    def parse_postfix(self) -> ast.Node:
-        expr = self.parse_primary()
+    def parse_postfix(self, start: Optional[ast.Node] = None) -> ast.Node:
+        expr = start if start is not None else self.parse_primary()
         while True:
             if tok := self.match(TokenType.LPAREN):
                 args: List[ast.Node] = []
@@ -677,29 +719,7 @@ class Parser:
         tok = self.current()
 
         if tok.type == TokenType.NUMBER:
-            self.advance()
-            unit = None
-            # Check for trailing physical unit literal: 9.8 mps2, 100 km, 500 ms, 42 W, 10 m/s2
-            if self.current().type == TokenType.IDENT and self.current().value in UNIT_TOKENS:
-                u = self.current().value
-                # Special compound form: m/s, m/s2, km/h
-                if u == "m" and self.peek().type == TokenType.SLASH and self.peek(2).type == TokenType.IDENT:
-                    denom = self.peek(2).value
-                    if denom in ("s", "s2"):
-                        self.advance()
-                        self.advance()
-                        self.advance()
-                        unit = "mps" if denom == "s" else "mps2"
-                    else:
-                        unit = self.advance().value
-                elif u == "km" and self.peek().type == TokenType.SLASH and self.peek(2).type == TokenType.IDENT and self.peek(2).value == "h":
-                    self.advance()
-                    self.advance()
-                    self.advance()
-                    unit = "kmh"
-                else:
-                    unit = self.advance().value
-            return ast.NumberLit(line=tok.line, col=tok.col, value=tok.value, unit=unit)
+            return self._parse_signed_number_literal()
 
         if tok.type == TokenType.STRING:
             self.advance()

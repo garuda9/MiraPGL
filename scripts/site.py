@@ -29,7 +29,7 @@ pre{padding:1em;border-radius:7px;color:#cff8eb;background:#102139;overflow:auto
 table{display:block;overflow:auto;border-collapse:collapse;font-size:.9em}td,th{border:1px solid #cad6dd;text-align:left;padding:.6em;vertical-align:top}
 tr:nth-child(even){background:#edf5f8}article{overflow-wrap:anywhere}svg{background:white}
 @media(max-width:760px){main{display:block}aside{position:static;max-height:32vh}header a{display:inline-block}}
-</style><header><strong>MiraPGL / 1.1</strong><nav>"""+links+""" <a href="https://github.com/garuda9/MiraPGL">GitHub</a></nav></header>
+</style><header><strong>MiraPGL / 1.1</strong><nav>"""+links+""" <a href="https://github.com/mirapgl/MiraPGL">GitHub</a></nav></header>
 <main><aside><details open><summary>On this page</summary><input type="search" placeholder="Filter headings" aria-label="Filter headings">"""+md.toc+"""</details></aside><article>"""+article+"""</article></main>
 <script>document.querySelector('input').oninput=e=>document.querySelectorAll('aside li').forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(e.target.value.toLowerCase()))</script>"""+mermaid+"</html>"
     (dest/(key+".html")).write_text(page,"utf8")
@@ -37,8 +37,8 @@ for file in ("llms.txt","llms-full.txt","mirapgl/knowledge/examples.jsonl","LICE
              "MIRAPGL.md","AI_COOKBOOK.md","COOKBOOK.md","docs/ARCHITECTURE.md",
              "docs/gpt-instructions.txt"):
     shutil.copy(root/file,dest)
-artifacts = ["MiraPGL-Setup.exe","MiraPGL-Windows.zip","org.mirapgl_1.2.0.jar",
-             "MiraPGL-IntelliJ.jar","mirapgl.vsix","mirapgl-1.2.0-py3-none-any.whl"]
+artifacts = ["MiraPGL-Setup.exe","MiraPGL-Windows.zip","org.mirapgl_1.2.1.jar",
+             "MiraPGL-IntelliJ.jar","mirapgl.vsix","mirapgl-1.2.1-py3-none-any.whl"]
 if all((dest.parent/name).is_file() for name in artifacts):
     hashes = []
     for name in artifacts:

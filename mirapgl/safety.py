@@ -187,6 +187,15 @@ def _parse_type_hint(hint: Optional[str]) -> Tuple[Optional[Dim], Optional[str]]
     return None, h
 
 
+# Builtins added in 1.2.1. Existing programs already use these words as ordinary
+# variable names (`let count = 0`), so shadowing them is not worth a warning.
+_SHADOW_EXEMPT = frozenset({
+    "get", "merge", "map_copy", "del_key", "index_of", "insert", "remove_at",
+    "first", "last", "flatten", "chunk", "count", "find", "count_sub", "repeat",
+    "pad_left", "pad_right", "char_at", "split_lines", "ok", "err",
+})
+
+
 def _builtin_arity_bounds(name: str) -> Optional[Tuple[int, Optional[int]]]:
     sig = BUILTIN_SIGNATURES.get(name)
     if not sig or sig.get("kind") == "const":
@@ -1462,6 +1471,11 @@ class StaticSafetyChecker:
                         )
                     return None, None
 
+                # A user binding such as `let count = (x) => x` hides the builtin,
+                # so builtin arity and return types do not apply to it.
+                if cname in self._user_defined:
+                    return None, None
+
                 # Stdlib arity check (only when no kwargs used)
                 if not node.kwargs and cname in BUILTIN_SIGNATURES:
                     bounds = _builtin_arity_bounds(cname)
@@ -1485,13 +1499,13 @@ class StaticSafetyChecker:
                     return arg_results[0][0] if arg_results else None, "uncertain"
                 if cname == "clock":
                     return _TIME_DIM, "quantity"
-                if cname in ("str", "json_encode", "csv_encode", "sha256_hash", "hmac_sha256", "utc_now", "upper", "lower", "trim", "replace", "join", "substr", "chr", "fmt"):
+                if cname in ("str", "json_encode", "csv_encode", "sha256_hash", "hmac_sha256", "utc_now", "upper", "lower", "trim", "replace", "join", "substr", "chr", "fmt", "repeat", "pad_left", "pad_right", "char_at"):
                     return None, "str"
-                if cname in ("len", "int", "ord", "math_floor", "math_ceil", "pending_bundles", "dropped_bundles", "bit_and", "bit_or", "bit_xor", "bit_shl", "bit_shr"):
+                if cname in ("len", "int", "ord", "math_floor", "math_ceil", "pending_bundles", "dropped_bundles", "bit_and", "bit_or", "bit_xor", "bit_shl", "bit_shr", "index_of", "find", "count_sub", "count"):
                     return DIM_NONE, "int"
                 if cname in ("float", "math_sin", "math_cos", "math_tan", "math_asin", "math_acos", "math_atan2", "math_sqrt", "math_pow", "math_exp", "math_log", "vec_norm", "rand"):
                     return DIM_NONE, "float"
-                if cname in ("range", "split", "csv_parse", "sorted", "reversed", "enumerate", "zip", "map", "filter", "keys", "values", "items", "unique"):
+                if cname in ("range", "split", "csv_parse", "sorted", "reversed", "enumerate", "zip", "map", "filter", "keys", "values", "items", "unique", "flatten", "chunk", "split_lines", "insert", "remove_at"):
                     return None, "list"
                 if cname in ("has_key", "contains", "starts_with", "ends_with", "any", "all"):
                     return None, "bool"
@@ -1746,7 +1760,7 @@ class Linter:
                     break
                 if isinstance(s, ast.LetStmt):
                     walk_expr(s.value)
-                    if s.name in STDLIB_BUILTIN_NAMES:
+                    if s.name in STDLIB_BUILTIN_NAMES and s.name not in _SHADOW_EXEMPT:
                         self._warn(
                             s.line,
                             f"shadowed_builtin: variable '{s.name}' shadows a built-in function",

@@ -6,9 +6,9 @@
 
 [Editor setup](docs/developers.md) · [AI assistants and MCP](AI_COOKBOOK.md) · [230 exercises](examples/library) · [Language reference](MIRAPGL.md) · [Wiki](https://github.com/mirapgl/MiraPGL/wiki)
 
-### Try the 1.1 developer tools from source
+### Try the developer tools from source
 
-[Documentation and preview downloads](https://garuda9.github.io/MiraPGL/)
+[Website](https://mirapgl.com/) · [Downloads](docs/developers.md#downloads)
 
 With Python 3.10+ in an activated virtual environment, run these commands from the repository root.
 
@@ -20,8 +20,8 @@ mirapgl sandbox examples/library/219-robotics.mj --steps 10000
 
 The first program prints Hello, World! The warehouse controller prints STOP because an obstacle may be closer than the stopping distance. The [AI cookbook](AI_COOKBOOK.md) walks through changing the input and checking the result.
 
-[![MiraPGL CI](https://github.com/garuda9/MiraPGL/actions/workflows/mirapgl-ci.yml/badge.svg)](https://github.com/garuda9/MiraPGL/actions)
-[![Latest Release](https://img.shields.io/github/v/release/garuda9/MiraPGL)](https://github.com/garuda9/MiraPGL/releases)
+[![MiraPGL CI](https://github.com/mirapgl/MiraPGL/actions/workflows/mirapgl-ci.yml/badge.svg)](https://github.com/mirapgl/MiraPGL/actions)
+[![Latest Release](https://img.shields.io/github/v/release/mirapgl/MiraPGL)](https://github.com/mirapgl/MiraPGL/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 MiraPGL is an open-source programming language (`.mj`) with a static checker, bytecode VM, Rust code generator, standalone native Rust runtime, LSP server, and web playground.
@@ -50,19 +50,20 @@ The core safety ideas were inspired by fault-tolerant aerospace software (like M
 
 ## Installation
 
-Install the Python package directly from the latest GitHub Release:
+Install from PyPI, or install the v1.2.1 wheel from its GitHub Release:
 
 ```bash
-pip install https://github.com/garuda9/MiraPGL/releases/download/v1.0.1/mirapgl-1.0.0-py3-none-any.whl
+pip install mirapgl
+pip install https://github.com/mirapgl/MiraPGL/releases/download/v1.2.1/mirapgl-1.2.1-py3-none-any.whl
 ```
 
 Or run the container image from GitHub Packages (published automatically on release tags):
 
 ```bash
-docker run --rm ghcr.io/garuda9/mirapgl:latest version --json
+docker run --rm ghcr.io/mirapgl/mirapgl:latest version --json
 ```
 
-Standalone native binaries for Linux, macOS, and Windows plus the VS Code `.vsix` extension are available on the [Releases page](https://github.com/garuda9/MiraPGL/releases).
+Standalone native binaries for Linux, macOS, and Windows plus the VS Code `.vsix` extension are available on the [Releases page](https://github.com/mirapgl/MiraPGL/releases).
 
 ## Quick Start
 

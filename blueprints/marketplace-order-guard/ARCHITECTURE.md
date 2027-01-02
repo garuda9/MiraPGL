@@ -29,11 +29,17 @@ flowchart TD
 
 ## Policy Input Schema
 
+The service accepts two request forms. A request uses one or the other; mixing them is `UNKNOWN_FIELD`.
+
+**Itemized form** (recommended). Required: `items` (1 to 10 entries of `sku`, `qty`, `price_cents`, `mass_g`, `len_cm`, `wid_cm`, `hei_cm`) and `carrier_limit_kg`. Optional defaults: `promo_percent` = 0, `min_net_total_cents` = 0, `orders_last_hour` = 0, `failed_payments_last_hour` = 0, `refunds_last_hour` = 0, `account_age_days` = 365, `cancel_request` = false, `minutes_since_order` = 0, `eta_hours` = 48.0, `eta_uncertainty_hours` = 6.0. The policy computes the totals and enforces the per-item bounds, promo caps, velocity limits and the 60-minute cancellation window. Prices come from the caller, so call this service from your backend, never directly from a browser.
+
+**Summary form** (the v1.2.0 request, unchanged). It has no itemized, promo or velocity checks.
+
 Required fields: `subtotal_cents` (int), `discount_cents` (int), `item_count` (int), `parcel_mass_kg` (number), `carrier_limit_kg` (number).
 
 Optional defaults: `refund_cents` = 0, `refund_cap_cents` = `subtotal_cents`, `min_net_total_cents` = 0, `eta_hours` = 48.0, `eta_uncertainty_hours` = 6.0.
 
-Domain contracts enforced in `policy.mj`: `item_count > 0`, `subtotal > 0`, `0 <= discount <= subtotal`, `net_total >= min_net_total >= 0`, `0 <= refund <= refund_cap <= subtotal`, `refund <= net_total`, `0 < parcel_mass_kg <= carrier_limit_kg <= 100 kg`, and `eta_uncertainty_hours >= 0` with `0 < eta.min <= eta.max <= 240 hr`.
+Domain contracts for the summary form in `policy.mj`: `item_count > 0`, `subtotal > 0`, `0 <= discount <= subtotal`, `net_total >= min_net_total >= 0`, `0 <= refund <= refund_cap <= subtotal`, `refund <= net_total`, `0 < parcel_mass_kg <= carrier_limit_kg <= 100 kg`, and `eta_uncertainty_hours >= 0` with `0 < eta.min <= eta.max <= 240 hr`.
 
 ## Structured Error Contract
 

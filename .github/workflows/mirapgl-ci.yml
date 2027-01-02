@@ -31,7 +31,16 @@ jobs:
           python mirapgl.py test demos/safe-checkout-web/policy.mj --json
           python -m unittest demos/safe-checkout-web/tests/test_storefront.py
       - name: Build native Rust standalone binary (zero warnings)
+        env:
+          RUSTFLAGS: -D warnings
         run: cargo build --release --manifest-path native/mirapgl-rs/Cargo.toml
+      - name: Test native runtime, daemon, C-ABI client and engine parity
+        run: |
+          python -m unittest tests/test_native_runtime.py tests/test_engine_parity.py
+      - name: Build browser runtime (wasm32)
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build --release --locked --target wasm32-unknown-unknown --manifest-path native/mirapgl-wasm/Cargo.toml
       - name: Smoke test native binary
         run: |
           ./native/mirapgl-rs/target/release/mirapgl version --json
@@ -44,3 +53,6 @@ jobs:
           printf 'let x = 2 ** 10\nprint(x)\n' > /tmp/codegen_smoke.mj
           python -m mirapgl compile /tmp/codegen_smoke.mj -o /tmp/codegen_smoke
           test "$(/tmp/codegen_smoke)" = "1024"
+          printf 'print(-7 // 2, 7 // -2, -7 %% 3, 7 %% -3, 7 km // 2, -10 degC)\n' > /tmp/codegen_sign.mj
+          python -m mirapgl compile /tmp/codegen_sign.mj -o /tmp/codegen_sign
+          test "$(/tmp/codegen_sign)" = "$(python mirapgl.py /tmp/codegen_sign.mj)"

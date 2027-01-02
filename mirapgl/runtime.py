@@ -2,6 +2,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 import heapq
+import json
 import math
 import random
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
@@ -400,7 +401,12 @@ class Quantity:
             if other == 0:
                 raise MathError("Floor division by zero")
             try:
-                return Quantity(math.floor(self.number / other), self.dim, self.display_unit) if self.display_unit else Quantity(math.floor(self.si_value / other), self.dim)
+                # Floor the number shown in the quantity's own unit, then convert
+                # back: 7 km // 2 is 3 km, not 3 m.
+                floored = math.floor(self.number / other)
+                if self.display_unit:
+                    return Quantity.from_unit(floored, self.display_unit)
+                return Quantity(floored, self.dim)
             except (OverflowError, ValueError) as exc:
                 raise MathError(f"Quantity floor division error: {exc}") from exc
         raise MyraTypeError(f"Unsupported operand type for '//': Quantity and {type(other).__name__}")
@@ -505,6 +511,37 @@ def _unwrap_uncertain(v: Any) -> Tuple[Any, Any]:
     raise MyraTypeError(f"Cannot perform uncertain arithmetic with {type(v).__name__}")
 
 
+def _tolerance_as_delta(tol: Quantity) -> Quantity:
+    """Normalize a tolerance Quantity into a true delta.
+
+    A tolerance expresses a spread (``+/-``), not an absolute reading. Offset
+    units such as ``degC`` (SI offset 273.15) must contribute only their
+    magnitude: ``1 degC`` of uncertainty is ``1 K`` of spread, never
+    ``274.15 K``. The result keeps the same dimension and re-displays in the
+    dimension's base unit (e.g. ``K``) when the source unit carries an offset.
+    """
+    udef = lookup_unit_def(tol.display_unit or "") if tol.display_unit else None
+    if udef is None or udef[2] == 0.0:
+        return Quantity(abs(tol.si_value), tol.dim, tol.display_unit)
+    _, dim, offset = udef
+    delta_si = tol.si_value - offset
+    base = format_dim(dim)
+    return Quantity(abs(delta_si), dim, display_unit=base if base in UNIT_DEFS else None)
+
+
+def _delta_display_unit(q: Quantity) -> Optional[str]:
+    """Preferred display unit for a delta derived from Quantity ``q``.
+
+    Offset display units (``degC``) are replaced by the dimension base unit so
+    delta values print as magnitudes (``1 K``) instead of shifted readings.
+    """
+    udef = lookup_unit_def(q.display_unit or "") if q.display_unit else None
+    if udef is not None and udef[2] != 0.0:
+        base = format_dim(q.dim)
+        return base if base in UNIT_DEFS else None
+    return q.display_unit
+
+
 class UncertainValue:
     """First-class probabilistic value with uncertainty bounds (e.g., sensor reading 12.5 +- 0.4 m)."""
 
@@ -512,11 +549,14 @@ class UncertainValue:
         if isinstance(value, Quantity) and isinstance(tolerance, Quantity):
             require_same_dim(value, tolerance, "+-")
             self.value = value
-            self.tolerance = Quantity(abs(tolerance.si_value), tolerance.dim, tolerance.display_unit)
+            self.tolerance = _tolerance_as_delta(tolerance)
         elif isinstance(value, Quantity) and isinstance(tolerance, (int, float)) and not isinstance(tolerance, bool):
             self.value = value
             udef = lookup_unit_def(value.display_unit or "m") or (1.0, DIM_NONE, 0.0)
-            self.tolerance = Quantity(abs(float(tolerance)) * udef[0], value.dim, value.display_unit)
+            scale = udef[0] if udef is not None else 1.0
+            self.tolerance = Quantity(
+                abs(float(tolerance)) * scale, value.dim, _delta_display_unit(value)
+            )
         elif isinstance(value, (int, float)) and not isinstance(value, bool) and isinstance(tolerance, (int, float)) and not isinstance(tolerance, bool):
             self.value = value
             self.tolerance = abs(tolerance)
@@ -634,6 +674,52 @@ class UncertainValue:
 
     def __repr__(self) -> str:
         return f"{self.value} +- {self.tolerance}"
+
+
+class ResultValue:
+    """First-class typed error value for normal business errors (`ok` / `err`).
+
+    Business outcomes (validation failures, not-found, declined) travel as
+    values so policies can branch on them with `require`/`if`. System-level
+    failures such as `BudgetError` stay non-catchable exceptions and never
+    become Result values.
+    """
+
+    __slots__ = ("_is_ok", "payload", "error")
+
+    def __init__(self, is_ok: bool, payload: Any = None, error: Any = None):
+        self._is_ok = bool(is_ok)
+        self.payload = payload
+        self.error = error
+
+    @property
+    def is_ok(self) -> bool:
+        return self._is_ok
+
+    @property
+    def is_err(self) -> bool:
+        return not self._is_ok
+
+    def unwrap_or(self, default: Any) -> Any:
+        return self.payload if self._is_ok else default
+
+    def to_dict(self) -> Dict[str, Any]:
+        if self._is_ok:
+            return {"ok": True, "value": self.payload}
+        return {"ok": False, "error": self.error}
+
+    def __eq__(self, other: Any) -> bool:
+        if not isinstance(other, ResultValue):
+            return False
+        return self._is_ok == other._is_ok and self.payload == other.payload and self.error == other.error
+
+    def __hash__(self) -> int:
+        return hash(("ResultValue", self._is_ok, json.dumps(self.to_dict(), default=repr, sort_keys=True)))
+
+    def __repr__(self) -> str:
+        if self._is_ok:
+            return f"ok({self.payload!r})"
+        return f"err({self.error!r})"
 
 
 @dataclass(order=True)

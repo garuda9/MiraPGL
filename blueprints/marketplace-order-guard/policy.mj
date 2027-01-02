@@ -1,7 +1,29 @@
 # marketplace-order-guard policy (static, reviewed, SHA-256 pinned)
-# Host validates JSON schema and passes normalized request dictionary as `req`.
+# Host validates JSON schema and passes the normalized request dictionary as `req`.
+# ALL commerce policy lives in MiraPGL:
+#   * multi-item cart totals from an explicit per-item invoice (sku, qty, price)
+#   * per-item quantity, mass, and dimension bounds with dimensional units
+#   * Standard carrier length + girth rule and per-item volumetric caps
+#   * promo/discount caps (percent cap, cents cap, subtotal cap)
+#   * velocity and fraud thresholds (orders, failed payments, refunds, new-account bulk guard)
+#   * refund and cancellation eligibility inside the 60-minute window
+#   * carrier mass limit, minimum net total floor, and ETA uncertainty contracts
+#
+# Request schema (host is schema-only; bounds are enforced here):
+#   req["items"] = [ {"sku": str, "qty": int, "price_cents": int, "mass_g": float,
+#                     "len_cm": float, "wid_cm": float, "hei_cm": float}, ... ]
+#   req["carrier_limit_kg"] = float
+#   optional: promo_percent, min_net_total_cents, orders_last_hour,
+#             failed_payments_last_hour, refunds_last_hour, account_age_days,
+#             cancel_request, minutes_since_order, eta_hours, eta_uncertainty_hours
+#
+# Summary form (the v1.2.0 request, still supported): the caller sends totals it
+# has already computed (subtotal_cents, discount_cents, item_count,
+# parcel_mass_kg, carrier_limit_kg) and no "items". evaluate_summary applies
+# exactly the v1.2.0 rules. It has no itemized, promo or velocity checks, so new
+# integrations should send "items".
 
-fn evaluate(req):
+fn evaluate_summary(req):
     budget steps=250, energy=5000 J:
         let item_count = req["item_count"]
         let subtotal_cents = req["subtotal_cents"]
@@ -49,7 +71,312 @@ fn evaluate(req):
             "eta_max_hr": eta.max.to("hr").value
         }
 
+fn evaluate(req):
+    if not has_key(req, "items"):
+        return evaluate_summary(req)
+    budget steps=6000, energy=50000 J:
+        # ---- Multi-item invoice totals ----
+        let items = req["items"]
+        require len(items) >= 1
+        require len(items) <= 10
+        let subtotal_cents = 0
+        let item_count = 0
+        let parcel_mass_g = 0.0
+        let max_girth = 0 cm
+        let max_volume_cm3 = 0.0
+        for it in items:
+            let sku = get(it, "sku", "")
+            require sku != ""
+            require len(sku) <= 64
+            let qty = get(it, "qty", 0)
+            require qty >= 1
+            require qty <= 10
+            let price_cents = get(it, "price_cents", 0)
+            require price_cents >= 1
+            require price_cents <= 500000
+            let mass_g = get(it, "mass_g", -1.0)
+            require mass_g >= 1.0
+            require mass_g <= 30000.0
+            let len_cm = get(it, "len_cm", -1.0)
+            require len_cm >= 0.1
+            require len_cm <= 150.0
+            let wid_cm = get(it, "wid_cm", -1.0)
+            require wid_cm >= 0.1
+            require wid_cm <= 150.0
+            let hei_cm = get(it, "hei_cm", -1.0)
+            require hei_cm >= 0.1
+            require hei_cm <= 150.0
+
+            # Dimensional bounds with units
+            let unit_mass = quantity(mass_g, "g")
+            require unit_mass >= 1 g
+            require unit_mass <= 30000 g
+            let len_q = quantity(len_cm, "cm")
+            let wid_q = quantity(wid_cm, "cm")
+            let hei_q = quantity(hei_cm, "cm")
+            require len_q >= 0.1 cm
+            require len_q <= 150.0 cm
+            require wid_q >= 0.1 cm
+            require wid_q <= 150.0 cm
+            require hei_q >= 0.1 cm
+            require hei_q <= 150.0 cm
+
+            # Standard carrier length + girth rule
+            let girth = len_q + (wid_q + hei_q) * 2.0
+            require girth <= 330.0 cm
+            if girth > max_girth:
+                max_girth = girth
+
+            # Per-item volumetric cap (cm3; raw dims already unit-checked above)
+            let vol_cm3 = len_cm * wid_cm * hei_cm
+            require vol_cm3 <= 250000.0
+            if vol_cm3 > max_volume_cm3:
+                max_volume_cm3 = vol_cm3
+
+            subtotal_cents = subtotal_cents + qty * price_cents
+            item_count = item_count + qty
+            parcel_mass_g = parcel_mass_g + mass_g * qty
+
+        # Sum grams and convert once: 3550 g must equal a 3.55 kg limit exactly,
+        # and converting each line first loses that to rounding.
+        let parcel_mass = quantity(parcel_mass_g / 1000.0, "kg")
+        require item_count > 0
+        require item_count <= 100
+        ensure subtotal_cents > 0
+
+        # ---- Promo / discount caps ----
+        let promo_percent = get(req, "promo_percent", 0.0)
+        require promo_percent >= 0.0
+        require promo_percent <= 50.0
+        let discount_cents = math_floor(subtotal_cents * promo_percent / 100.0)
+        require discount_cents >= 0
+        require discount_cents <= 50000
+        require discount_cents <= subtotal_cents
+        let net_total_cents = subtotal_cents - discount_cents
+        ensure net_total_cents >= 0
+        let min_net_total_cents = get(req, "min_net_total_cents", 0)
+        require min_net_total_cents >= 0
+        require net_total_cents >= min_net_total_cents
+
+        # ---- Velocity / fraud thresholds ----
+        let orders_last_hour = get(req, "orders_last_hour", 0)
+        let failed_payments_last_hour = get(req, "failed_payments_last_hour", 0)
+        let refunds_last_hour = get(req, "refunds_last_hour", 0)
+        require orders_last_hour >= 0
+        require orders_last_hour <= 30
+        require failed_payments_last_hour >= 0
+        require failed_payments_last_hour <= 5
+        require refunds_last_hour >= 0
+        require refunds_last_hour <= 3
+        let fraud_score = failed_payments_last_hour * 2 + refunds_last_hour
+        require fraud_score <= 10
+        let account_age_days = get(req, "account_age_days", 365)
+        require account_age_days >= 0
+        if account_age_days < 1:
+            require item_count <= 5, "new accounts are limited to 5 pieces"
+
+        # ---- Carrier mass limit ----
+        let limit = quantity(req["carrier_limit_kg"], "kg")
+        require limit > 0 kg
+        require limit <= 100 kg
+        require parcel_mass > 0 kg
+        require parcel_mass <= limit
+        let within_limit = parcel_mass <= limit
+        ensure within_limit
+
+        # ---- Refund & cancellation eligibility ----
+        let cancel_request = get(req, "cancel_request", false)
+        let minutes_since_order = get(req, "minutes_since_order", 0.0)
+        require minutes_since_order >= 0.0
+        let cancellation_eligible = false
+        let refund_cents = 0
+        if cancel_request:
+            let since_order = quantity(minutes_since_order, "min")
+            require since_order <= 60.0 min, "cancellation window (60 min) exceeded"
+            cancellation_eligible = true
+            refund_cents = net_total_cents
+        ensure refund_cents >= 0
+        ensure refund_cents <= net_total_cents
+
+        # ---- ETA uncertainty ----
+        let eta_hours = get(req, "eta_hours", 48.0)
+        let eta_uncertainty_hours = get(req, "eta_uncertainty_hours", 6.0)
+        require eta_hours > 0.0
+        require eta_uncertainty_hours >= 0.0
+        let eta = uncertain(quantity(eta_hours, "hr"), quantity(eta_uncertainty_hours, "hr"))
+        require eta.min > 0 hr
+        require eta.max <= 240 hr
+
+        return {
+            "item_count": item_count,
+            "subtotal_cents": subtotal_cents,
+            "discount_cents": discount_cents,
+            "net_total_cents": net_total_cents,
+            "refund_cents": refund_cents,
+            "cancellation_eligible": cancellation_eligible,
+            "parcel_mass_kg": parcel_mass.to("kg").value,
+            "carrier_limit_kg": limit.to("kg").value,
+            "within_limit": within_limit,
+            "max_girth_cm": max_girth.to("cm").value,
+            "max_volume_cm3": max_volume_cm3,
+            "fraud_score": fraud_score,
+            "eta_min_hr": eta.min.to("hr").value,
+            "eta_max_hr": eta.max.to("hr").value
+        }
+
 test "accepts canonical valid order":
+    let r = evaluate({
+        "items": [
+            {"sku": "sku-A", "qty": 2, "price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0},
+            {"sku": "sku-B", "qty": 2, "price_cents": 399, "mass_g": 200.0, "len_cm": 20.0, "wid_cm": 12.0, "hei_cm": 4.0}
+        ],
+        "carrier_limit_kg": 2.0
+    })
+    require r["item_count"] == 4, "unexpected item count"
+    require r["subtotal_cents"] == 6796, "unexpected subtotal"
+    require r["net_total_cents"] == 6796, "unexpected net total"
+    require r["parcel_mass_kg"] > 1.29, "unexpected parcel mass"
+    require r["parcel_mass_kg"] < 1.31, "unexpected parcel mass"
+    require r["eta_min_hr"] == 42.0, "unexpected eta min"
+    require r["eta_max_hr"] == 54.0, "unexpected eta max"
+    require r["cancellation_eligible"] == false, "no cancel request"
+
+test "caps promo discount and floors to whole cents":
+    let r = evaluate({
+        "items": [{"sku": "sku-A", "qty": 1, "price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0}],
+        "carrier_limit_kg": 2.0,
+        "promo_percent": 10.0
+    })
+    require r["discount_cents"] == 299, "10% promo must floor to 299 cents"
+    require r["net_total_cents"] == 2700, "unexpected net total"
+
+test "rejects discount above subtotal via promo cap":
+    try:
+        evaluate({
+            "items": [{"sku": "sku-A", "qty": 1, "price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0}],
+            "carrier_limit_kg": 2.0,
+            "promo_percent": 60.0
+        })
+        require false, "promo above 50 percent must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "enforces min net total floor":
+    try:
+        evaluate({
+            "items": [{"sku": "sku-A", "qty": 1, "price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0}],
+            "carrier_limit_kg": 2.0,
+            "min_net_total_cents": 3000
+        })
+        require false, "net total below floor must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "rejects velocity spike on failed payments":
+    try:
+        evaluate({
+            "items": [{"sku": "sku-A", "qty": 1, "price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0}],
+            "carrier_limit_kg": 2.0,
+            "failed_payments_last_hour": 6
+        })
+        require false, "failed payment spike must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "rejects overweight parcel against carrier limit":
+    try:
+        evaluate({
+            "items": [{"sku": "sku-A", "qty": 5, "price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0}],
+            "carrier_limit_kg": 2.0
+        })
+        require false, "2.25 kg parcel must exceed 2.0 kg limit"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "rejects dimension bounds violation":
+    try:
+        evaluate({
+            "items": [{"sku": "sku-A", "qty": 1, "price_cents": 2999, "mass_g": 450.0, "len_cm": 400.0, "wid_cm": 8.0, "hei_cm": 6.0}],
+            "carrier_limit_kg": 2.0
+        })
+        require false, "400 cm length must violate the 150 cm bound"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "rejects oversized parcel dimensions against girth and volume rules":
+    try:
+        evaluate({
+            "items": [{"sku": "long-pole", "qty": 1, "price_cents": 1999, "mass_g": 900.0, "len_cm": 150.0, "wid_cm": 150.0, "hei_cm": 150.0}],
+            "carrier_limit_kg": 5.0
+        })
+        require false, "750 cm girth / 3375000 cm3 must violate carrier rules"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "grants full refund for in-window cancellation":
+    let r = evaluate({
+        "items": [{"sku": "sku-A", "qty": 2, "price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0}],
+        "carrier_limit_kg": 2.0,
+        "cancel_request": true,
+        "minutes_since_order": 45.0
+    })
+    require r["cancellation_eligible"] == true, "45 min is inside the 60 min window"
+    require r["refund_cents"] == 5998, "full refund inside window"
+    require r["net_total_cents"] == 5998, "unexpected net total"
+
+test "rejects refund when cancellation window exceeded":
+    try:
+        evaluate({
+            "items": [{"sku": "sku-A", "qty": 1, "price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0}],
+            "carrier_limit_kg": 2.0,
+            "cancel_request": true,
+            "minutes_since_order": 61.0
+        })
+        require false, "late cancellation must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "enforces new-account bulk guard":
+    try:
+        evaluate({
+            "items": [{"sku": "sku-A", "qty": 6, "price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0}],
+            "carrier_limit_kg": 5.0,
+            "account_age_days": 0
+        })
+        require false, "6 pieces on a brand-new account must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "rejects eta uncertainty above the 240 hour ceiling":
+    try:
+        evaluate({
+            "items": [{"sku": "sku-A", "qty": 1, "price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0}],
+            "carrier_limit_kg": 2.0,
+            "eta_hours": 200.0,
+            "eta_uncertainty_hours": 50.0
+        })
+        require false, "eta.max 250 hr must violate the 240 hr ceiling"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "rejects empty invoice":
+    try:
+        evaluate({"items": [], "carrier_limit_kg": 2.0})
+        require false, "empty invoice must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "accepts boundary mass equal to carrier limit":
+    let r = evaluate({
+        "items": [{"sku": "sku-A", "qty": 4, "price_cents": 1000, "mass_g": 500.0, "len_cm": 10.0, "wid_cm": 10.0, "hei_cm": 10.0}],
+        "carrier_limit_kg": 2.0,
+        "promo_percent": 50.0
+    })
+    require r["discount_cents"] == 2000, "50 percent promo must floor to 2000 cents"
+    require r["net_total_cents"] == 2000, "unexpected net total"
+    require r["within_limit"] == true, "2.0 kg should equal the carrier limit"
+
+test "summary form: accepts canonical v1.2.0 order":
     let r = evaluate({
         "subtotal_cents": 6796,
         "discount_cents": 500,
@@ -66,7 +393,7 @@ test "accepts canonical valid order":
     require r["eta_min_hr"] == 42.0, "unexpected eta min"
     require r["eta_max_hr"] == 54.0, "unexpected eta max"
 
-test "accepts boundary mass equal to carrier limit":
+test "summary form: accepts boundary mass equal to carrier limit":
     let r = evaluate({
         "subtotal_cents": 1000,
         "discount_cents": 1000,
@@ -82,3 +409,14 @@ test "accepts boundary mass equal to carrier limit":
     require r["net_total_cents"] == 0, "zero net total should remain valid with no refund"
     require r["eta_min_hr"] == 8.0, "unexpected eta min"
     require r["eta_max_hr"] == 12.0, "unexpected eta max"
+
+test "itemized parcel exactly at the carrier limit is accepted":
+    let r = evaluate({
+        "items": [
+            {"sku": "a", "qty": 2, "price_cents": 1499, "mass_g": 350.0, "len_cm": 15.0, "wid_cm": 10.0, "hei_cm": 5.0},
+            {"sku": "b", "qty": 10, "price_cents": 799, "mass_g": 150.0, "len_cm": 20.0, "wid_cm": 12.0, "hei_cm": 4.0},
+            {"sku": "b", "qty": 9, "price_cents": 799, "mass_g": 150.0, "len_cm": 20.0, "wid_cm": 12.0, "hei_cm": 4.0}
+        ],
+        "carrier_limit_kg": 3.55
+    })
+    require r["parcel_mass_kg"] == 3.55, "3550 g must equal 3.55 kg"

@@ -32,7 +32,7 @@ module.exports = function register(v, context, launch) {
   });
   command("install", async () => {
     const task = new v.Task({type:"mirapgl"},v.TaskScope.Global,"Install MiraPGL","MiraPGL",
-      new v.ProcessExecution(launch.pythonCmd,["-m","pip","install",path.join(context.extensionPath,"mirapgl-1.2.0-py3-none-any.whl")]));
+      new v.ProcessExecution(launch.pythonCmd,["-m","pip","install",path.join(context.extensionPath,"mirapgl-1.2.1-py3-none-any.whl")]));
     await v.tasks.executeTask(task);
   });
 };

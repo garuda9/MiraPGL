@@ -1,0 +1,9 @@
+{
+  "clients": {
+    "mirapgl": {
+      "enabled": true,
+      "command": ["mirapgl-lsp"],
+      "selector": "source.mirapgl"
+    }
+  }
+}

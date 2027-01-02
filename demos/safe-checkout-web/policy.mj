@@ -1,74 +1,431 @@
 # safe-checkout-web policy (static, reviewed, SHA-256 pinned)
 # Host validates JSON schema, normalizes numeric inputs, and passes `req`.
-# Pricing, parcel mass, weight limit, and ETA uncertainty live in MiraPGL.
+# ALL commerce logic lives in MiraPGL:
+#   * multi-item cart totals resolved through the static SKU catalog
+#   * per-item quantity, mass, and dimension bounds with dimensional units
+#   * Standard carrier length + girth rule and per-item volumetric caps
+#   * promo/discount caps (percent cap, cents cap, subtotal cap)
+#   * velocity and fraud thresholds (orders, failed payments, refunds, new-account bulk guard)
+#   * refund and cancellation eligibility inside the 60-minute window
+#   * ETA uncertainty intervals with require/ensure contracts and a hard budget
+#
+# Accepted request shapes (the host is schema-only and may pass either):
+#   1) Rich cart: req["items"] = [ {"sku": str, "qty": int,
+#                                   "price_cents": int, "mass_g": float,
+#                                   "len_cm": float, "wid_cm": float, "hei_cm": float}, ... ]
+#      Per-item price/mass/dimensions are mandatory for unknown SKUs. For
+#      catalog SKUs they are optional, and any value sent must equal the
+#      catalog: a browser can never choose the price of a known product.
+#   2) Legacy storefront form: req["sensor"], req["mount"], req["cable"] counts
+#      plus req["limit_kg"]; expanded here into the same cart pipeline. Each
+#      count keeps its v1.2.0 range of 0..50.
+#   A request may use one shape or the other, never both.
+
+let CATALOG = {
+    "sensor": {"price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0},
+    "mount": {"price_cents": 1499, "mass_g": 350.0, "len_cm": 15.0, "wid_cm": 10.0, "hei_cm": 5.0},
+    "cable": {"price_cents": 799, "mass_g": 150.0, "len_cm": 20.0, "wid_cm": 12.0, "hei_cm": 4.0}
+}
+
+fn catalog_value(given, cat, key):
+    if given == none:
+        require cat != none, "unknown sku requires explicit price, mass and dimensions"
+        return cat[key]
+    if cat != none:
+        require given == cat[key], "catalog sku attributes must match the catalog"
+    return given
 
 fn evaluate(req):
-    budget steps=200, energy=5000 J:
-        let q_sensor = req["sensor"]
-        let q_mount = req["mount"]
-        let q_cable = req["cable"]
+    budget steps=6000, energy=50000 J:
+        # ---- Cart assembly (multi-item capable) ----
+        let items = []
+        let max_line_qty = 10
+        let sensor_qty = get(req, "sensor", 0)
+        let mount_qty = get(req, "mount", 0)
+        let cable_qty = get(req, "cable", 0)
+        require sensor_qty >= 0
+        require sensor_qty <= 50
+        require mount_qty >= 0
+        require mount_qty <= 50
+        require cable_qty >= 0
+        require cable_qty <= 50
+        if has_key(req, "items") and len(req["items"]) > 0:
+            let rich = req["items"]
+            require len(rich) <= 10
+            require sensor_qty + mount_qty + cable_qty == 0, "send items or legacy counts, not both"
+            for it in rich:
+                let sku = get(it, "sku", "")
+                require sku != ""
+                require len(sku) <= 64
+                append(items, {
+                    "sku": sku,
+                    "qty": get(it, "qty", 1),
+                    "price_cents": get(it, "price_cents", none),
+                    "mass_g": get(it, "mass_g", none),
+                    "len_cm": get(it, "len_cm", none),
+                    "wid_cm": get(it, "wid_cm", none),
+                    "hei_cm": get(it, "hei_cm", none)
+                })
+        else:
+            max_line_qty = 50
+            if sensor_qty > 0:
+                append(items, {"sku": "sensor", "qty": sensor_qty, "price_cents": none, "mass_g": none, "len_cm": none, "wid_cm": none, "hei_cm": none})
+            if mount_qty > 0:
+                append(items, {"sku": "mount", "qty": mount_qty, "price_cents": none, "mass_g": none, "len_cm": none, "wid_cm": none, "hei_cm": none})
+            if cable_qty > 0:
+                append(items, {"sku": "cable", "qty": cable_qty, "price_cents": none, "mass_g": none, "len_cm": none, "wid_cm": none, "hei_cm": none})
 
-        require q_sensor >= 0
-        require q_sensor <= 50
-        require q_mount >= 0
-        require q_mount <= 50
-        require q_cable >= 0
-        require q_cable <= 50
+        require len(items) > 0, "cart is empty"
 
-        let item_count = q_sensor + q_mount + q_cable
-        require item_count > 0
+        # ---- Catalog resolution, totals, per-item quantity/mass/dimension bounds ----
+        let subtotal_cents = 0
+        let piece_count = 0
+        let parcel_mass_g = 0.0
+        let max_girth = 0 cm
+        let max_volume_cm3 = 0.0
+        for it in items:
+            let sku = it["sku"]
+            let qty = it["qty"]
+            require qty >= 1
+            require qty <= max_line_qty
+            let cat = get(CATALOG, sku, none)
 
-        let subtotal_cents = (q_sensor * 2999) + (q_mount * 1499) + (q_cable * 799)
+            let price = catalog_value(it["price_cents"], cat, "price_cents")
+            require price >= 1
+            require price <= 500000
+            let mass_g = catalog_value(it["mass_g"], cat, "mass_g")
+            let len_cm = catalog_value(it["len_cm"], cat, "len_cm")
+            let wid_cm = catalog_value(it["wid_cm"], cat, "wid_cm")
+            let hei_cm = catalog_value(it["hei_cm"], cat, "hei_cm")
+
+            # Dimensional bounds with units
+            let unit_mass = quantity(mass_g, "g")
+            require unit_mass >= 1 g
+            require unit_mass <= 30000 g
+            let len_q = quantity(len_cm, "cm")
+            let wid_q = quantity(wid_cm, "cm")
+            let hei_q = quantity(hei_cm, "cm")
+            require len_q >= 0.1 cm
+            require len_q <= 150.0 cm
+            require wid_q >= 0.1 cm
+            require wid_q <= 150.0 cm
+            require hei_q >= 0.1 cm
+            require hei_q <= 150.0 cm
+
+            # Standard carrier length + girth rule
+            let girth = len_q + (wid_q + hei_q) * 2.0
+            require girth <= 330.0 cm
+            if girth > max_girth:
+                max_girth = girth
+
+            # Per-item volumetric cap (cm3; inputs already unit-checked above)
+            let vol_cm3 = len_cm * wid_cm * hei_cm
+            require vol_cm3 <= 250000.0
+            if vol_cm3 > max_volume_cm3:
+                max_volume_cm3 = vol_cm3
+
+            subtotal_cents = subtotal_cents + qty * price
+            piece_count = piece_count + qty
+            parcel_mass_g = parcel_mass_g + mass_g * qty
+
+        # Sum grams and convert once: 3550 g must equal a 3.55 kg limit exactly,
+        # and converting each line first loses that to rounding.
+        let parcel_mass = quantity(parcel_mass_g / 1000.0, "kg")
+        if max_line_qty == 50:
+            # Legacy form: keep the v1.2.0 arithmetic so every verdict is unchanged.
+            parcel_mass = quantity(sensor_qty * 0.45, "kg") + quantity(mount_qty * 0.35, "kg") + quantity(cable_qty * 0.15, "kg")
         ensure subtotal_cents >= 0
+        require piece_count >= 1
+        require piece_count <= 100
 
-        let sensor_mass = quantity(q_sensor * 0.45, "kg")
-        let mount_mass = quantity(q_mount * 0.35, "kg")
-        let cable_mass = quantity(q_cable * 0.15, "kg")
-        let parcel_mass = sensor_mass + mount_mass + cable_mass
-        ensure parcel_mass >= 0 kg
+        # ---- Promo / discount caps ----
+        let promo_percent = get(req, "promo_percent", 0.0)
+        require promo_percent >= 0.0
+        require promo_percent <= 50.0
+        let promo_cents = math_floor(subtotal_cents * promo_percent / 100.0)
+        require promo_cents >= 0
+        require promo_cents <= 50000
+        require promo_cents <= subtotal_cents
+        let net_total_cents = subtotal_cents - promo_cents
+        ensure net_total_cents >= 0
 
-        let limit = quantity(req["limit_kg"], "kg")
+        # ---- Velocity / fraud thresholds ----
+        let orders_last_hour = get(req, "orders_last_hour", 0)
+        let failed_payments_last_hour = get(req, "failed_payments_last_hour", 0)
+        let refunds_last_hour = get(req, "refunds_last_hour", 0)
+        require orders_last_hour >= 0
+        require orders_last_hour <= 30
+        require failed_payments_last_hour >= 0
+        require failed_payments_last_hour <= 5
+        require refunds_last_hour >= 0
+        require refunds_last_hour <= 3
+        let fraud_score = failed_payments_last_hour * 2 + refunds_last_hour
+        require fraud_score <= 10
+        let account_age_days = get(req, "account_age_days", 365)
+        require account_age_days >= 0
+        if account_age_days < 1:
+            require piece_count <= 5, "new accounts are limited to 5 pieces"
+
+        # ---- Carrier weight limit ----
+        let limit = quantity(get(req, "limit_kg", 2.0), "kg")
         require limit >= 0.5 kg
         require limit <= 25.0 kg
         require parcel_mass <= limit
         let within_limit = parcel_mass <= limit
         ensure within_limit
 
-        let eta = uncertain(quantity(48.0, "hr"), quantity(6.0, "hr"))
-        ensure eta.min > 0 hr
-        ensure eta.max <= 240 hr
+        # ---- Refund & cancellation eligibility ----
+        let cancel_request = get(req, "cancel_request", false)
+        let minutes_since_order = get(req, "minutes_since_order", 0.0)
+        require minutes_since_order >= 0.0
+        let cancellation_eligible = false
+        let refund_cents = 0
+        if cancel_request:
+            let since_order = quantity(minutes_since_order, "min")
+            require since_order <= 60.0 min, "cancellation window (60 min) exceeded"
+            cancellation_eligible = true
+            refund_cents = net_total_cents
+        ensure refund_cents >= 0
+        ensure refund_cents <= net_total_cents
+
+        # ---- ETA uncertainty ----
+        let eta_hours = get(req, "eta_hours", 48.0)
+        let eta_uncertainty_hours = get(req, "eta_uncertainty_hours", 6.0)
+        require eta_hours > 0.0
+        require eta_uncertainty_hours >= 0.0
+        let eta = uncertain(quantity(eta_hours, "hr"), quantity(eta_uncertainty_hours, "hr"))
+        require eta.min > 0 hr
+        require eta.max <= 240 hr
 
         return {
+            "line_items": len(items),
+            "piece_count": piece_count,
+            "item_count": piece_count,
             "subtotal_cents": subtotal_cents,
-            "item_count": item_count,
+            "promo_cents": promo_cents,
+            "net_total_cents": net_total_cents,
+            "refund_cents": refund_cents,
+            "cancellation_eligible": cancellation_eligible,
             "parcel_mass_kg": parcel_mass.to("kg").value,
+            "limit_kg": limit.to("kg").value,
             "within_limit": within_limit,
+            "max_girth_cm": max_girth.to("cm").value,
+            "max_volume_cm3": max_volume_cm3,
+            "fraud_score": fraud_score,
             "eta_min_hr": eta.min.to("hr").value,
             "eta_max_hr": eta.max.to("hr").value
         }
 
-test "accepts canonical checkout and computes totals":
+test "accepts canonical legacy cart and computes totals":
     let r = evaluate({
         "sensor": 1,
         "mount": 2,
         "cable": 1,
         "limit_kg": 2.0
     })
+    require r["line_items"] == 3, "unexpected line item count"
+    require r["piece_count"] == 4, "unexpected piece count"
     require r["subtotal_cents"] == 6796, "unexpected subtotal"
-    require r["item_count"] == 4, "unexpected item count"
+    require r["promo_cents"] == 0, "unexpected promo"
+    require r["net_total_cents"] == 6796, "unexpected net total"
     require r["parcel_mass_kg"] > 1.29, "unexpected parcel mass"
     require r["parcel_mass_kg"] < 1.31, "unexpected parcel mass"
     require r["within_limit"] == true, "1.3 kg should fit 2.0 kg limit"
+    require r["cancellation_eligible"] == false, "no cancel request made"
+    require r["refund_cents"] == 0, "no refund without cancel request"
+    require r["fraud_score"] == 0, "clean velocity baseline"
     require r["eta_min_hr"] == 42.0, "unexpected eta min"
     require r["eta_max_hr"] == 54.0, "unexpected eta max"
 
+test "resolves catalog pricing for rich multi-item carts":
+    let r = evaluate({
+        "items": [
+            {"sku": "sensor", "qty": 2},
+            {"sku": "mount", "qty": 1}
+        ],
+        "limit_kg": 5.0
+    })
+    require r["line_items"] == 2, "unexpected line items"
+    require r["piece_count"] == 3, "unexpected pieces"
+    require r["subtotal_cents"] == 7497, "catalog prices must resolve (2x2999 + 1499)"
+    require r["parcel_mass_kg"] > 1.24, "unexpected mass"
+    require r["parcel_mass_kg"] < 1.26, "unexpected mass"
+    require r["within_limit"] == true, "1.25 kg should fit 5.0 kg limit"
+
+test "accepts explicit per-item attributes for unknown skus with unit bounds":
+    let r = evaluate({
+        "items": [
+            {"sku": "gpu-rtx", "qty": 1, "price_cents": 159900, "mass_g": 2200.0, "len_cm": 28.0, "wid_cm": 11.0, "hei_cm": 5.0}
+        ],
+        "limit_kg": 3.0
+    })
+    require r["line_items"] == 1, "unexpected line items"
+    require r["subtotal_cents"] == 159900, "explicit price must be honored"
+    require r["parcel_mass_kg"] == 2.2, "explicit mass must be honored"
+    require r["max_girth_cm"] > 59.9, "girth = len + 2*(wid+hei)"
+    require r["max_girth_cm"] < 60.1, "girth = len + 2*(wid+hei)"
+    require r["within_limit"] == true, "2.2 kg should fit 3.0 kg limit"
+
+test "caps promo discount and computes net total":
+    let r = evaluate({
+        "items": [{"sku": "sensor", "qty": 1}],
+        "promo_percent": 10.0,
+        "limit_kg": 2.0
+    })
+    require r["subtotal_cents"] == 2999, "unexpected subtotal"
+    require r["promo_cents"] == 299, "10% promo must floor to 299 cents"
+    require r["net_total_cents"] == 2700, "unexpected net total"
+
+test "rejects promo above the 50 percent cap":
+    try:
+        evaluate({
+            "items": [{"sku": "sensor", "qty": 1}],
+            "promo_percent": 60.0,
+            "limit_kg": 2.0
+        })
+        require false, "promo above cap must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "rejects failed payment velocity spike":
+    try:
+        evaluate({
+            "items": [{"sku": "sensor", "qty": 1}],
+            "failed_payments_last_hour": 6,
+            "limit_kg": 2.0
+        })
+        require false, "velocity spike must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "rejects refund when cancellation window exceeded":
+    try:
+        evaluate({
+            "items": [{"sku": "sensor", "qty": 1}],
+            "cancel_request": true,
+            "minutes_since_order": 61.0,
+            "limit_kg": 2.0
+        })
+        require false, "late cancellation must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "grants full refund for in-window cancellation":
+    let r = evaluate({
+        "items": [{"sku": "sensor", "qty": 2}],
+        "promo_percent": 10.0,
+        "cancel_request": true,
+        "minutes_since_order": 45.0,
+        "limit_kg": 2.0
+    })
+    require r["net_total_cents"] == 5399, "unexpected net total (5998 - 599 promo)"
+    require r["cancellation_eligible"] == true, "45 min is inside the 60 min window"
+    require r["refund_cents"] == 5399, "full refund inside window"
+
+test "rejects overweight multi-item parcel":
+    try:
+        evaluate({
+            "items": [{"sku": "sensor", "qty": 10}],
+            "limit_kg": 4.0
+        })
+        require false, "4.5 kg parcel must exceed 4.0 kg limit"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "rejects empty cart":
+    try:
+        evaluate({
+            "items": [],
+            "limit_kg": 2.0
+        })
+        require false, "empty cart must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "rejects unknown sku without explicit pricing":
+    try:
+        evaluate({
+            "items": [{"sku": "mystery-box", "qty": 1}],
+            "limit_kg": 2.0
+        })
+        require false, "unknown sku without pricing must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "rejects dimension bounds violation":
+    try:
+        evaluate({
+            "items": [{"sku": "sensor", "qty": 1, "len_cm": 400.0}],
+            "limit_kg": 2.0
+        })
+        require false, "400 cm length must violate the 150 cm bound"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "enforces new-account bulk guard":
+    try:
+        evaluate({
+            "items": [{"sku": "sensor", "qty": 6}],
+            "account_age_days": 0,
+            "limit_kg": 5.0
+        })
+        require false, "6 pieces on a brand-new account must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
 test "accepts parcel mass equal to carrier limit":
     let r = evaluate({
-        "sensor": 10,
-        "mount": 0,
-        "cable": 0,
+        "items": [{"sku": "sensor", "qty": 10}],
         "limit_kg": 4.5
     })
     require r["subtotal_cents"] == 29990, "unexpected subtotal"
     require r["parcel_mass_kg"] == 4.5, "unexpected parcel mass"
     require r["within_limit"] == true, "boundary mass should be accepted"
+
+test "rejects eta uncertainty above the 240 hour ceiling":
+    try:
+        evaluate({
+            "items": [{"sku": "sensor", "qty": 1}],
+            "eta_hours": 200.0,
+            "eta_uncertainty_hours": 50.0,
+            "limit_kg": 2.0
+        })
+        require false, "eta.max 250 hr must violate the 240 hr ceiling"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "legacy counts keep their v1.2.0 range":
+    let r = evaluate({"sensor": 0, "mount": 0, "cable": 50, "limit_kg": 7.5})
+    require r["item_count"] == 50, "50 cables were valid in v1.2.0"
+    try:
+        evaluate({"sensor": 0, "mount": 0, "cable": 51, "limit_kg": 25.0})
+        require false, "51 pieces of one product must be rejected"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "negative legacy count is rejected beside a valid one":
+    try:
+        evaluate({"sensor": -5, "mount": 0, "cable": 1, "limit_kg": 2.0})
+        require false, "a negative count must never be ignored"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "client cannot change a catalog price":
+    try:
+        evaluate({"items": [{"sku": "sensor", "qty": 1, "price_cents": 1}], "limit_kg": 2.0})
+        require false, "catalog price must not be overridable"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "items and legacy counts cannot be mixed":
+    try:
+        evaluate({"items": [{"sku": "cable", "qty": 1}], "sensor": 5, "limit_kg": 5.0})
+        require false, "the sensor count must not be dropped silently"
+    catch err:
+        require err.category == "CONTRACT", "expected contract violation"
+
+test "parcel exactly at the limit is accepted in both forms":
+    let legacy = evaluate({"sensor": 0, "mount": 2, "cable": 19, "limit_kg": 3.55})
+    require legacy["parcel_mass_kg"] == 3.55, "legacy mass must equal the limit"
+    let rich = evaluate({"items": [{"sku": "mount", "qty": 2}, {"sku": "cable", "qty": 10}, {"sku": "cable", "qty": 9}], "limit_kg": 3.55})
+    require rich["parcel_mass_kg"] == 3.55, "itemized mass must equal the limit"

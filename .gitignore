@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .mirapgl_env/
 native/mirapgl-rs/target/
+native/mirapgl-wasm/target/
 build/
 *.egg-info/
 editors/vscode/*.whl

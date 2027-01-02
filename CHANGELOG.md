@@ -3,6 +3,31 @@
 All notable changes to **MiraPGL** are documented in this file.
 For the authoritative, append-only functional and UI specification history, see `docs/instructions.md`.
 
+## [1.2.1] - 2027-01-02
+
+Programs, blueprint requests and storefront requests written for 1.2.0 keep their verdicts, except where a 1.2.0 result was wrong. Those corrections are listed under "Corrected results".
+
+### Added
+- **21 builtins** for maps, lists and strings (`merge`, `get`, `map_copy`, `del_key`, `index_of`, `insert`, `remove_at`, `first`, `last`, `flatten`, `chunk`, `count`, `find`, `count_sub`, `repeat`, `pad_left`, `pad_right`, `char_at`, `split_lines` and others) on the interpreter, VM and native runtime. A program that already defines a function with one of these names keeps using its own. `mirapgl compile` does not support them yet.
+- **Native runtime surfaces:** `mirapgl serve` (loopback HTTP daemon), a C ABI with clients for Python, Node, Java, Go and Rust, opt-in HTTP, Redis and Postgres access (`MIRAPGL_ALLOW_NET`), and a browser build used by the website Playground. Only the Python client has been run.
+- **Blueprints:** Prometheus `/metrics` and payload-free JSON audit lines. `marketplace-order-guard` and the storefront also accept an itemized cart with per-item bounds, promo caps and velocity limits.
+- **Editors:** Neovim, Sublime Text, Zed and Notepad++ support files.
+- `docs/BACKEND_PARITY.md` lists the known differences between engines.
+
+### Corrected results
+- `-10 degC` is now minus ten degrees Celsius. 1.2.0 negated the kelvin value.
+- `uncertain(20 degC, 1 degC)` now spans 19 to 21 degC. 1.2.0 added the Celsius offset to the tolerance.
+- `7 km // 2` is now `3 km`. 1.2.0 returned `0.003 km`.
+- On the native runtime and in compiled programs, `//` rounds down and `%` takes the divisor's sign, as the reference interpreter always did.
+- Integer overflow in compiled programs stops with an error instead of wrapping.
+
+### Fixed
+- Blueprint policies failed their SHA-256 check on a fresh Windows clone because Git rewrote line endings. `.gitattributes` now pins them to LF.
+- Blueprint and storefront servers read and drop the body of a rejected request and close the connection. Before, the body could be parsed as the next request, or the client could see a reset instead of the 413 reply.
+- The checker reports a fractional exponent on a quantity before the program runs.
+- Native JSON parsing handles UTF-8, `\uXXXX` and control characters, and deep nesting reports an error instead of crashing.
+- Download and documentation links that returned 404.
+
 ## [1.2.0] - 2027-01-02
 
 ### Added

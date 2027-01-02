@@ -331,7 +331,7 @@ class TestGate2Regressions(unittest.TestCase):
         with open(main_rs_path, "r", encoding="utf-8") as f:
             main_rs = f.read()
 
-        self.assertEqual(len(BUILTIN_NAMES), 94)
+        self.assertEqual(len(BUILTIN_NAMES), 115)
         missing = [name for name in sorted(BUILTIN_NAMES) if f'"{name}"' not in main_rs]
         self.assertEqual(missing, [], f"Missing builtins in native/mirapgl-rs/src/main.rs: {missing}")
 

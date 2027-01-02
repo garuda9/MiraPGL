@@ -6,6 +6,17 @@ edition = "2021"
 # Zero external dependencies — compiles offline with stock rustc/cargo
 [dependencies]
 
+# src/lib.rs re-exports the engine in src/main.rs, adding the C-ABI surface
+# from src/cabi.rs as cdylib/staticlib for FFI embedding.
+[lib]
+name = "mirapgl_native"
+path = "src/lib.rs"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[[bin]]
+name = "mirapgl"
+path = "src/main.rs"
+
 [profile.release]
 opt-level = 3
 lto = true

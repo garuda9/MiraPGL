@@ -5,12 +5,16 @@
 // JSON encode/decode, CSV parse, FIPS 180-4 SHA-256, vectors, file/binary I/O, bitwise,
 // and --json AI diagnostic mode.
 
+use std::cell::Cell;
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 use std::env;
 use std::fs::{self, OpenOptions};
-use std::io::{self, BufRead, Write};
+#[cfg(not(target_arch = "wasm32"))]
+use std::io::{self, BufRead};
+use std::io::Write;
 use std::path::Path;
+#[cfg(not(target_arch = "wasm32"))]
 use std::process;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -616,9 +620,23 @@ enum Stmt {
 struct Parser {
     toks: Vec<Tok>,
     pos: usize,
+    depth: usize,
 }
 
+// Nesting cap for source and JSON, so hostile input returns an error instead
+// of overflowing the native stack (which would abort the whole process).
+const MAX_NESTING: usize = 200;
+
 impl Parser {
+    fn nested<T>(&mut self, parse: impl FnOnce(&mut Self) -> Result<T, String>) -> Result<T, String> {
+        if self.depth >= MAX_NESTING {
+            return Err(format!("PYR-ERR-0011|Line {}: nesting exceeds {} levels", self.cur().line, MAX_NESTING));
+        }
+        self.depth += 1;
+        let out = parse(self);
+        self.depth -= 1;
+        out
+    }
     fn cur(&self) -> &Tok { &self.toks[self.pos] }
     fn peek(&self, off: usize) -> &Tok {
         let i = (self.pos + off).min(self.toks.len() - 1);
@@ -656,7 +674,8 @@ impl Parser {
         }
         Ok(())
     }
-    fn parse_block(&mut self) -> Result<Vec<Stmt>, String> {
+    fn parse_block(&mut self) -> Result<Vec<Stmt>, String> { self.nested(Self::parse_block_body) }
+    fn parse_block_body(&mut self) -> Result<Vec<Stmt>, String> {
         if matches!(self.cur().kind, TokKind::Colon) { self.adv(); }
         self.eat(&TokKind::Newline)?;
         self.skip_nl();
@@ -1029,7 +1048,7 @@ impl Parser {
             }
         }
     }
-    fn parse_expr(&mut self) -> Result<Expr, String> { self.parse_or() }
+    fn parse_expr(&mut self) -> Result<Expr, String> { self.nested(Self::parse_or) }
     fn parse_or(&mut self) -> Result<Expr, String> {
         let mut l = self.parse_and()?;
         while matches!(self.cur().kind, TokKind::Or) { self.adv(); let r = self.parse_and()?; l = Expr::Binary(Box::new(l), "or".into(), Box::new(r)); }
@@ -1043,7 +1062,7 @@ impl Parser {
     fn parse_not(&mut self) -> Result<Expr, String> {
         if matches!(self.cur().kind, TokKind::Not) && !matches!(self.peek(1).kind, TokKind::In) {
             self.adv();
-            return Ok(Expr::Unary("not".into(), Box::new(self.parse_not()?)));
+            return Ok(Expr::Unary("not".into(), Box::new(self.nested(Self::parse_not)?)));
         }
         self.parse_cmp()
     }
@@ -1101,21 +1120,38 @@ impl Parser {
         Ok(l)
     }
     fn parse_unary(&mut self) -> Result<Expr, String> {
-        if matches!(self.cur().kind, TokKind::Minus) { self.adv(); return Ok(Expr::Unary("-".into(), Box::new(self.parse_unary()?))); }
-        if matches!(self.cur().kind, TokKind::Plus) { self.adv(); return self.parse_unary(); }
+        if matches!(self.cur().kind, TokKind::Minus) {
+            self.adv();
+            // -10 degC is the reading -10 degC, not -(10 degC): negating after
+            // conversion would corrupt offset units. `**` still binds tighter.
+            // Mirrors Parser.parse_unary in mirapgl/parser.py.
+            if matches!(self.cur().kind, TokKind::Int(_) | TokKind::Float(_)) {
+                let start = self.pos;
+                if let Expr::Qty(v, u) = self.parse_primary()? {
+                    let expr = self.parse_postfix_from(Expr::Qty(-v, u))?;
+                    if !matches!(self.cur().kind, TokKind::Pow) { return Ok(expr); }
+                }
+                self.pos = start;
+            }
+            return Ok(Expr::Unary("-".into(), Box::new(self.nested(Self::parse_unary)?)));
+        }
+        if matches!(self.cur().kind, TokKind::Plus) { self.adv(); return self.nested(Self::parse_unary); }
         self.parse_power()
     }
     fn parse_power(&mut self) -> Result<Expr, String> {
         let l = self.parse_postfix()?;
         if matches!(self.cur().kind, TokKind::Pow) {
             self.adv();
-            let r = self.parse_unary()?;
+            let r = self.nested(Self::parse_unary)?;
             return Ok(Expr::Binary(Box::new(l), "**".into(), Box::new(r)));
         }
         Ok(l)
     }
     fn parse_postfix(&mut self) -> Result<Expr, String> {
-        let mut e = self.parse_primary()?;
+        let e = self.parse_primary()?;
+        self.parse_postfix_from(e)
+    }
+    fn parse_postfix_from(&mut self, mut e: Expr) -> Result<Expr, String> {
         loop {
             if matches!(self.cur().kind, TokKind::LParen) {
                 self.adv();
@@ -1223,7 +1259,7 @@ impl Parser {
                         parsed.push((false, None, None, text));
                     } else {
                         let sub_toks = lex(&text)?;
-                        let mut sub_p = Parser { toks: sub_toks, pos: 0 };
+                        let mut sub_p = Parser { toks: sub_toks, pos: 0, depth: self.depth + 1 };
                         let e = sub_p.parse_expr()?;
                         parsed.push((true, Some(Box::new(e)), fmt_spec, text));
                     }
@@ -1350,6 +1386,8 @@ enum Val {
     List(Vec<Val>),
     Dict(HashMap<String, Val>),
     Uncertain(Box<Val>, Box<Val>),
+    /// ok(value) / err(error) business outcome.
+    Outcome { ok: bool, payload: Box<Val> },
     Tmr(usize),
     Fn { params: Vec<String>, body: Vec<Stmt>, closure: usize },
     Lambda { params: Vec<String>, body: Box<Expr>, closure: usize },
@@ -1415,11 +1453,18 @@ impl Val {
                 format!("{}({})", name, inner)
             }
             Val::ErrorVal { message, .. } => message.clone(),
+            Val::Outcome { ok, payload } => {
+                let inner = match &**payload {
+                    Val::Str(s) => format!("'{}'", s),
+                    other => other.display(),
+                };
+                format!("{}({})", if *ok { "ok" } else { "err" }, inner)
+            }
         }
     }
 }
 
-fn json_escape(s: &str) -> String {
+pub fn json_escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 2);
     out.push('"');
     for ch in s.chars() {
@@ -1429,6 +1474,7 @@ fn json_escape(s: &str) -> String {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
             c => out.push(c),
         }
     }
@@ -1451,6 +1497,10 @@ fn val_to_json(v: &Val) -> String {
             let pairs: Vec<String> = keys.into_iter().map(|k| format!("{}: {}", json_escape(k), val_to_json(&map[k]))).collect();
             format!("{{{}}}", pairs.join(", "))
         }
+        Val::Outcome { ok, payload } => format!(
+            "{{\"ok\": {}, \"{}\": {}}}",
+            ok, if *ok { "value" } else { "error" }, val_to_json(payload)
+        ),
         other => json_escape(&other.display()),
     }
 }
@@ -1458,6 +1508,7 @@ fn val_to_json(v: &Val) -> String {
 struct JsonParser<'a> {
     chars: &'a [u8],
     pos: usize,
+    depth: usize,
 }
 
 impl<'a> JsonParser<'a> {
@@ -1467,6 +1518,13 @@ impl<'a> JsonParser<'a> {
         }
     }
     fn parse_val(&mut self) -> Result<Val, String> {
+        if self.depth >= MAX_NESTING { return Err("PYR-ERR-0017|json_decode: nesting too deep".into()); }
+        self.depth += 1;
+        let out = self.parse_val_inner();
+        self.depth -= 1;
+        out
+    }
+    fn parse_val_inner(&mut self) -> Result<Val, String> {
         self.skip_ws();
         if self.pos >= self.chars.len() { return Err("PYR-ERR-0017|json_decode: unexpected EOF".into()); }
         match self.chars[self.pos] {
@@ -1547,62 +1605,55 @@ impl<'a> JsonParser<'a> {
             return Err("PYR-ERR-0017|json_decode: expected string".into());
         }
         self.pos += 1;
-        let start = self.pos;
-        let mut s = String::new();
-        while self.pos < self.chars.len() && self.chars[self.pos] != b'"' {
-            if self.chars[self.pos] == b'\\' {
-                if self.pos > start {
-                    s.push_str(std::str::from_utf8(&self.chars[start..self.pos]).unwrap_or(""));
-                }
-                self.pos += 1;
-                if self.pos >= self.chars.len() { return Err("PYR-ERR-0017|json_decode: unterminated escape".into()); }
-                match self.chars[self.pos] {
-                    b'"' => s.push('"'),
-                    b'\\' => s.push('\\'),
-                    b'/' => s.push('/'),
-                    b'n' => s.push('\n'),
-                    b'r' => s.push('\r'),
-                    b't' => s.push('\t'),
-                    other => s.push(other as char),
-                }
-                self.pos += 1;
-                return self.parse_str_cont(s);
-            }
+        let mut out: Vec<u8> = Vec::new();
+        while let Some(&byte) = self.chars.get(self.pos) {
             self.pos += 1;
-        }
-        if self.pos >= self.chars.len() { return Err("PYR-ERR-0017|json_decode: unterminated string".into()); }
-        let res = std::str::from_utf8(&self.chars[start..self.pos]).map_err(|_| "PYR-ERR-0017|json_decode: bad utf8".to_string())?.to_string();
-        self.pos += 1;
-        Ok(res)
-    }
-    fn parse_str_cont(&mut self, mut acc: String) -> Result<String, String> {
-        while self.pos < self.chars.len() && self.chars[self.pos] != b'"' {
-            if self.chars[self.pos] == b'\\' {
-                self.pos += 1;
-                if self.pos >= self.chars.len() { return Err("PYR-ERR-0017|json_decode: unterminated escape".into()); }
-                match self.chars[self.pos] {
-                    b'"' => acc.push('"'),
-                    b'\\' => acc.push('\\'),
-                    b'/' => acc.push('/'),
-                    b'n' => acc.push('\n'),
-                    b'r' => acc.push('\r'),
-                    b't' => acc.push('\t'),
-                    other => acc.push(other as char),
+            match byte {
+                b'"' => return String::from_utf8(out).map_err(|_| "PYR-ERR-0017|json_decode: bad utf8".into()),
+                b'\\' => {
+                    let esc = *self.chars.get(self.pos).ok_or("PYR-ERR-0017|json_decode: unterminated escape")?;
+                    self.pos += 1;
+                    let ch = match esc {
+                        b'"' => '"',
+                        b'\\' => '\\',
+                        b'/' => '/',
+                        b'b' => '\u{8}',
+                        b'f' => '\u{c}',
+                        b'n' => '\n',
+                        b'r' => '\r',
+                        b't' => '\t',
+                        b'u' => self.parse_unicode_escape()?,
+                        _ => return Err("PYR-ERR-0017|json_decode: invalid escape".into()),
+                    };
+                    out.extend_from_slice(ch.encode_utf8(&mut [0u8; 4]).as_bytes());
                 }
-                self.pos += 1;
-            } else {
-                acc.push(self.chars[self.pos] as char);
-                self.pos += 1;
+                b if b < 0x20 => return Err("PYR-ERR-0017|json_decode: control character in string".into()),
+                b => out.push(b),
             }
         }
-        if self.pos >= self.chars.len() { return Err("PYR-ERR-0017|json_decode: unterminated string".into()); }
-        self.pos += 1;
-        Ok(acc)
+        Err("PYR-ERR-0017|json_decode: unterminated string".into())
+    }
+    fn parse_hex4(&mut self) -> Result<u32, String> {
+        let err = || "PYR-ERR-0017|json_decode: invalid \\u escape".to_string();
+        let digits = self.chars.get(self.pos..self.pos + 4).ok_or_else(err)?;
+        if !digits.iter().all(u8::is_ascii_hexdigit) { return Err(err()); }
+        self.pos += 4;
+        std::str::from_utf8(digits).ok().and_then(|h| u32::from_str_radix(h, 16).ok()).ok_or_else(err)
+    }
+    fn parse_unicode_escape(&mut self) -> Result<char, String> {
+        let hi = self.parse_hex4()?;
+        let code = if (0xD800..0xDC00).contains(&hi) && self.chars[self.pos..].starts_with(b"\\u") {
+            self.pos += 2;
+            let lo = self.parse_hex4()?;
+            if !(0xDC00..0xE000).contains(&lo) { return Err("PYR-ERR-0017|json_decode: invalid surrogate pair".into()); }
+            0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00)
+        } else { hi };
+        char::from_u32(code).ok_or_else(|| "PYR-ERR-0017|json_decode: lone surrogate".into())
     }
 }
 
 fn json_decode(s: &str) -> Result<Val, String> {
-    let mut p = JsonParser { chars: s.as_bytes(), pos: 0 };
+    let mut p = JsonParser { chars: s.as_bytes(), pos: 0, depth: 0 };
     let v = p.parse_val()?;
     p.skip_ws();
     if p.pos < p.chars.len() {
@@ -1753,6 +1804,7 @@ fn vals_eq(a: &Val, b: &Val) -> bool {
         (Val::Str(x), Val::Str(y)) => x == y,
         (Val::Bool(x), Val::Bool(y)) => x == y,
         (Val::NoneVal, Val::NoneVal) => true,
+        (Val::Outcome { ok: a, payload: x }, Val::Outcome { ok: b, payload: y }) => a == b && vals_eq(x, y),
         (Val::List(xs), Val::List(ys)) => xs.len() == ys.len() && xs.iter().zip(ys.iter()).all(|(x, y)| vals_eq(x, y)),
         _ => false,
     }
@@ -1918,7 +1970,7 @@ struct ScopeNode {
     consts: HashSet<String>,
 }
 
-struct Runtime {
+pub struct Runtime {
     scopes: Vec<ScopeNode>,
     cur_scope: usize,
     tmrs: Vec<TmrVal>,
@@ -1929,9 +1981,19 @@ struct Runtime {
     dtn_dropped: u64,
     budget_stack: Vec<(Option<f64>, Option<i64>)>,
     call_depth: usize,
-    allow_file_io: bool,
+    pub allow_file_io: bool,
     custom_units: HashMap<String, (f64, Dim, f64)>,
     rng_state: u64,
+    // C-ABI / daemon output capture: when Some, program output lines are
+    // buffered instead of written to process stdout.
+    pub capture: Option<Vec<String>>,
+    // Stage 2 sandbox: outbound network (http_get/http_post/redis_command/
+    // pg_query) is disabled unless MIRAPGL_ALLOW_NET=1; the daemon and C-ABI
+    // force it off regardless of the environment.
+    pub allow_net: bool,
+    // Whole-program step ceiling for embedding surfaces. Unlike `budget`, a
+    // program cannot widen it by opening a nested budget block.
+    pub max_steps: Cell<Option<u64>>,
 }
 
 const MAX_CALL_DEPTH: usize = 256;
@@ -1939,7 +2001,7 @@ const MAX_CALL_DEPTH: usize = 256;
 enum Flow { None, Return(Val), Break, Continue }
 
 impl Runtime {
-    fn new() -> Self {
+    pub fn new() -> Self {
         let allow_file_io = env::var("MIRAPGL_NO_FILE_IO").map(|v| v != "1").unwrap_or(true);
         Self {
             scopes: vec![ScopeNode { parent: None, values: HashMap::new(), consts: HashSet::new() }],
@@ -1955,6 +2017,24 @@ impl Runtime {
             allow_file_io,
             custom_units: HashMap::new(),
             rng_state: 0x9E37_79B9_7F4A_7C15,
+            capture: None,
+            allow_net: env::var("MIRAPGL_ALLOW_NET").map(|v| v == "1").unwrap_or(false),
+            max_steps: Cell::new(None),
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    fn require_net(&self) -> Result<(), String> {
+        if self.allow_net {
+            Ok(())
+        } else {
+            Err("NetError: network access is disabled (set MIRAPGL_ALLOW_NET=1 to enable)".into())
+        }
+    }
+    /// Route one program output line: captured when embedding, stdout otherwise.
+    fn emit_line(&mut self, line: String) {
+        match self.capture.as_mut() {
+            Some(buf) => buf.push(line),
+            None => println!("{}", line),
         }
     }
     fn get(&self, name: &str) -> Result<Val, String> {
@@ -2115,7 +2195,16 @@ impl Runtime {
             AssignTarget::Member(c, m) => self.eval(&Expr::Member(c.clone(), m.clone())),
         }
     }
+    /// Charge bulk work (e.g. list construction) against the sandbox ceiling.
+    fn charge(&self, units: u64) -> Result<(), String> {
+        if let Some(left) = self.max_steps.get() {
+            let left = left.checked_sub(units).ok_or("PYR-ERR-0013|BudgetError: sandbox step limit exhausted")?;
+            self.max_steps.set(Some(left));
+        }
+        Ok(())
+    }
     fn step(&mut self) -> Result<(), String> {
+        self.charge(1)?;
         if let Some((_, Some(ref mut s))) = self.budget_stack.last_mut() {
             *s -= 1;
             if *s < 0 { return Err("PYR-ERR-0013|BudgetError: compute step budget exhausted".into()); }
@@ -2339,7 +2428,8 @@ impl Runtime {
                 res
             }
             Stmt::Mission { name, body } => {
-                println!("[MISSION] {}", name);
+                let header = format!("[MISSION] {}", name);
+                self.emit_line(header);
                 self.run(body)
             }
             Stmt::Send { payload, channel, priority, ttl } => {
@@ -2361,18 +2451,27 @@ impl Runtime {
             }
         }
     }
+    /// A tolerance is a spread, not a reading: 1 degC of tolerance is 1 K, never 274.15 K.
+    /// Mirrors _tolerance_as_delta in mirapgl/runtime.py.
+    fn tolerance_delta(&self, q: Quantity) -> Quantity {
+        let offset = q.unit.as_deref()
+            .and_then(|u| self.custom_units.get(u).copied().or_else(|| unit_def(u)))
+            .map_or(0.0, |(_, _, offset)| offset);
+        if offset == 0.0 { return Quantity { si: q.si.abs(), ..q }; }
+        Quantity { si: (q.si - offset).abs(), dim: q.dim, unit: Some(format_dim(q.dim)) }
+    }
     fn make_uncertain(&self, v: Val, t: Val) -> Result<Val, String> {
         match (v, t) {
             (Val::Qty(qv), Val::Qty(qt)) => {
                 if qv.dim != qt.dim {
                     return Err(format!("PYR-ERR-0001|UnitError: cannot combine [{}] +- [{}]", format_dim(qv.dim), format_dim(qt.dim)));
                 }
-                let abs_qt = Quantity { si: qt.si.abs(), dim: qt.dim, unit: qt.unit };
+                let abs_qt = self.tolerance_delta(qt);
                 Ok(Val::Uncertain(Box::new(Val::Qty(qv)), Box::new(Val::Qty(abs_qt))))
             }
             (Val::Qty(qv), other) => {
                 let f = self.val_as_f64(&other)?.abs();
-                let qt = Quantity::from_unit_opt(f, qv.unit.as_deref().unwrap_or("m"), Some(&self.custom_units))?;
+                let qt = self.tolerance_delta(Quantity::from_unit_opt(f, qv.unit.as_deref().unwrap_or("m"), Some(&self.custom_units))?);
                 Ok(Val::Uncertain(Box::new(Val::Qty(qv)), Box::new(Val::Qty(qt))))
             }
             (val, tol) => {
@@ -2578,6 +2677,14 @@ impl Runtime {
                             return Ok(Val::NoneVal);
                         }
                     }
+                    if let Val::Outcome { ok, ref payload } = tv {
+                        if method == "unwrap_or" {
+                            if args.len() != 1 || !kwargs.is_empty() {
+                                return Err("PYR-ERR-0005|ArityError: Result.unwrap_or(default) expects 1 arg".into());
+                            }
+                            return Ok(if ok { (**payload).clone() } else { args[0].clone() });
+                        }
+                    }
                     if let Val::Uncertain(ref v, ref tol) = tv {
                         if method == "within" {
                             if !kwargs.is_empty() {
@@ -2613,7 +2720,7 @@ impl Runtime {
                     if let Ok(fn_val) = self.get(name) {
                         return self.call_val(fn_val, args, kwargs);
                     }
-                    if matches!(name.as_str(), "append" | "pop" | "extend") {
+                    if matches!(name.as_str(), "append" | "pop" | "extend" | "del_key" | "insert" | "remove_at") {
                         if let Some(Expr::Ident(var_name)) = arg_exprs.first() {
                             if let Some(sid) = self.find_var_scope(var_name) {
                                 if self.scopes[sid].consts.contains(var_name) {
@@ -2683,6 +2790,47 @@ impl Runtime {
                                             return Err("PYR-ERR-0017|MyraTypeError: pop() expects a list or dict".into());
                                         }
                                     }
+                                    "del_key" => {
+                                        if args.len() != 2 {
+                                            return Err("PYR-ERR-0005|ArityError: del_key(dict, key) expects 2 args".into());
+                                        }
+                                        let k = self.display_val(&args[1]);
+                                        if let Some(Val::Dict(map)) = self.scopes[sid].values.get_mut(var_name) {
+                                            if map.remove(&k).is_some() {
+                                                return Ok(Val::Dict(map.clone()));
+                                            }
+                                        }
+                                        return Err(format!("PYR-ERR-0016|BoundsError: del_key() key '{}' not found in dict", k));
+                                    }
+                                    "insert" => {
+                                        if args.len() != 3 {
+                                            return Err("PYR-ERR-0005|ArityError: insert(list, index, item) expects 3 args".into());
+                                        }
+                                        let idx = args[1].as_f64()? as i64;
+                                        if let Some(Val::List(lst)) = self.scopes[sid].values.get_mut(var_name) {
+                                            let len = lst.len() as i64;
+                                            if idx < 0 || idx > len {
+                                                return Err(format!("PYR-ERR-0016|BoundsError: insert() index {} out of range for length {}", idx, len));
+                                            }
+                                            lst.insert(idx as usize, args[2].clone());
+                                            return Ok(Val::List(lst.clone()));
+                                        }
+                                        return Err("PYR-ERR-0017|MyraTypeError: insert() expects a list".into());
+                                    }
+                                    "remove_at" => {
+                                        if args.len() != 2 {
+                                            return Err("PYR-ERR-0005|ArityError: remove_at(list, index) expects 2 args".into());
+                                        }
+                                        let idx = args[1].as_f64()? as i64;
+                                        if let Some(Val::List(lst)) = self.scopes[sid].values.get_mut(var_name) {
+                                            let len = lst.len() as i64;
+                                            if idx < 0 || idx >= len {
+                                                return Err(format!("PYR-ERR-0016|BoundsError: remove_at() index {} out of range for length {}", idx, len));
+                                            }
+                                            return Ok(lst.remove(idx as usize));
+                                        }
+                                        return Err("PYR-ERR-0017|MyraTypeError: remove_at() expects a list".into());
+                                    }
                                     _ => {}
                                 }
                             }
@@ -2725,6 +2873,13 @@ impl Runtime {
                 _ => Err(format!("PYR-ERR-0017|MyraTypeError: Error has no field '{}'", m)),
             },
             Val::StructInst { fields, name } => fields.get(m).cloned().ok_or_else(|| format!("PYR-ERR-0017|MyraTypeError: struct '{}' has no field '{}'", name, m)),
+            Val::Outcome { ok, payload } => match m {
+                "is_ok" => Ok(Val::Bool(ok)),
+                "is_err" => Ok(Val::Bool(!ok)),
+                "value" => Ok(if ok { *payload } else { Val::NoneVal }),
+                "error" => Ok(if ok { Val::NoneVal } else { *payload }),
+                _ => Err(format!("PYR-ERR-0017|MyraTypeError: Result has no member '{}'", m)),
+            },
             Val::Dict(map) => map.get(m).cloned().ok_or_else(|| format!("PYR-ERR-0016|BoundsError: key '{}' not found", m)),
             _ => Err(format!("PYR-ERR-0017|MyraTypeError: object has no member '{}'", m)),
         }
@@ -3176,7 +3331,8 @@ impl Runtime {
     fn call_builtin(&mut self, name: &str, args: &[Val], kwargs: &[(String, Val)]) -> Result<Option<Val>, String> {
         let out = match name {
             "print" | "show" => {
-                println!("{}", args.iter().map(|a| self.display_val(a)).collect::<Vec<_>>().join(" "));
+                let line = args.iter().map(|a| self.display_val(a)).collect::<Vec<_>>().join(" ");
+                self.emit_line(line);
                 Val::NoneVal
             }
             "len" => {
@@ -3196,10 +3352,13 @@ impl Runtime {
                     _ => return Err("PYR-ERR-0005|ArityError: range() expects 1..3 args".into()),
                 };
                 if step == 0 { return Err("PYR-ERR-0015|MathError: range() step cannot be zero".into()); }
-                let mut v = Vec::new();
-                let mut cur = s;
-                if step > 0 { while cur < e { v.push(Val::Int(cur)); cur += step; } }
-                else { while cur > e { v.push(Val::Int(cur)); cur += step; } }
+                let span = if step > 0 { e as i128 - s as i128 } else { s as i128 - e as i128 };
+                let count = if span <= 0 { 0 } else { (span - 1) / (step as i128).abs() + 1 };
+                if count > 10_000_000 {
+                    return Err("PYR-ERR-0013|BudgetError: range() size exceeds limit (10,000,000)".into());
+                }
+                self.charge(count as u64)?;
+                let v: Vec<Val> = (0..count).map(|i| Val::Int((s as i128 + i * step as i128) as i64)).collect();
                 Val::List(v)
             }
             "abs" => {
@@ -3455,6 +3614,8 @@ impl Runtime {
             }
             "utc_now" => {
                 if !args.is_empty() { return Err("PYR-ERR-0005|ArityError: utc_now() expects 0 args".into()); }
+                // wasm32-unknown-unknown has no clock; SystemTime::now would trap.
+                if cfg!(target_arch = "wasm32") { return Err("PYR-ERR-0018|IOError: utc_now() is unavailable in the browser runtime".into()); }
                 Val::Str(utc_now_iso())
             }
             "vec_dot" => {
@@ -3649,6 +3810,191 @@ impl Runtime {
                 }
                 Val::List(out)
             }
+            // ---- Stage 1 (V19): richer map/list/string primitives ----
+            "get" => {
+                if args.len() < 2 || args.len() > 3 { return Err("PYR-ERR-0005|ArityError: get(dict, key[, default]) expects 2 or 3 args".into()); }
+                match &args[0] {
+                    Val::Dict(d) => match d.get(&args[1].display()) {
+                        Some(v) => v.clone(),
+                        None => args.get(2).cloned().unwrap_or(Val::NoneVal),
+                    },
+                    _ => return Err("PYR-ERR-0017|MyraTypeError: get() expects a dict".into()),
+                }
+            }
+            "merge" => {
+                if args.len() != 2 { return Err("PYR-ERR-0005|ArityError: merge(a, b) expects 2 args".into()); }
+                match (&args[0], &args[1]) {
+                    (Val::Dict(a), Val::Dict(b)) => {
+                        let mut out = a.clone();
+                        for (k, v) in b.iter() { out.insert(k.clone(), v.clone()); }
+                        Val::Dict(out)
+                    }
+                    _ => return Err("PYR-ERR-0017|MyraTypeError: merge() expects two dicts".into()),
+                }
+            }
+            "map_copy" => {
+                if args.len() != 1 { return Err("PYR-ERR-0005|ArityError: map_copy(dict) expects 1 arg".into()); }
+                match &args[0] {
+                    Val::Dict(d) => Val::Dict(d.clone()),
+                    _ => return Err("PYR-ERR-0017|MyraTypeError: map_copy() expects a dict".into()),
+                }
+            }
+            "index_of" => {
+                if args.len() != 2 { return Err("PYR-ERR-0005|ArityError: index_of(list, item) expects 2 args".into()); }
+                match &args[0] {
+                    Val::List(items) => {
+                        let mut found = -1i64;
+                        for (idx, el) in items.iter().enumerate() {
+                            if vals_eq(el, &args[1]) { found = idx as i64; break; }
+                        }
+                        Val::Int(found)
+                    }
+                    _ => return Err("PYR-ERR-0017|MyraTypeError: index_of() expects a list".into()),
+                }
+            }
+            "first" | "last" => {
+                if args.len() != 1 { return Err(format!("PYR-ERR-0005|ArityError: {}(seq) expects 1 arg", name)); }
+                match &args[0] {
+                    Val::List(items) => {
+                        if items.is_empty() {
+                            return Err(format!("PYR-ERR-0016|BoundsError: {}() from empty sequence", name));
+                        }
+                        if name == "first" { items[0].clone() } else { items[items.len() - 1].clone() }
+                    }
+                    Val::Str(s) => {
+                        let chars: Vec<char> = s.chars().collect();
+                        if chars.is_empty() {
+                            return Err(format!("PYR-ERR-0016|BoundsError: {}() from empty sequence", name));
+                        }
+                        if name == "first" { Val::Str(chars[0].to_string()) } else { Val::Str(chars[chars.len() - 1].to_string()) }
+                    }
+                    _ => return Err(format!("PYR-ERR-0017|MyraTypeError: {}() expects a list or string", name)),
+                }
+            }
+            "flatten" => {
+                if args.len() != 1 { return Err("PYR-ERR-0005|ArityError: flatten(nested) expects 1 arg".into()); }
+                match &args[0] {
+                    Val::List(items) => {
+                        let mut out = Vec::new();
+                        for el in items {
+                            match el {
+                                Val::List(inner) => out.extend(inner.iter().cloned()),
+                                other => out.push(other.clone()),
+                            }
+                        }
+                        Val::List(out)
+                    }
+                    _ => return Err("PYR-ERR-0017|MyraTypeError: flatten() expects a list of lists".into()),
+                }
+            }
+            "chunk" => {
+                if args.len() != 2 { return Err("PYR-ERR-0005|ArityError: chunk(list, size) expects 2 args".into()); }
+                match &args[0] {
+                    Val::List(items) => {
+                        let n = args[1].as_f64()? as i64;
+                        if n <= 0 { return Err("PYR-ERR-0015|MathError: chunk() size must be positive".into()); }
+                        let n = n as usize;
+                        let mut out: Vec<Val> = Vec::new();
+                        for piece in items.chunks(n) {
+                            out.push(Val::List(piece.to_vec()));
+                        }
+                        Val::List(out)
+                    }
+                    _ => return Err("PYR-ERR-0017|MyraTypeError: chunk() expects a list".into()),
+                }
+            }
+            "count" => {
+                if args.len() != 2 { return Err("PYR-ERR-0005|ArityError: count(seq, item) expects 2 args".into()); }
+                match &args[0] {
+                    Val::List(items) => {
+                        let mut n = 0i64;
+                        for el in items.iter() {
+                            if vals_eq(el, &args[1]) { n += 1; }
+                        }
+                        Val::Int(n)
+                    }
+                    Val::Str(s) => {
+                        let sub = args[1].display();
+                        if sub.is_empty() { return Err("PYR-ERR-0017|MyraTypeError: count() substring cannot be empty".into()); }
+                        Val::Int(s.matches(sub.as_str()).count() as i64)
+                    }
+                    _ => return Err("PYR-ERR-0017|MyraTypeError: count() expects a list or string".into()),
+                }
+            }
+            "find" => {
+                if args.len() != 2 { return Err("PYR-ERR-0005|ArityError: find(s, sub) expects 2 args".into()); }
+                let s = args[0].display();
+                let sub = args[1].display();
+                let idx = match s.find(sub.as_str()) {
+                    Some(byte_idx) => s[..byte_idx].chars().count() as i64,
+                    None => -1,
+                };
+                Val::Int(idx)
+            }
+            "count_sub" => {
+                if args.len() != 2 { return Err("PYR-ERR-0005|ArityError: count_sub(s, sub) expects 2 args".into()); }
+                let s = args[0].display();
+                let sub = args[1].display();
+                if sub.is_empty() { return Err("PYR-ERR-0017|MyraTypeError: count_sub() substring cannot be empty".into()); }
+                Val::Int(s.matches(sub.as_str()).count() as i64)
+            }
+            "repeat" => {
+                if args.len() != 2 { return Err("PYR-ERR-0005|ArityError: repeat(s, n) expects 2 args".into()); }
+                let s = args[0].display();
+                let times = args[1].as_f64()? as i64;
+                if times < 0 { return Err("PYR-ERR-0015|MathError: repeat() count must be >= 0".into()); }
+                if times.saturating_mul(s.chars().count() as i64) > 1_000_000 {
+                    return Err("PYR-ERR-0013|BudgetError: repeat() result exceeds 1,000,000 characters".into());
+                }
+                Val::Str(s.repeat(times as usize))
+            }
+            "pad_left" | "pad_right" => {
+                if args.len() < 2 || args.len() > 3 { return Err(format!("PYR-ERR-0005|ArityError: {}(s, width[, fill]) expects 2 or 3 args", name)); }
+                let s = args[0].display();
+                let width = args[1].as_f64()? as usize;
+                let fill = if args.len() == 3 { args[2].display() } else { " ".to_string() };
+                let fill_chars: Vec<char> = fill.chars().collect();
+                if fill_chars.len() != 1 { return Err("PYR-ERR-0017|MyraTypeError: pad fill must be a single character".into()); }
+                let fill = fill_chars[0];
+                let len = s.chars().count();
+                if width > 10_000_000 { return Err(format!("PYR-ERR-0013|BudgetError: {}() width exceeds limit (10,000,000)", name)); }
+                let pad = fill.to_string().repeat(width.saturating_sub(len));
+                if name == "pad_left" { Val::Str(format!("{}{}", pad, s)) } else { Val::Str(format!("{}{}", s, pad)) }
+            }
+            "char_at" => {
+                if args.len() != 2 { return Err("PYR-ERR-0005|ArityError: char_at(s, index) expects 2 args".into()); }
+                let s = args[0].display();
+                let chars: Vec<char> = s.chars().collect();
+                let idx = args[1].as_f64()? as i64;
+                if idx < 0 || idx >= chars.len() as i64 {
+                    return Err(format!("PYR-ERR-0016|BoundsError: char_at() index {} out of range for length {}", idx, chars.len()));
+                }
+                Val::Str(chars[idx as usize].to_string())
+            }
+            "split_lines" => {
+                if args.len() != 1 { return Err("PYR-ERR-0005|ArityError: split_lines(s) expects 1 arg".into()); }
+                let s = args[0].display();
+                let mut lines: Vec<Val> = s
+                    .split('\n')
+                    .map(|l| l.strip_suffix('\r').unwrap_or(l))
+                    .map(|l| Val::Str(l.to_string()))
+                    .collect();
+                if s.ends_with('\n') || s.ends_with('\r') {
+                    lines.pop();
+                }
+                Val::List(lines)
+            }
+            "ok" => {
+                if args.len() != 1 { return Err("PYR-ERR-0005|ArityError: ok(value) expects 1 arg".into()); }
+                Val::Outcome { ok: true, payload: Box::new(args[0].clone()) }
+            }
+            "err" => {
+                if args.len() != 1 { return Err("PYR-ERR-0005|ArityError: err(message) expects 1 arg".into()); }
+                if matches!(args[0], Val::Outcome { .. }) {
+                    return Err("PYR-ERR-0017|MyraTypeError: err() expects an error payload, not a Result".into());
+                }
+                Val::Outcome { ok: false, payload: Box::new(args[0].clone()) }
+            }
             "split" => {
                 if args.is_empty() || args.len() > 2 { return Err("PYR-ERR-0005|ArityError: split(s[, sep]) expects 1 or 2 args".into()); }
                 let s = args[0].display();
@@ -3716,6 +4062,48 @@ impl Runtime {
                 if args.len() != 1 { return Err("PYR-ERR-0005|ArityError: read_file(path) expects 1 arg".into()); }
                 let p = args[0].display();
                 Val::Str(fs::read_to_string(&p).map_err(|e| format!("PYR-ERR-0018|IOError reading '{}': {}", p, e))?)
+            }
+            // ---- Stage 2: outbound network (sandbox-gated via allow_net) ----
+            #[cfg(not(target_arch = "wasm32"))]
+            "http_get" => {
+                self.require_net()?;
+                if args.len() != 1 { return Err("PYR-ERR-0005|ArityError: http_get(url) expects 1 arg".into()); }
+                let url = args[0].display();
+                let result = net::http_get(&url).map_err(|e| format!("PYR-ERR-0018|{}", e))?;
+                json_decode(&result).map_err(|e| format!("PYR-ERR-0018|{}", e))?
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            "http_post" => {
+                self.require_net()?;
+                if args.len() != 3 { return Err("PYR-ERR-0005|ArityError: http_post(url, body, content_type) expects 3 args".into()); }
+                let url = args[0].display();
+                let body = args[1].display();
+                let content_type = args[2].display();
+                let result = net::http_post(&url, &body, &content_type).map_err(|e| format!("PYR-ERR-0018|{}", e))?;
+                json_decode(&result).map_err(|e| format!("PYR-ERR-0018|{}", e))?
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            "redis_command" => {
+                self.require_net()?;
+                if args.len() < 3 { return Err("PYR-ERR-0005|ArityError: redis_command(host, port, command, [args...]) expects 3+ args".into()); }
+                let host = args[0].display();
+                let port = port_arg(&args[1])?;
+                let cmd_args: Vec<String> = args[2..].iter().map(|a| a.display()).collect();
+                let result = net::redis_command(&host, port, &cmd_args).map_err(|e| format!("PYR-ERR-0018|{}", e))?;
+                json_decode(&result).map_err(|e| format!("PYR-ERR-0018|{}", e))?
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            "pg_query" => {
+                self.require_net()?;
+                if args.len() != 5 { return Err("PYR-ERR-0005|ArityError: pg_query(host, port, user, database, query) expects 5 args".into()); }
+                let host = args[0].display();
+                let port = port_arg(&args[1])?;
+                let user = args[2].display();
+                let database = args[3].display();
+                let query = args[4].display();
+                let password = env::var("MIRAPGL_PG_PASSWORD").unwrap_or_default();
+                let result = net::pg_query(&host, port, &database, &user, &password, &query).map_err(|e| format!("PYR-ERR-0018|{}", e))?;
+                json_decode(&result).map_err(|e| format!("PYR-ERR-0018|{}", e))?
             }
             "write_file" => {
                 if !self.allow_file_io { return Err("PYR-ERR-0018|IOError: write_file() disabled in sandbox mode".into()); }
@@ -4039,9 +4427,10 @@ impl Runtime {
                     if f == 0.0 { return Err("PYR-ERR-0015|MathError: division by zero".into()); }
                     Ok(Val::Qty(Quantity { si: a.si / f, dim: a.dim, unit: a.unit }))
                 }
-                (Val::Qty(a), Val::Int(n), "//") => {
-                    if n == 0 { return Err("PYR-ERR-0015|MathError: floor division by zero".into()); }
-                    Ok(Val::Qty(Quantity::from_unit_opt((a.number_opt(Some(&self.custom_units)) / n as f64).floor(), a.unit.as_deref().unwrap_or("m"), Some(&self.custom_units))?))
+                (Val::Qty(a), n @ (Val::Int(_) | Val::Float(_)), "//") => {
+                    let n = n.as_f64()?;
+                    if n == 0.0 { return Err("PYR-ERR-0015|MathError: floor division by zero".into()); }
+                    Ok(Val::Qty(Quantity::from_unit_opt((a.number_opt(Some(&self.custom_units)) / n).floor(), a.unit.as_deref().unwrap_or("m"), Some(&self.custom_units))?))
                 }
                 (Val::Qty(a), Val::Qty(b), "<" | ">" | "<=" | ">=" | "==" | "!=") => {
                     if a.dim != b.dim { return Err(format!("PYR-ERR-0001|UnitError: cannot compare [{}] with [{}]", format_dim(a.dim), format_dim(b.dim))); }
@@ -4070,7 +4459,9 @@ impl Runtime {
             }
             (Val::Int(a), Val::Int(b), "//") => {
                 if b == 0 { return Err("PYR-ERR-0015|MathError: floor division by zero".into()); }
-                Ok(Val::Int(a.div_euclid(b)))
+                // Floor toward negative infinity, like the reference interpreter.
+                let q = a.checked_div(b).ok_or("PYR-ERR-0015|OverflowError: integer overflow in '//'")?;
+                Ok(Val::Int(if a % b != 0 && (a < 0) != (b < 0) { q - 1 } else { q }))
             }
             (Val::Int(a), Val::Int(b), "**") => {
                 if b < 0 {
@@ -4090,13 +4481,22 @@ impl Runtime {
             }
             (Val::Int(a), Val::Int(b), "%") => {
                 if b == 0 { return Err("PYR-ERR-0015|MathError: modulo by zero".into()); }
-                a.checked_rem(b).map(Val::Int).ok_or_else(|| "PYR-ERR-0015|OverflowError: integer overflow in '%'".into())
+                // The result takes the divisor's sign, like the reference interpreter.
+                let r = a.wrapping_rem(b);
+                Ok(Val::Int(if r != 0 && (r < 0) != (b < 0) { r + b } else { r }))
             }
             (Val::Int(a), Val::Int(b), "<") => Ok(Val::Bool(a < b)),
             (Val::Int(a), Val::Int(b), ">") => Ok(Val::Bool(a > b)),
             (Val::Int(a), Val::Int(b), "<=") => Ok(Val::Bool(a <= b)),
             (Val::Int(a), Val::Int(b), ">=") => Ok(Val::Bool(a >= b)),
-            (Val::Str(a), Val::Str(b), "+") => Ok(Val::Str(a + &b)),
+            (Val::Str(a), Val::Str(b), "+") => {
+            self.charge(((a.len() + b.len()) / 16) as u64)?;
+            if a.len().saturating_add(b.len()) > 10_000_000 {
+                Err("PYR-ERR-0013|BudgetError: Sequence concatenation size exceeds limit (10,000,000)".into())
+            } else {
+                Ok(Val::Str(a + &b))
+            }
+        },
             (Val::Str(s), Val::Int(n), "*") | (Val::Int(n), Val::Str(s), "*") => {
                 if n <= 0 {
                     Ok(Val::Str(String::new()))
@@ -4109,13 +4509,20 @@ impl Runtime {
                     }
                 }
             }
-            (Val::List(mut a), Val::List(b), "+") => { a.extend(b); Ok(Val::List(a)) }
+            (Val::List(mut a), Val::List(b), "+") => { self.charge((a.len() + b.len()) as u64)?; a.extend(b); Ok(Val::List(a)) }
             (a, b, "==") => Ok(Val::Bool(vals_eq(&a, &b))),
             (a, b, "!=") => Ok(Val::Bool(!vals_eq(&a, &b))),
             (a, b, "+") => Ok(Val::Float(a.as_f64()? + b.as_f64()?)),
             (a, b, "-") => Ok(Val::Float(a.as_f64()? - b.as_f64()?)),
             (a, b, "*") => Ok(Val::Float(a.as_f64()? * b.as_f64()?)),
             (a, b, "**") => Ok(Val::Float(a.as_f64()?.powf(b.as_f64()?))),
+            (a @ (Val::Int(_) | Val::Float(_)), b @ (Val::Int(_) | Val::Float(_)), "%") => {
+                let (x, y) = (a.as_f64()?, b.as_f64()?);
+                if y == 0.0 { return Err("PYR-ERR-0015|MathError: modulo by zero".into()); }
+                let r = x % y;
+                // A zero result carries the divisor's sign, like the reference.
+                Ok(Val::Float(if r == 0.0 { 0f64.copysign(y) } else if (r < 0.0) != (y < 0.0) { r + y } else { r }))
+            }
             (a, b, "//") => {
                 let d = b.as_f64()?;
                 if d == 0.0 { return Err("PYR-ERR-0015|MathError: floor division by zero".into()); }
@@ -4137,12 +4544,153 @@ impl Runtime {
 
 fn run_source(source: &str, rt: &mut Runtime) -> Result<(), String> {
     let toks = lex(source)?;
-    let stmts = Parser { toks, pos: 0 }.parse_program()?;
+    let stmts = Parser { toks, pos: 0, depth: 0 }.parse_program()?;
     rt.run(&stmts)?;
     Ok(())
 }
 
+/// Run a program capturing its print output (C-ABI / daemon / wasm embedding path).
+pub fn run_source_captured(source: &str, rt: &mut Runtime) -> Result<Vec<String>, String> {
+    rt.capture = Some(Vec::new());
+    let result = run_source(source, rt);
+    let lines = rt.capture.take().unwrap_or_default();
+    result.map(|_| lines)
+}
+
+/// Step ceiling for the C-ABI, daemon and wasm surfaces.
+pub const SANDBOX_MAX_STEPS: u64 = 1_000_000;
+const MAX_SANDBOX_SOURCE_BYTES: usize = 1024 * 1024;
+// Reserved, not committed: pages are only used when evaluation recurses.
+#[cfg(not(target_arch = "wasm32"))]
+const EVAL_STACK_BYTES: usize = 256 * 1024 * 1024;
+
+pub struct Evaluation {
+    pub elapsed_ms: f64,
+    pub result: Result<Vec<String>, String>,
+}
+
+impl Evaluation {
+    pub fn to_json(&self) -> String {
+        let (passed, field) = match &self.result {
+            Ok(lines) => {
+                let items: Vec<String> = lines.iter().map(|line| json_escape(line)).collect();
+                (true, format!("\"output\":[{}]", items.join(",")))
+            }
+            Err(err) => (false, format!("\"error\":{}", json_escape(err))),
+        };
+        format!("{{\"passed\":{},\"elapsed_ms\":{:.3},{}}}", passed, self.elapsed_ms, field)
+    }
+}
+
+/// Sandboxed evaluation without timing: no file I/O, no network, bounded steps.
+/// `req`, when given, is bound as the variable `__req`.
+fn run_sandboxed(source: &str, req: Option<Val>) -> Result<Vec<String>, String> {
+    if source.len() > MAX_SANDBOX_SOURCE_BYTES {
+        return Err("PYR-ERR-0013|BudgetError: source exceeds 1 MiB".into());
+    }
+    let mut rt = Runtime::new();
+    rt.allow_file_io = false;
+    rt.allow_net = false;
+    rt.max_steps.set(Some(SANDBOX_MAX_STEPS));
+    if let Some(value) = req {
+        rt.define("__req".to_string(), value, false)?;
+    }
+    run_source_captured(source, &mut rt)
+}
+
+/// The GNU toolchain's `pow` uses the x87 unit, which Windows starts at reduced
+/// precision on every thread but the first, so `2.5 ** 2.5` would differ there.
+#[cfg(all(windows, target_env = "gnu", target_arch = "x86_64"))]
+fn restore_float_precision() {
+    // SAFETY: `fninit` only resets the x87 state, which holds no live values here.
+    unsafe { std::arch::asm!("fninit", options(nomem, nostack)) };
+}
+
+#[cfg(all(not(target_arch = "wasm32"), not(all(windows, target_env = "gnu", target_arch = "x86_64"))))]
+fn restore_float_precision() {}
+
+/// Run `job` on a thread with a large stack so deep evaluation cannot abort the host.
+#[cfg(not(target_arch = "wasm32"))]
+fn on_big_stack<T: Send>(job: impl FnOnce() -> T + Send) -> Result<T, String> {
+    std::thread::scope(|scope| {
+        std::thread::Builder::new()
+            .stack_size(EVAL_STACK_BYTES)
+            .spawn_scoped(scope, || {
+                restore_float_precision();
+                job()
+            })
+            .map_err(|e| format!("cannot start evaluation thread: {}", e))?
+            .join()
+            .map_err(|_| "internal panic during evaluation".to_string())
+    })
+}
+
+/// `run_sandboxed` plus panic isolation, a large stack and wall-clock timing.
+#[cfg(not(target_arch = "wasm32"))]
+fn evaluate_sandboxed(source: &str, req: Option<Val>) -> Evaluation {
+    let started = std::time::Instant::now();
+    let result = on_big_stack(|| run_sandboxed(source, req)).and_then(|result| result);
+    Evaluation { elapsed_ms: started.elapsed().as_secs_f64() * 1000.0, result }
+}
+
+/// Evaluate `source` in the sandbox (no file I/O, no network, bounded steps).
+/// This is the entry point for hosts that link the Rust library directly.
+#[cfg(not(target_arch = "wasm32"))]
+#[allow(dead_code)] // library API; the CLI binary does not call it
+pub fn evaluate(source: &str) -> Evaluation {
+    evaluate_sandboxed(source, None)
+}
+
+/// wasm32 has neither threads nor a clock here, so the host measures time.
+#[cfg(target_arch = "wasm32")]
+pub fn evaluate(source: &str) -> Evaluation {
+    Evaluation { elapsed_ms: 0.0, result: run_sandboxed(source, None) }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn port_arg(v: &Val) -> Result<u16, String> {
+    match v {
+        Val::Int(n) if (1..=65535).contains(n) => Ok(*n as u16),
+        _ => Err("PYR-ERR-0017|MyraTypeError: port must be an integer from 1 to 65535".into()),
+    }
+}
+
+// std::net and threads have no counterpart on wasm32-unknown-unknown; these
+// surfaces are native-only. The wasm crate (native/mirapgl-wasm) depends on
+// this library for in-browser evaluation.
+#[cfg(not(target_arch = "wasm32"))]
+mod cabi;
+#[cfg(not(target_arch = "wasm32"))]
+mod daemon;
+#[cfg(not(target_arch = "wasm32"))]
+mod net;
+
+#[cfg(not(target_arch = "wasm32"))]
+fn parse_serve_args(args: &[&String]) -> Result<(String, u16), String> {
+    let (mut host, mut port) = ("127.0.0.1".to_string(), 8081u16);
+    let mut it = args.iter();
+    while let Some(flag) = it.next() {
+        let value = it.next().ok_or_else(|| format!("{} needs a value", flag))?;
+        match flag.as_str() {
+            "--host" => host = value.to_string(),
+            "--port" => port = value.parse().map_err(|_| format!("invalid port '{}'", value))?,
+            other => return Err(format!("unknown serve option '{}'", other)),
+        }
+    }
+    Ok((host, port))
+}
+
 fn main() {
+    // Deep recursion needs more than the 1 MiB Windows main-thread stack.
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Err(e) = on_big_stack(run_cli) {
+        eprintln!("[MIRAPGL] {}", e);
+        process::exit(1);
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn run_cli() {
     let args: Vec<String> = env::args().collect();
     let json_mode = args.iter().any(|a| a == "--json");
     let positional: Vec<&String> = args[1..].iter().filter(|a| *a != "--json").collect();
@@ -4164,15 +4712,24 @@ fn main() {
         }
         return;
     }
+    if positional[0] == "serve" {
+        if let Err(e) = parse_serve_args(&positional[1..]).and_then(|(host, port)| daemon::serve(&host, port)) {
+            eprintln!("[MIRAPGL] {}", e);
+            process::exit(1);
+        }
+        return;
+    }
     if positional[0] == "--help" || positional[0] == "-h" || positional[0] == "help" {
-        println!("MiraPGL Native Standalone v{} — A Bot Friend", GENERATED_NATIVE_VERSION);
+        println!("MiraPGL Native Standalone v{} - A Bot Friend", GENERATED_NATIVE_VERSION);
         println!("Usage:");
         println!("  mirapgl <file.mj> [--json]   Run a MiraPGL program");
+        println!("  mirapgl serve [--host H] [--port P]   Start JSON evaluation daemon with /metrics");
         println!("  mirapgl repl                     Start interactive prompt");
         println!("  mirapgl version [--json]         Show version info");
         println!("  mirapgl --help                   Show this help message");
         println!("Env:");
         println!("  MIRAPGL_NO_FILE_IO=1             Disable read_file/write_file/write_bytes (sandbox)");
+        println!("  MIRAPGL_ALLOW_NET=1              Enable http_get/http_post/redis_command/pg_query (no TLS)");
         return;
     }
     if positional[0] == "version" || positional[0] == "--version" {

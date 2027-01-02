@@ -27,6 +27,7 @@ from .runtime import (
     TMRValue,
     UncertainValue,
     UnitError,
+    ResultValue,
     active_custom_units,
     dim_add,
     dim_scale,
@@ -953,6 +954,17 @@ class Interpreter:
         if isinstance(target, MyraErrorValue):
             if member in ("message", "code", "category", "line", "col", "hint"):
                 return getattr(target, member)
+        if isinstance(target, ResultValue):
+            if member == "is_ok":
+                return target.is_ok
+            if member == "is_err":
+                return target.is_err
+            if member == "value":
+                return target.payload
+            if member == "error":
+                return target.error
+            if member == "unwrap_or":
+                return target.unwrap_or
         if isinstance(target, MyraStructInstance):
             return target.get_field(member, line=line)
         if isinstance(target, dict):

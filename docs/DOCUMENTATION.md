@@ -27,7 +27,7 @@ It keeps an application's functional and UI specification in a single append-onl
 Run directly from a clone:
 
 ```powershell
-git clone https://github.com/garuda9/MiraPGL.git
+git clone https://github.com/mirapgl/MiraPGL.git
 cd MiraPGL
 python mirapgl.py --demo
 ```

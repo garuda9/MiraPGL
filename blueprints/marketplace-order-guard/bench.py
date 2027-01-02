@@ -14,16 +14,11 @@ import server
 from _shared.bench_support import run_benchmark_cli
 
 CANONICAL_REQUEST = {
-    "subtotal_cents": 6796,
-    "discount_cents": 500,
-    "item_count": 4,
-    "refund_cents": 0,
-    "refund_cap_cents": 6796,
-    "min_net_total_cents": 0,
-    "parcel_mass_kg": 1.3,
+    "items": [
+        {"sku": "sku-A", "qty": 2, "price_cents": 2999, "mass_g": 450.0, "len_cm": 12.0, "wid_cm": 8.0, "hei_cm": 6.0},
+        {"sku": "sku-B", "qty": 2, "price_cents": 399, "mass_g": 200.0, "len_cm": 20.0, "wid_cm": 12.0, "hei_cm": 4.0},
+    ],
     "carrier_limit_kg": 2.0,
-    "eta_hours": 48.0,
-    "eta_uncertainty_hours": 6.0,
 }
 
 if __name__ == "__main__":

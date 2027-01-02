@@ -146,6 +146,7 @@
         <button data-page="docs" type="button" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Documentation</button>
         <button data-page="releases" type="button" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Download</button>
         <button data-page="benchmarks" type="button" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Benchmarks &amp; Audits</button>
+        <button data-page="playground" type="button" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Playground</button>
         <button data-page="contact" type="button" class="nav-link px-3.5 py-2 rounded-lg text-sm font-medium transition">Contact</button>
       </nav>
 
@@ -171,6 +172,7 @@
       <button data-page="docs" type="button" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Documentation</button>
       <button data-page="releases" type="button" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Download</button>
       <button data-page="benchmarks" type="button" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Benchmarks &amp; Audits</button>
+      <button data-page="playground" type="button" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Playground</button>
       <button data-page="contact" type="button" class="mobile-nav-link block w-full text-left px-3 py-2 rounded-lg text-sm font-medium">Contact &amp; Bugs</button>
     </div>
   </header>
@@ -782,6 +784,44 @@
       </div>
     </section>
 
+    <!-- ==================== IN-BROWSER PLAYGROUND (Stage 3 — wasm) ==================== -->
+    <section id="page-playground" class="page-section hidden py-10 sm:py-14">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 min-w-0">
+        <div class="space-y-2 pb-4 border-b border-sand-200 dark:border-[#352821]">
+          <span class="text-xs font-mono uppercase tracking-wider text-mars-600 dark:text-mars-400 font-semibold">MiraPGL &middot; Playground</span>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Run .mj in Your Browser</h1>
+          <p class="text-sm text-[#6B574B] dark:text-[#B8A599]">The same engine that ships in the native binary, compiled to WebAssembly (wasm32-unknown-unknown). Everything runs client-side &mdash; no code leaves your machine.</p>
+        </div>
+
+        <div id="playgroundStatus" class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-300">Loading in-browser runtime&hellip;</div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="playgroundExample" class="text-xs font-medium text-[#5C493E] dark:text-[#C8B7AC]">Example:</label>
+          <select id="playgroundExample" class="px-3 py-2 rounded-lg text-xs bg-[#FFFBF7] dark:bg-[#241B17] border border-sand-200 dark:border-[#3A2B24]">
+            <option value="hello">Hello &amp; Arithmetic</option>
+            <option value="units">5D Dimensional Units</option>
+            <option value="uncertainty">Interval Uncertainty</option>
+            <option value="result">Result Values (ok / err)</option>
+            <option value="budget">Budget Enforcement</option>
+          </select>
+          <button id="playgroundRunBtn" type="button" class="px-4 py-2 rounded-lg bg-mars-500 hover:bg-mars-600 text-white text-xs font-semibold transition disabled:opacity-50" disabled>Run</button>
+        </div>
+
+        <textarea id="playgroundEditor" spellcheck="false" rows="14"
+          class="w-full p-4 rounded-xl bg-[#1D1512] text-sand-100 font-mono text-xs border border-sand-200 dark:border-[#3A2B24] focus:outline-none focus:border-mars-500"></textarea>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-[#8C766A]">Output</span>
+            <span id="playgroundElapsed" class="text-xs font-mono text-[#8C766A]"></span>
+          </div>
+          <pre id="playgroundOutput" class="p-4 rounded-xl bg-[#17110E] text-sand-100 font-mono text-xs overflow-x-auto min-h-[6rem] whitespace-pre-wrap">Press Run to evaluate the program client-side.</pre>
+        </div>
+
+        <p class="text-xs text-[#8C766A]">Runtime: <span id="playgroundVersion" class="font-mono">not loaded</span>. File I/O and network builtins are disabled in the browser sandbox. Budgets, contracts, units, and uncertainty behave exactly as on the native backend.</p>
+      </div>
+    </section>
+
   </main>
 
   <!-- Structured Multi-Column Open-Source Footer (QGIS-inspired) -->
@@ -846,6 +886,7 @@
     Copied to clipboard
   </div>
 
+  <script src="assets/mirapgl-wasm.js"></script>
   <script>
     // ==================== DATA ====================
     const DOC_TOPICS = [
@@ -1682,6 +1723,80 @@ python mirapgl/dry_check.py</code></pre>
     });
 
     updateMailComposer();
+
+    // ==================== PLAYGROUND (Stage 3 — wasm runtime) ====================
+    const PLAYGROUND_EXAMPLES = {
+      hello: `mission "Hello":\n    print("Hello from MiraPGL in your browser")\n    print(12 + 30)\n    print(9 * 8)\n`,
+      units: `mission "Units":\n    let speed = 150 km / 2.5 hr\n    print(speed.to("kmh"))\n    let mars_weight = 899 kg * 3.72 m/s2\n    print(mars_weight.to("N"))\n    print(2 hr + 30 min)\n`,
+      uncertainty: `mission "Uncertainty":\n    let reading = 1.1 m +- 0.15 m\n    let threshold = 1 m\n    print(reading.min)\n    print(reading.max)\n    if reading.min > threshold:\n        print("Safe")\n    else:\n        print("Unsafe: use lower bound")\n    let temp = uncertain(20 degC, 1 degC)\n    print(temp.min)\n    print(temp.max)\n`,
+      result: `mission "Result values":\n    let declined = err("card_declined")\n    let approved = ok(2500)\n    print(declined.is_err)\n    print(declined.error)\n    print(approved.is_ok)\n    print(approved.value)\n    print(declined.unwrap_or(0))\n`,
+      budget: `mission "Budgets":\n    budget steps=1000, energy=50 J:\n        spend(10 J)\n        print("Within budget")\n`
+    };
+
+    let playgroundRuntime = null;
+
+    function setPlaygroundStatus(runtime) {
+      const el = document.getElementById('playgroundStatus');
+      const runBtn = document.getElementById('playgroundRunBtn');
+      const versionEl = document.getElementById('playgroundVersion');
+      if (runtime && runtime.ok) {
+        el.className = 'p-3.5 rounded-xl bg-teal-500/10 border border-teal-500/30 text-xs text-teal-800 dark:text-teal-300';
+        el.textContent = 'In-browser runtime ready — evaluation runs fully client-side.';
+        runBtn.disabled = false;
+        versionEl.textContent = runtime.version;
+      } else {
+        el.className = 'p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-300';
+        el.textContent = runtime && runtime.reason
+          ? 'Playground runtime unavailable: ' + runtime.reason
+          : 'Playground runtime unavailable.';
+        runBtn.disabled = true;
+        versionEl.textContent = 'not built';
+      }
+    }
+
+    function playgroundRun() {
+      const output = document.getElementById('playgroundOutput');
+      const elapsedEl = document.getElementById('playgroundElapsed');
+      if (!playgroundRuntime || !playgroundRuntime.ok) return;
+      const source = document.getElementById('playgroundEditor').value;
+      try {
+        const result = playgroundRuntime.eval(source);
+        if (result.passed) {
+          output.textContent = result.output.length ? result.output.join('\n') : '(no output)';
+        } else {
+          output.textContent = '[ERROR] ' + result.error;
+        }
+        elapsedEl.textContent = result.elapsed_ms !== undefined ? result.elapsed_ms.toFixed(3) + ' ms' : '';
+      } catch (err) {
+        output.textContent = '[RUNTIME] ' + String(err);
+        elapsedEl.textContent = '';
+      }
+    }
+
+    document.getElementById('playgroundExample')?.addEventListener('change', (e) => {
+      const example = PLAYGROUND_EXAMPLES[e.target.value];
+      if (example !== undefined) {
+        document.getElementById('playgroundEditor').value = example;
+        document.getElementById('playgroundOutput').textContent = 'Press Run to evaluate the program client-side.';
+        document.getElementById('playgroundElapsed').textContent = '';
+      }
+    });
+
+    document.getElementById('playgroundRunBtn')?.addEventListener('click', playgroundRun);
+
+    const initialExample = document.getElementById('playgroundExample');
+    if (initialExample) {
+      document.getElementById('playgroundEditor').value = PLAYGROUND_EXAMPLES[initialExample.value] || '';
+    }
+
+    if (window.MirapglWasm) {
+      window.MirapglWasm.loadMirapglWasm().then((runtime) => {
+        playgroundRuntime = runtime;
+        setPlaygroundStatus(runtime);
+      });
+    } else {
+      setPlaygroundStatus({ ok: false, reason: 'playground loader script did not initialize' });
+    }
   </script>
 </body>
 </html>

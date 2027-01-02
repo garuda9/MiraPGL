@@ -28,6 +28,7 @@ from .runtime import (
     MyraStructInstance,
     MyraTypeError,
     Quantity,
+    ResultValue,
     TMRValue,
     UncertainValue,
     UnitError,
@@ -64,6 +65,8 @@ BUILTIN_SIGNATURES: Dict[str, Dict[str, Any]] = {
     "dropped_bundles": {"params": [], "kind": "fn", "category": "dtn", "doc": "Count expired DTN bundles"},
     "quantity": {"params": ["val", "unit"], "kind": "fn", "category": "units", "doc": "Construct Quantity from value and unit name"},
     "define_unit": {"params": ["name", "scale_qty"], "kind": "fn", "category": "units", "doc": "Register custom unit relative to Quantity"},
+    "ok": {"params": ["value"], "kind": "fn", "category": "result", "doc": "Wrap a successful business outcome as an ok Result"},
+    "err": {"params": ["message"], "kind": "fn", "category": "result", "doc": "Wrap a normal business error as an err Result (BudgetError stays non-catchable)"},
 
     # Deterministic RNG
     "set_seed": {"params": ["seed"], "kind": "fn", "category": "rng", "doc": "Seed isolated deterministic PRNG"},
@@ -109,7 +112,19 @@ BUILTIN_SIGNATURES: Dict[str, Dict[str, Any]] = {
     "values": {"params": ["dict"], "kind": "fn", "category": "collection", "doc": "List of dict values"},
     "items": {"params": ["dict"], "kind": "fn", "category": "collection", "doc": "List of [key, value] pairs"},
     "has_key": {"params": ["dict", "key"], "kind": "fn", "category": "collection", "doc": "True if key in dict"},
+    "get": {"params": ["dict", "key", "default?"], "kind": "fn", "category": "collection", "doc": "Safe dict lookup with optional default (none when missing)"},
+    "merge": {"params": ["a", "b"], "kind": "fn", "category": "collection", "doc": "New dict with b's entries overriding a's (shallow, right-biased)"},
+    "map_copy": {"params": ["dict"], "kind": "fn", "category": "collection", "doc": "Shallow copy of a dict"},
+    "del_key": {"params": ["dict", "key"], "kind": "fn", "category": "collection", "doc": "Remove key from dict in place; raises BoundsError when missing"},
     "unique": {"params": ["iterable"], "kind": "fn", "category": "collection", "doc": "Order-preserving deduplicated list"},
+    "index_of": {"params": ["seq", "item"], "kind": "fn", "category": "collection", "doc": "First index of item in list, or -1 when absent"},
+    "insert": {"params": ["list", "index", "item"], "kind": "fn", "category": "collection", "doc": "Insert item at index in place"},
+    "remove_at": {"params": ["list", "index"], "kind": "fn", "category": "collection", "doc": "Remove and return element at index"},
+    "first": {"params": ["seq"], "kind": "fn", "category": "collection", "doc": "First element of a non-empty sequence"},
+    "last": {"params": ["seq"], "kind": "fn", "category": "collection", "doc": "Last element of a non-empty sequence"},
+    "flatten": {"params": ["nested"], "kind": "fn", "category": "collection", "doc": "Flatten one level of nested lists"},
+    "chunk": {"params": ["list", "size"], "kind": "fn", "category": "collection", "doc": "Split list into consecutive chunks of at most size"},
+    "count": {"params": ["seq", "item"], "kind": "fn", "category": "collection", "doc": "Occurrences of item in list or substring in string"},
 
     # String
     "split": {"params": ["s", "sep?"], "kind": "fn", "category": "string", "doc": "Split string by separator"},
@@ -124,6 +139,13 @@ BUILTIN_SIGNATURES: Dict[str, Dict[str, Any]] = {
     "ord": {"params": ["ch"], "kind": "fn", "category": "string", "doc": "Unicode code point of single char"},
     "chr": {"params": ["code"], "kind": "fn", "category": "string", "doc": "Character for Unicode code point"},
     "substr": {"params": ["s", "start", "length?"], "kind": "fn", "category": "string", "doc": "Substring from start"},
+    "find": {"params": ["s", "sub"], "kind": "fn", "category": "string", "doc": "Index of first occurrence of sub, or -1"},
+    "count_sub": {"params": ["s", "sub"], "kind": "fn", "category": "string", "doc": "Occurrences of substring in string"},
+    "repeat": {"params": ["s", "n"], "kind": "fn", "category": "string", "doc": "Repeat string n times"},
+    "pad_left": {"params": ["s", "width", "fill?"], "kind": "fn", "category": "string", "doc": "Left-pad string to width with fill (default space)"},
+    "pad_right": {"params": ["s", "width", "fill?"], "kind": "fn", "category": "string", "doc": "Right-pad string to width with fill (default space)"},
+    "char_at": {"params": ["s", "index"], "kind": "fn", "category": "string", "doc": "Single character at index (BoundsError out of range)"},
+    "split_lines": {"params": ["s"], "kind": "fn", "category": "string", "doc": "Split string into lines without line endings"},
     "fmt": {"params": ["template", "*args"], "kind": "fn", "category": "string", "doc": "Format template string"},
 
     # Data, Crypto, Time, Bitwise
@@ -178,7 +200,7 @@ def format_mira_value(val: Any) -> str:
     if isinstance(val, bool):
         return "true" if val else "false"
     try:
-        if isinstance(val, (Quantity, TMRValue, UncertainValue, MyraStructInstance, MyraErrorValue)):
+        if isinstance(val, (Quantity, TMRValue, UncertainValue, MyraStructInstance, MyraErrorValue, ResultValue)):
             return str(val) if isinstance(val, MyraErrorValue) else repr(val)
         return str(val)
     except (ValueError, OverflowError) as exc:
@@ -233,6 +255,8 @@ def _json_default(obj: Any) -> Any:
     if isinstance(obj, MyraStructInstance):
         return obj.to_dict()
     if isinstance(obj, MyraErrorValue):
+        return obj.to_dict()
+    if isinstance(obj, ResultValue):
         return obj.to_dict()
     raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
@@ -838,6 +862,116 @@ def install_stdlib(
         lst.extend(other)
         return lst
 
+    # ---- Richer map / list primitives (JSON-policy support) ----
+    def _get(d, k, *default):
+        if not isinstance(d, dict):
+            raise MyraTypeError("get() expects a dict")
+        if k in d:
+            return d[k]
+        if len(default) > 1:
+            raise MyraTypeError("get() takes at most 3 arguments")
+        return default[0] if default else None
+
+    def _merge(a, b):
+        if not isinstance(a, dict) or not isinstance(b, dict):
+            raise MyraTypeError("merge() expects two dicts")
+        out = dict(a)
+        out.update(b)
+        return out
+
+    def _map_copy(d):
+        if not isinstance(d, dict):
+            raise MyraTypeError("map_copy() expects a dict")
+        return dict(d)
+
+    def _del_key(d, k):
+        if not isinstance(d, dict):
+            raise MyraTypeError("del_key() expects a dict")
+        if context is not None:
+            context.check_mutable(d)
+        if k not in d:
+            raise BoundsError(f"del_key() key {k!r} not found in dict")
+        del d[k]
+        return d
+
+    def _index_of(seq, item):
+        if not isinstance(seq, (list, tuple)):
+            raise MyraTypeError("index_of() expects a list")
+        for i, el in enumerate(seq):
+            try:
+                if el == item:
+                    return i
+            except MiraPGLError:
+                continue
+        return -1
+
+    def _insert(lst, idx, item):
+        if not isinstance(lst, list):
+            raise MyraTypeError("insert() expects a list")
+        if context is not None:
+            context.check_mutable(lst)
+        i = _int_val(idx, "insert")
+        if i < 0 or i > len(lst):
+            raise BoundsError(f"insert() index {i} out of range for length {len(lst)}")
+        lst.insert(i, item)
+        return lst
+
+    def _remove_at(lst, idx):
+        if not isinstance(lst, list):
+            raise MyraTypeError("remove_at() expects a list")
+        if context is not None:
+            context.check_mutable(lst)
+        i = _int_val(idx, "remove_at")
+        if i < 0 or i >= len(lst):
+            raise BoundsError(f"remove_at() index {i} out of range for length {len(lst)}")
+        return lst.pop(i)
+
+    def _first(seq):
+        seq = _seq(seq, "first")
+        if len(seq) == 0:
+            raise BoundsError("first() from empty sequence")
+        return seq[0]
+
+    def _last(seq):
+        seq = _seq(seq, "last")
+        if len(seq) == 0:
+            raise BoundsError("last() from empty sequence")
+        return seq[-1]
+
+    def _flatten(nested):
+        if not isinstance(nested, (list, tuple)):
+            raise MyraTypeError("flatten() expects a list of lists")
+        out = []
+        for el in nested:
+            if isinstance(el, (list, tuple)):
+                out.extend(el)
+            else:
+                out.append(el)
+        return out
+
+    def _chunk(lst, size):
+        if not isinstance(lst, list):
+            raise MyraTypeError("chunk() expects a list")
+        n = _int_val(size, "chunk")
+        if n <= 0:
+            raise MathError(f"chunk() size must be positive, got {n}")
+        return [lst[i:i + n] for i in range(0, len(lst), n)]
+
+    def _count(seq, item):
+        if isinstance(seq, str):
+            sub = _str_arg(item, "count")
+            return seq.count(sub)
+        if isinstance(seq, (list, tuple)):
+            n = 0
+            for el in seq:
+                try:
+                    if el == item:
+                        n += 1
+                except MiraPGLError:
+                    continue
+            return n
+        raise MyraTypeError("count() expects a list or string")
+
     # ---- Strings ----
     def _str_arg(s, fn_name):
         if not isinstance(s, str):
@@ -902,6 +1036,50 @@ def install_stdlib(
             return template.format(*args)
         except Exception as exc:
             raise MyraTypeError(f"fmt() formatting error: {exc}") from exc
+
+    def _find(s, sub):
+        return _str_arg(s, "find").find(_str_arg(sub, "find"))
+
+    def _count_sub(s, sub):
+        return _str_arg(s, "count_sub").count(_str_arg(sub, "count_sub"))
+
+    def _repeat(s, n):
+        times = _int_val(n, "repeat")
+        if times < 0:
+            raise MathError(f"repeat() count must be >= 0, got {times}")
+        if times * len(_str_arg(s, "repeat")) > 1_000_000:
+            raise BudgetError("repeat() result exceeds 1,000,000 characters")
+        return s * times
+
+    def _pad_left(s, width, fill=None):
+        s = _str_arg(s, "pad_left")
+        w = _int_val(width, "pad_left")
+        if fill is None:
+            return s.rjust(w)
+        f = _str_arg(fill, "pad_left")
+        if len(f) != 1:
+            raise MyraTypeError("pad_left() fill must be a single character")
+        return s.rjust(w, f)
+
+    def _pad_right(s, width, fill=None):
+        s = _str_arg(s, "pad_right")
+        w = _int_val(width, "pad_right")
+        if fill is None:
+            return s.ljust(w)
+        f = _str_arg(fill, "pad_right")
+        if len(f) != 1:
+            raise MyraTypeError("pad_right() fill must be a single character")
+        return s.ljust(w, f)
+
+    def _char_at(s, idx):
+        s = _str_arg(s, "char_at")
+        i = _int_val(idx, "char_at")
+        if i < 0 or i >= len(s):
+            raise BoundsError(f"char_at() index {i} out of range for length {len(s)}")
+        return s[i]
+
+    def _split_lines(s):
+        return _str_arg(s, "split_lines").splitlines()
 
     # ---- Data / Crypto / Time / Bitwise ----
     def _json_encode(obj):
@@ -969,6 +1147,15 @@ def install_stdlib(
         if not isinstance(unit, str):
             raise MyraTypeError("quantity() unit must be a string")
         return Quantity.from_unit(v, unit, custom_units=context.custom_units if context else None)
+
+    # ---- Result (typed business errors) ----
+    def _ok(value):
+        return ResultValue(True, payload=value)
+
+    def _err(message):
+        if isinstance(message, ResultValue):
+            raise MyraTypeError("err() expects an error payload, not a Result")
+        return ResultValue(False, error=message)
 
     def _define_unit(name, scale_qty):
         if context is not None:
@@ -1101,7 +1288,19 @@ def install_stdlib(
         "values": _values,
         "items": _items,
         "has_key": _has_key,
+        "get": _get,
+        "merge": _merge,
+        "map_copy": _map_copy,
+        "del_key": _del_key,
         "unique": _unique,
+        "index_of": _index_of,
+        "insert": _insert,
+        "remove_at": _remove_at,
+        "first": _first,
+        "last": _last,
+        "flatten": _flatten,
+        "chunk": _chunk,
+        "count": _count,
         "pop": _pop,
         "extend": _extend,
 
@@ -1118,6 +1317,13 @@ def install_stdlib(
         "ord": _ord,
         "chr": _chr,
         "substr": _substr,
+        "find": _find,
+        "count_sub": _count_sub,
+        "repeat": _repeat,
+        "pad_left": _pad_left,
+        "pad_right": _pad_right,
+        "char_at": _char_at,
+        "split_lines": _split_lines,
         "fmt": _fmt,
 
         # Data / Crypto / Time / Bitwise
@@ -1137,6 +1343,8 @@ def install_stdlib(
         # Units, RNG, IO, FFI, Ownership
         "quantity": _quantity,
         "define_unit": _define_unit,
+        "ok": _ok,
+        "err": _err,
         "set_seed": _set_seed,
         "rand": _rand,
         "rand_range": _rand_range,

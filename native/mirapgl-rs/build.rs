@@ -85,8 +85,9 @@ fn main() {
     let mut out = String::new();
     out.push_str("// AUTO-GENERATED FROM spec/versions.json & spec/units.json BY build.rs\n");
     out.push_str("// DO NOT EDIT MANUALLY.\n\n");
-    out.push_str(&format!("const GENERATED_MIRAPGL_VERSION: &str = \"{}\";\n", mirapgl_ver));
-    out.push_str(&format!("const GENERATED_NATIVE_VERSION: &str = \"{}\";\n\n", native_ver));
+    out.push_str(&format!("pub const GENERATED_MIRAPGL_VERSION: &str = \"{}\";\n", mirapgl_ver));
+    out.push_str(&format!("pub const GENERATED_NATIVE_VERSION: &str = \"{}\";\n", native_ver));
+    out.push_str(&format!("pub const GENERATED_NATIVE_VERSION_CSTR: &str = \"mirapgl-native-{}\\0\";\n\n", native_ver));
 
     // Generate canonical_unit()
     out.push_str("fn canonical_unit(name: &str) -> &str {\n    match name {\n");

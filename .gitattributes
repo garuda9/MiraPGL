@@ -1,0 +1,5 @@
+# Policies are pinned by SHA-256 over their exact bytes, so a CRLF checkout on
+# Windows would fail the integrity check.
+*.mj text eol=lf
+*.sha256 text eol=lf
+*.wasm binary

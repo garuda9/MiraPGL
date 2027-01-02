@@ -74,7 +74,7 @@ Full environment metadata, raw JSON/TXT outputs, and reproduction scripts live i
 ## 6. Reproduce Locally
 
 ```bash
-git clone https://github.com/garuda9/MiraPGL
+git clone https://github.com/mirapgl/MiraPGL
 cd MiraPGL
 python -m pip install -e .
 
@@ -96,3 +96,7 @@ python benchmarks/compare_mirapgl_python_rust.py \
     --runs 5 \
     --out benchmarks/results/local_run.json
 ```
+
+## v1.2.0 Self-Audit
+- **v1.2.0 Self-Audit:** [`benchmarks/self_audit_v1.2.0.md`](../benchmarks/self_audit_v1.2.0.md) (live `c2ac157` verification + S1 Rust string `+` cap closure).
+- **Cross-Backend Parity (S2, V19):** [`docs/BACKEND_PARITY.md`](BACKEND_PARITY.md) (i64 vs arbitrary-precision integers with checked native overflow, Quantity `.4g` display deltas, offset-unit uncertainty alignment, unary negative literals, error taxonomy) plus the reproducible head-to-head harness [`benchmarks/head_to_head.py`](../benchmarks/head_to_head.py) (p50/p95/p99, interpreter vs VM vs native daemon vs OPA/Rego with honest availability reporting).

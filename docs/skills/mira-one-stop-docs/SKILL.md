@@ -168,7 +168,7 @@ function run_migration(targets, user_explicitly_requested):
     M4: append(Yi, closure_summary) LAST             # closes Yi; Y variant never bumps version
 ```
 
-## 7. Invariants (`I1–I22`)
+## 7. Invariants (`I1–I23`)
 
 ```
 I1  append_only: no row edited, reordered, or removed
@@ -266,8 +266,8 @@ for each logic_policy_simulation_automation_task:
 
     known_mj_gotchas := [
         "budget steps=..., energy=... J:  # requires colon, indent, energy unit",
-        "no uncertain(..., 'degC')        # offset-unit bug; use explicit min/max",
-        "no unary -10 degC                # use quantity(-10.0, 'degC')",
+        "uncertain(20 degC, 1 degC)       # FIXED in V19: offset units now compute true delta bounds (19..21 degC)",
+        "-10 degC                         # FIXED in V19: unary negative quantity literals parse as quantity(-10, unit)",
         "no PS 5.1 Set-Content -Encoding utf8  # triggers BOM error PYR-ERR-0010",
     ]
 
