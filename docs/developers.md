@@ -4,13 +4,13 @@ Install Python 3.10 or newer and run `python -m pip install .` from a trusted so
 
 ## Downloads
 
-Current release, v1.2.1. Check the [SHA-256 checksums](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.1/SHA256SUMS.txt) before use.
+Current release, v1.2.2. Check the [SHA-256 checksums](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.2/SHA256SUMS.txt) before use.
 
-* [Python wheel](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.1/mirapgl-1.2.1-py3-none-any.whl) · [VS Code extension](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.1/mirapgl-lang-1.2.1.vsix)
-* Native binary: [Windows x86_64](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.1/mirapgl-v1.2.1-windows-x86_64.zip) · [Linux x86_64](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.1/mirapgl-v1.2.1-linux-x86_64.tar.gz) · [macOS arm64](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.1/mirapgl-v1.2.1-macos-arm64.tar.gz)
+* [Python wheel](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.2/mirapgl-1.2.2-py3-none-any.whl) · [VS Code extension](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.2/mirapgl-lang-1.2.2.vsix)
+* Native binary: [Windows x86_64](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.2/mirapgl-v1.2.2-windows-x86_64.zip) · [Linux x86_64](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.2/mirapgl-v1.2.2-linux-x86_64.tar.gz) · [macOS arm64](https://github.com/mirapgl/MiraPGL/releases/download/v1.2.2/mirapgl-v1.2.2-macos-arm64.tar.gz)
 * [MIT dataset](https://mirapgl.github.io/MiraPGL/examples.jsonl)
 
-Older previews, built from 1.1.0. They are unsigned, have their own [checksums](https://mirapgl.github.io/MiraPGL/SHA256SUMS.txt), and the IDE packages are awaiting live editor testing. To get a current version, build them from source with `install/windows/package.ps1`, `editors/eclipse/build.ps1` and `editors/intellij/build.ps1`.
+Older previews, built from 1.1.0. They still have the sandbox problem fixed in 1.2.2, so do not use them to run code you did not write. They are unsigned, have their own [checksums](https://mirapgl.github.io/MiraPGL/SHA256SUMS.txt), and the IDE packages are awaiting live editor testing. To get a current version, build them from source with `install/windows/package.ps1`, `editors/eclipse/build.ps1` and `editors/intellij/build.ps1`.
 
 * [Windows setup](https://mirapgl.github.io/MiraPGL/MiraPGL-Setup.exe) or [ZIP bundle](https://mirapgl.github.io/MiraPGL/MiraPGL-Windows.zip)
 * [Eclipse](https://mirapgl.github.io/MiraPGL/org.mirapgl_1.1.0.jar) · [IntelliJ](https://mirapgl.github.io/MiraPGL/MiraPGL-IntelliJ.jar)

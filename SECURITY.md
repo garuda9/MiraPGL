@@ -1,7 +1,9 @@
 # Security Policy
 
 ## Current Status
-MiraPGL is at `v1.0.0`. It has **not** completed an independent third-party security audit.
+Only the latest release receives security fixes. Versions before `1.2.2` let a program read the environment variables of the process that runs it. Upgrade before running code you did not write.
+
+MiraPGL has **not** completed an independent third-party security audit.
 
 ## Deployment Guidance
 - Do **not** expose unauthenticated `/api/native`, `/api/aot`, or `/api/simulate` endpoints on shared production servers containing sensitive data.
@@ -9,4 +11,4 @@ MiraPGL is at `v1.0.0`. It has **not** completed an independent third-party secu
 - Always run `mirapgl check` and `mirapgl dry-check` before promoting code through `mirapgl transport`.
 
 ## Reporting a Vulnerability
-Open a private security advisory in the repository host or contact the repository maintainer directly. Do not post exploit payloads publicly before a fix is released.
+Email `bugs@mirapgl.com`, or open a private security advisory on GitHub. Do not post exploit payloads publicly before a fix is released.

@@ -19,7 +19,7 @@ if sys.version_info < (3,10):
     raise SystemExit("Install Python 3.10 or newer.")
 venv.create(runtime, with_pip=True)
 subprocess.run([bin_dir/"python.exe","-I","-m","pip","install","--no-index","--force-reinstall",
-                source/"mirapgl-1.2.1-py3-none-any.whl"],check=True)
+                source/"mirapgl-1.2.2-py3-none-any.whl"],check=True)
 subprocess.run([bin_dir/"mirapgl.exe","run",source/"welcome.mj"],check=True)
 sample = home/"hello.mj"
 if not sample.exists():
@@ -38,7 +38,7 @@ if not smoke:
         subprocess.run([code,"--install-extension",source/"mirapgl.vsix"],check=False)
     for folder in Path.home().glob("eclipse/*/eclipse/dropins"):
         if folder.is_dir():
-            shutil.copy(source/"org.mirapgl_1.2.1.jar",folder)
+            shutil.copy(source/"org.mirapgl_1.2.2.jar",folder)
     udl_src = source / "mirapgl-udl.xml"
     npp_dir = Path(os.environ.get("APPDATA", "")) / "Notepad++"
     if udl_src.exists() and npp_dir.is_dir():
@@ -47,6 +47,6 @@ if not smoke:
         shutil.copyfile(udl_src, udl_dst / "mirapgl-udl.xml")
     if udl_src.exists():
         shutil.copyfile(udl_src, home / "mirapgl-udl.xml")
-    for package in ("MiraPGL-IntelliJ.jar","org.mirapgl_1.2.1.jar","mirapgl.vsix"):
+    for package in ("MiraPGL-IntelliJ.jar","org.mirapgl_1.2.2.jar","mirapgl.vsix"):
         shutil.copy(source/package,home)
 print(f"Ready in {time.monotonic()-start:.1f}s. Restart your editor and open {sample}")

@@ -1,5 +1,5 @@
 """
-MiraPGL Commercial Command-Line Interface (v1.2.1)
+MiraPGL Commercial Command-Line Interface (v1.2.2)
 Zero-traceback CLI supporting execution, REPL, static verification, linting,
 formatting, autofixing, testing, step/breakpoint debugging, LSP, AI spec,
 VM, AOT Rust build/compile, package management, sandbox/transport, and studio server.
@@ -33,7 +33,7 @@ from .versions import MODE_VERSIONS, format_versions
 from .vm import MiraPGLVM, VMUnsupported
 
 
-_VER = MODE_VERSIONS.get("mirapgl-lang", "1.2.1")
+_VER = MODE_VERSIONS.get("mirapgl-lang", "1.2.2")
 
 BANNER = (
     f"MiraPGL — A Bot Friend (v{_VER} · 5D Physics Units · TMR · DTN · Static Safety · VM · Rust AOT)\n"

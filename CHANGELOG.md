@@ -3,6 +3,20 @@
 All notable changes to **MiraPGL** are documented in this file.
 For the authoritative, append-only functional and UI specification history, see `docs/instructions.md`.
 
+## [1.2.2] - 2027-01-02
+
+Security release. Upgrade if you run `.mj` code you did not write.
+
+### Security
+- **`fmt()` could read data from the host process.** A placeholder could follow Python attributes out of the sandbox and read environment variables, including through `mirapgl sandbox` and the MCP `run` and `test` tools. The interpreter and bytecode VM in all earlier versions are affected. Placeholders can now read list items, map keys and the plain data fields of MiraPGL values only. If you ran untrusted programs on an earlier version, replace any secrets that were in that process's environment.
+- **Padding is limited to 10,000,000 characters** in `fmt()`, f-strings, text `%`, `pad_left` and `pad_right`. Before, one short call could build a far larger string inside a small step budget.
+
+### Fixed
+- `"%d items" % 0` gives `0 items`. It was reported as a modulo by zero.
+
+### Changed
+- GitHub Actions are pinned to exact commits, and native builds use the committed `Cargo.lock`.
+
 ## [1.2.1] - 2027-01-02
 
 Programs, blueprint requests and storefront requests written for 1.2.0 keep their verdicts, except where a 1.2.0 result was wrong. Those corrections are listed under "Corrected results".

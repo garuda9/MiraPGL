@@ -35,7 +35,7 @@ from .runtime import (
     format_dim,
     require_same_dim,
 )
-from .stdlib import format_mira_value, get_builtin_package, install_stdlib
+from .stdlib import FMT_FIELDS, add_padding, format_mira_value, format_percent, get_builtin_package, install_stdlib
 
 
 class _ReturnSignal(Exception):
@@ -116,6 +116,9 @@ class MiraPGLFunction:
 
     def __repr__(self) -> str:
         return f"<fn {self.name}({', '.join(self.params)})>"
+
+
+FMT_FIELDS.append((MiraPGLFunction, ("name", "params", "is_lambda")))
 
 
 class Interpreter:
@@ -771,6 +774,7 @@ class Interpreter:
 
         if isinstance(node, ast.FStringExpr):
             out_parts: List[str] = []
+            padding = 0
             for is_expr, item, fmt_spec in node.parts:
                 if not is_expr:
                     out_parts.append(item)
@@ -779,6 +783,7 @@ class Interpreter:
                     if isinstance(val, TMRValue):
                         val = val.scrub()
                     if fmt_spec:
+                        padding = add_padding(padding, fmt_spec, f"Line {node.line}: f-string")
                         if isinstance(val, Quantity):
                             try:
                                 num_str = format(val.number, fmt_spec)
@@ -1105,6 +1110,8 @@ class Interpreter:
                     raise MathError(f"Line {line}: Floor division by zero", line=line)
                 return left // right
             if op == "%":
+                if isinstance(left, str):
+                    return format_percent(left, right)
                 if right == 0:
                     raise MathError(f"Line {line}: Modulo by zero", line=line)
                 return left % right

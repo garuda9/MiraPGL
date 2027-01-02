@@ -3,7 +3,7 @@ FROM rust:1.83-slim AS rust-builder
 WORKDIR /src
 COPY spec ./spec
 COPY native/mirapgl-rs ./native/mirapgl-rs
-RUN cargo build --release --manifest-path native/mirapgl-rs/Cargo.toml
+RUN cargo build --release --locked --manifest-path native/mirapgl-rs/Cargo.toml
 
 FROM python:3.11-slim
 LABEL org.opencontainers.image.source="https://github.com/mirapgl/MiraPGL"

@@ -44,7 +44,7 @@ from .runtime import (
     format_dim,
     require_same_dim,
 )
-from .stdlib import BUILTIN_NAMES as STDLIB_BUILTIN_NAMES, format_mira_value, get_builtin_package, install_stdlib
+from .stdlib import BUILTIN_NAMES as STDLIB_BUILTIN_NAMES, add_padding, format_mira_value, format_percent, get_builtin_package, install_stdlib
 
 
 # Compact integer opcodes
@@ -1477,6 +1477,8 @@ class MiraPGLVM:
                     raise MathError(f"Line {line}: Floor division by zero", line=line)
                 return left // right
             if op == "%":
+                if isinstance(left, str):
+                    return format_percent(left, right)
                 if right == 0:
                     raise MathError(f"Line {line}: Modulo by zero", line=line)
                 return left % right
@@ -1851,6 +1853,7 @@ class MiraPGLVM:
                         del stack[-expr_count:]
                     vi = 0
                     out_parts: List[str] = []
+                    padding = 0
                     for is_e, info in arg:
                         if not is_e:
                             out_parts.append(info)
@@ -1860,6 +1863,7 @@ class MiraPGLVM:
                             if isinstance(val, TMRValue):
                                 val = val.scrub()
                             if info:
+                                padding = add_padding(padding, info, f"Line {cur_line}: f-string")
                                 if isinstance(val, Quantity):
                                     try:
                                         num_str = format(val.number, info)

@@ -2,7 +2,7 @@
   <id>org.mirapgl.tools</id>
   <name>MiraPGL Developer Tools</name>
   <vendor email="admin@mirapgl.com" url="https://mirapgl.com">MiraPGL</vendor>
-  <version>1.2.1</version>
+  <version>1.2.2</version>
   <description>Start a MiraPGL project, check units, run scripts and debug from the caret.</description>
   <idea-version since-build="243"/>
   <depends>com.intellij.modules.platform</depends>

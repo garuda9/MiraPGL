@@ -7,12 +7,15 @@ and sandbox-enforced file I/O / FFI wrappers.
 
 import csv
 from datetime import datetime, timezone
+import functools
 import hashlib
 import hmac
 import io
 import json
 import math
 import os
+import re
+import string
 from typing import Any, Callable, Dict, FrozenSet, List, Optional, Tuple
 
 from .ffi import ffi_call
@@ -25,6 +28,7 @@ from .runtime import (
     MiraIOError, SandboxError,
     MyraImportError,
     MiraPGLError,
+    MyraStructDef,
     MyraStructInstance,
     MyraTypeError,
     Quantity,
@@ -243,6 +247,108 @@ def _seq(x: Any, name: str = "arg") -> Any:
     if not isinstance(x, (list, tuple, str, dict)):
         raise MyraTypeError(f"{name}() expects an iterable collection, got {type(x).__name__}")
     return x
+
+
+# Plain data a fmt() placeholder may read with a dot. Everything else is refused:
+# str.format would otherwise follow attributes into the host process.
+FMT_FIELDS: List[Tuple[Any, Tuple[str, ...]]] = [
+    ((int, float), ("real", "imag", "numerator", "denominator")),
+    (Quantity, ("si_value", "number", "display_unit", "dim")),
+    (UncertainValue, ("value", "tolerance", "min", "max")),
+    (MyraErrorValue, ("message", "code", "category", "line", "col", "hint")),
+    (ResultValue, ("is_ok", "is_err", "payload", "error")),
+    (TMRValue, ("replicas", "label", "healed_count", "unrecoverable_count")),
+    (MyraStructDef, ("name", "field_names", "field_specs")),
+]
+_FMT_MAX_PADDING = 10_000_000
+
+
+def _count_padding(format_spec: str) -> int:
+    return sum(int(n) for n in re.findall(r"[0-9]{1,18}", format_spec))
+
+
+_count_padding_cached = functools.lru_cache(maxsize=256)(_count_padding)
+
+
+def add_padding(total: int, format_spec: str, label: str) -> int:
+    """Add the widths named in a format spec to `total`, refusing oversized output."""
+    total += (_count_padding_cached if len(format_spec) <= 32 else _count_padding)(format_spec)
+    if total > _FMT_MAX_PADDING:
+        raise BudgetError(f"{label} padding exceeds 10,000,000 characters")
+    return total
+
+
+class _SafeFormatter(string.Formatter):
+    """str.format limited to MiraPGL values, with bounded padding."""
+
+    def __init__(self) -> None:
+        self._padding = 0
+
+    def get_value(self, key: Any, args: Any, kwargs: Any) -> Any:
+        if isinstance(key, int) and key >= len(args):
+            raise IndexError(f"Replacement index {key} out of range for positional args tuple")
+        return super().get_value(key, args, kwargs)
+
+    def get_field(self, field_name: str, args: Any, kwargs: Any) -> Any:
+        first, _, _ = field_name.replace("[", ".").partition(".")
+        rest = field_name[len(first):]
+        obj = self.get_value(int(first) if first.isdecimal() else first, args, kwargs)
+        while rest:
+            if rest[0] == "[":
+                key, closed, rest = rest[1:].partition("]")
+                if not closed or not key:
+                    raise ValueError("expected '[index]' in format string")
+                if not isinstance(obj, (list, tuple, dict, str)):
+                    raise TypeError(f"'{type(obj).__name__}' object is not subscriptable")
+                obj = obj[int(key) if key.isdecimal() else key]
+            else:
+                match = re.match(r"\.([^.\[]+)", rest)
+                if match is None:
+                    raise ValueError("invalid field name in format string")
+                name = match.group(1)
+                rest = rest[match.end():]
+                if not any(isinstance(obj, kind) and name in names for kind, names in FMT_FIELDS):
+                    raise TypeError(f"field '{name}' is not available on '{type(obj).__name__}'")
+                obj = getattr(obj, name)
+        return obj, first
+
+    def format_field(self, value: Any, format_spec: str) -> str:
+        self._padding = add_padding(self._padding, format_spec, "fmt()")
+        return super().format_field(value, format_spec)
+
+
+@functools.lru_cache(maxsize=256)
+def _is_plain_template(template: str) -> bool:
+    """True when no placeholder uses a dot, an index or a nested spec, so str.format is safe."""
+    padding = 0
+    try:
+        for _, name, spec, _ in string.Formatter().parse(template):
+            if name is None:
+                continue
+            if "." in name or "[" in name or "{" in spec:
+                return False
+            padding += _count_padding(spec)
+    except ValueError:
+        return False
+    return padding <= _FMT_MAX_PADDING
+
+
+_PERCENT_SPEC = re.compile(r"%(?:%|(?:\([^)]*\))?[#0\- +]*([0-9]*)(?:\.([0-9]*))?)")
+
+
+def format_percent(template: str, value: Any) -> str:
+    """The text form of `%`, with the same padding bound as fmt()."""
+    padding = sum(int(n[:18]) for pair in _PERCENT_SPEC.findall(template) for n in pair if n)
+    if padding > _FMT_MAX_PADDING:
+        raise BudgetError("'%' padding exceeds 10,000,000 characters")
+    return template % value
+
+
+def _pad_width(width: Any, name: str) -> int:
+    w = _int_val(width, name)
+    if w > _FMT_MAX_PADDING:
+        raise BudgetError(f"{name}() width exceeds 10,000,000 characters")
+    return w
 
 
 def _json_default(obj: Any) -> Any:
@@ -1033,7 +1139,11 @@ def install_stdlib(
     def _fmt(template, *args):
         template = _str_arg(template, "fmt")
         try:
-            return template.format(*args)
+            if len(template) <= 1000 and _is_plain_template(template):
+                return template.format(*args)
+            return _SafeFormatter().vformat(template, args, {})
+        except BudgetError:
+            raise
         except Exception as exc:
             raise MyraTypeError(f"fmt() formatting error: {exc}") from exc
 
@@ -1053,7 +1163,7 @@ def install_stdlib(
 
     def _pad_left(s, width, fill=None):
         s = _str_arg(s, "pad_left")
-        w = _int_val(width, "pad_left")
+        w = _pad_width(width, "pad_left")
         if fill is None:
             return s.rjust(w)
         f = _str_arg(fill, "pad_left")
@@ -1063,7 +1173,7 @@ def install_stdlib(
 
     def _pad_right(s, width, fill=None):
         s = _str_arg(s, "pad_right")
-        w = _int_val(width, "pad_right")
+        w = _pad_width(width, "pad_right")
         if fill is None:
             return s.ljust(w)
         f = _str_arg(fill, "pad_right")

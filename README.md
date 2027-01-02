@@ -50,11 +50,11 @@ The core safety ideas were inspired by fault-tolerant aerospace software (like M
 
 ## Installation
 
-Install from PyPI, or install the v1.2.1 wheel from its GitHub Release:
+Install from PyPI, or install the v1.2.2 wheel from its GitHub Release:
 
 ```bash
 pip install mirapgl
-pip install https://github.com/mirapgl/MiraPGL/releases/download/v1.2.1/mirapgl-1.2.1-py3-none-any.whl
+pip install https://github.com/mirapgl/MiraPGL/releases/download/v1.2.2/mirapgl-1.2.2-py3-none-any.whl
 ```
 
 Or run the container image from GitHub Packages (published automatically on release tags):
