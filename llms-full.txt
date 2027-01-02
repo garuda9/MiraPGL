@@ -170,7 +170,7 @@ Expected output is 3. Try five iterations to exceed the declared energy allowanc
 
 ## Connecting an assistant
 
-For a custom GPT named **MiraPGL Workshop**, use the [instruction text](https://garuda9.github.io/MiraPGL/gpt-instructions.txt) and attach the [language guide](https://garuda9.github.io/MiraPGL/llms-full.txt) and [example dataset](https://garuda9.github.io/MiraPGL/examples.jsonl) as knowledge. Try this conversation starter.
+For a custom GPT named **MiraPGL Workshop**, use the [instruction text](https://mirapgl.github.io/MiraPGL/gpt-instructions.txt) and attach the [language guide](https://mirapgl.github.io/MiraPGL/llms-full.txt) and [example dataset](https://mirapgl.github.io/MiraPGL/examples.jsonl) as knowledge. Try this conversation starter.
 
 > Write a warehouse automation program in MiraPGL. Compare a 1.1 m sensor reading with a 1 m stopping threshold. Show how ±0.15 m uncertainty affects the decision. Add a passing case and a failing case.
 
